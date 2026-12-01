@@ -1,0 +1,6 @@
+{
+  "name": "CUTSCENE",
+  "description": "Make Every Moment a Scene — an AI-powered visual discovery and creative storytelling studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
