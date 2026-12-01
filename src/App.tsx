@@ -194,11 +194,8 @@ export default function App() {
 
               {activePage === 'discover' && (
                 <DiscoverPage
-                  savedIds={savedIds}
-                  onToggleSave={handleToggleSave}
-                  onOpenDetail={setDetailItem}
-                  onRecreate={handleRecreateItem}
-                  onRecreatePalette={handleRecreatePalette}
+                  onNavigate={navigate}
+                  onSaveCreation={handleSaveCreation}
                 />
               )}
 

@@ -20,6 +20,143 @@ export type AestheticCategory =
   | 'Travel Diaries'
   | 'Editorial';
 
+export type DiscoverAesthetic =
+  | 'Coquette'
+  | 'Soft Girl'
+  | 'Vintage'
+  | 'Y2K'
+  | 'Dark Academia'
+  | 'Dreamy'
+  | 'Minimal'
+  | 'Editorial'
+  | 'Scrapbook'
+  | 'Film Photography'
+  | 'Grunge'
+  | 'Floral'
+  | 'Retro'
+  | 'Pinterest Core';
+
+export type OccasionGroupId =
+  | 'birthday'
+  | 'ethnic'
+  | 'travel'
+  | 'friends'
+  | 'love'
+  | 'special';
+
+export interface OccasionGroup {
+  id: OccasionGroupId;
+  label: string;
+  shortLabel: string;
+  subtitle: string;
+  coverImage: string;
+  subOccasions: string[];
+}
+
+export type FrameLayoutType =
+  | 'polaroid'
+  | 'film-strip'
+  | 'scrapbook'
+  | 'magazine'
+  | 'collage'
+  | 'postcard'
+  | 'minimal'
+  | 'editorial'
+  | 'grid';
+
+export type FrameBackgroundPattern =
+  | 'solid'
+  | 'gingham-rose'
+  | 'gingham-sage'
+  | 'paper-grain'
+  | 'film-dark'
+  | 'kraft'
+  | 'floral-wash'
+  | 'checker-y2k';
+
+export interface FrameSlotSpec {
+  id: string;
+  label: string;
+  /** Normalized 0..1 coordinates relative to canvas dimensions */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation?: number;
+  sampleImage?: string;
+}
+
+export interface FrameDecorationSpec {
+  type: StickerId | 'tape' | 'floral-corner' | 'sparkles';
+  x: number; // normalized 0..1
+  y: number; // normalized 0..1
+  rotation?: number;
+  scale?: number;
+}
+
+export interface FrameTextPlaceholder {
+  id: string;
+  text: string;
+  x: number; // normalized 0..1
+  y: number; // normalized 0..1
+  fontFamily: 'display' | 'decorative' | 'body' | 'ui';
+  fontSize: number; // px relative to canvas width
+  color: string;
+  align?: 'left' | 'center' | 'right';
+}
+
+export interface DiscoverFrameTemplate {
+  id: string;
+  name: string;
+  previewImage: string;
+  occasionGroup: OccasionGroupId;
+  occasionTags: string[];
+  aestheticTags: DiscoverAesthetic[];
+  layoutType: FrameLayoutType;
+  decorativeStyle: string;
+  description: string;
+  photoSlotsCount: number;
+  canvasDimensions: {
+    width: number;
+    height: number;
+    aspectClass: string;
+  };
+  slots: FrameSlotSpec[];
+  background: {
+    color: string;
+    pattern: FrameBackgroundPattern;
+    borderColor: string;
+    borderWidth: number;
+    innerSpacing: number;
+  };
+  decorations: FrameDecorationSpec[];
+  textPlaceholders: FrameTextPlaceholder[];
+  popularity: number;
+  savedCount: number;
+  createdAt: string;
+}
+
+export type FrameSortOption = 'popular' | 'recent' | 'most-saved';
+
+export interface DiscoveryPreferences {
+  occasionCounts: Record<string, number>;
+  aestheticCounts: Record<string, number>;
+  recentTemplateIds: string[];
+  savedDiscoverFrameIds: string[];
+}
+
+export interface StoryAssistResult {
+  songs: {
+    title: string;
+    artist: string;
+    mood: string;
+  }[];
+  captions: {
+    tone: string;
+    text: string;
+  }[];
+}
+
 export type FrameCategory =
   | 'All'
   | 'Polaroid'
@@ -91,14 +228,14 @@ export interface FrameTemplate {
 export type StickerId = 'bow' | 'flower' | 'stamp' | 'film-date' | 'wax-seal' | 'starlight';
 
 export interface FrameConfig {
-  thickness: number; // px outer frame padding
-  borderWidth: number; // inner hairline width
+  thickness: number;
+  borderWidth: number;
   borderColor: string;
-  spacing: number; // inner mat spacing
+  spacing: number;
   backgroundColor: string;
   imageScale: number;
-  imagePositionX: number; // 0-100
-  imagePositionY: number; // 0-100
+  imagePositionX: number;
+  imagePositionY: number;
   stickers: StickerId[];
   caption: string;
   subCaption: string;

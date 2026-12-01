@@ -1,4 +1,4 @@
-import { Moodboard, StudioCreation, UserProfile } from '../types/cutscene';
+import { DiscoveryPreferences, Moodboard, StudioCreation, UserProfile } from '../types/cutscene';
 
 const STORAGE_KEYS = {
   SAVED_INSPIRATIONS: 'cutscene_saved_inspirations_v1',
@@ -7,6 +7,7 @@ const STORAGE_KEYS = {
   MOODBOARDS: 'cutscene_moodboards_v1',
   RECENT_IDS: 'cutscene_recent_ids_v1',
   PROFILE: 'cutscene_profile_v1',
+  DISCOVERY_PREFS: 'cutscene_discovery_prefs_v1',
 };
 
 const DEFAULT_MOODBOARDS: Moodboard[] = [
@@ -34,6 +35,13 @@ const DEFAULT_PROFILE: UserProfile = {
   bio: 'Collecting quiet light, 35mm contact sheets, and handwritten margins.',
   location: 'Paris & Kyoto',
   signatureAesthetic: 'Film Photography',
+};
+
+const DEFAULT_DISCOVERY_PREFS: DiscoveryPreferences = {
+  occasionCounts: { birthday: 2, travel: 1 },
+  aestheticCounts: { Coquette: 2, 'Film Photography': 1 },
+  recentTemplateIds: ['df-bday-coquette-scrapbook', 'df-travel-35mm-frame'],
+  savedDiscoverFrameIds: ['df-bday-coquette-scrapbook', 'df-ethnic-vintage-saree'],
 };
 
 function safeRead<T>(key: string, fallback: T): T {
@@ -110,5 +118,60 @@ export const storageService = {
   },
   saveProfile(profile: UserProfile): void {
     safeWrite(STORAGE_KEYS.PROFILE, profile);
+  },
+
+  getDiscoveryPreferences(): DiscoveryPreferences {
+    return safeRead<DiscoveryPreferences>(
+      STORAGE_KEYS.DISCOVERY_PREFS,
+      DEFAULT_DISCOVERY_PREFS
+    );
+  },
+  recordOccasionSelection(occasionKey: string): DiscoveryPreferences {
+    const prefs = storageService.getDiscoveryPreferences();
+    const next: DiscoveryPreferences = {
+      ...prefs,
+      occasionCounts: {
+        ...prefs.occasionCounts,
+        [occasionKey]: (prefs.occasionCounts[occasionKey] || 0) + 1,
+      },
+    };
+    safeWrite(STORAGE_KEYS.DISCOVERY_PREFS, next);
+    return next;
+  },
+  recordAestheticSelection(aesthetic: string): DiscoveryPreferences {
+    const prefs = storageService.getDiscoveryPreferences();
+    const next: DiscoveryPreferences = {
+      ...prefs,
+      aestheticCounts: {
+        ...prefs.aestheticCounts,
+        [aesthetic]: (prefs.aestheticCounts[aesthetic] || 0) + 1,
+      },
+    };
+    safeWrite(STORAGE_KEYS.DISCOVERY_PREFS, next);
+    return next;
+  },
+  recordTemplateUsed(templateId: string): DiscoveryPreferences {
+    const prefs = storageService.getDiscoveryPreferences();
+    const next: DiscoveryPreferences = {
+      ...prefs,
+      recentTemplateIds: [
+        templateId,
+        ...prefs.recentTemplateIds.filter((id) => id !== templateId),
+      ].slice(0, 10),
+    };
+    safeWrite(STORAGE_KEYS.DISCOVERY_PREFS, next);
+    return next;
+  },
+  toggleSavedDiscoverFrame(templateId: string): DiscoveryPreferences {
+    const prefs = storageService.getDiscoveryPreferences();
+    const exists = prefs.savedDiscoverFrameIds.includes(templateId);
+    const next: DiscoveryPreferences = {
+      ...prefs,
+      savedDiscoverFrameIds: exists
+        ? prefs.savedDiscoverFrameIds.filter((id) => id !== templateId)
+        : [templateId, ...prefs.savedDiscoverFrameIds],
+    };
+    safeWrite(STORAGE_KEYS.DISCOVERY_PREFS, next);
+    return next;
   },
 };

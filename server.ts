@@ -198,6 +198,75 @@ async function startServer() {
     }
   });
 
+  app.post('/api/frame-story-assist', async (req: Request, res: Response) => {
+    try {
+      const ai = getGeminiClient();
+      if (!ai) {
+        res.status(503).json({
+          error:
+            'Gemini API key is not configured yet. Add GEMINI_API_KEY in Settings > Secrets to generate tailored song pairings and captions.',
+        });
+        return;
+      }
+
+      const { frameName, occasion, aesthetic, customNotes } = req.body as {
+        frameName?: string;
+        occasion?: string;
+        aesthetic?: string;
+        customNotes?: string;
+      };
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: `Generate 4 curated song suggestions and 4 social media captions for a CUTSCENE photo frame creation. Frame: "${frameName || 'Editorial Frame'}", Occasion: "${occasion || 'Memories'}", Aesthetic: "${aesthetic || 'Dreamy'}".${customNotes ? ` Personal notes: "${customNotes}"` : ''}`,
+        config: {
+          systemInstruction:
+            'You are the music supervisor and editorial copywriter for CUTSCENE. Suggest real, evocative songs (indie, acoustic, retro, bollywood/indian indie when ethnic/desi, dreamy pop) and poetic, non-cringe social media captions.',
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              songs: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    title: { type: Type.STRING },
+                    artist: { type: Type.STRING },
+                    mood: { type: Type.STRING },
+                  },
+                  required: ['title', 'artist', 'mood'],
+                },
+              },
+              captions: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    tone: { type: Type.STRING },
+                    text: { type: Type.STRING },
+                  },
+                  required: ['tone', 'text'],
+                },
+              },
+            },
+            required: ['songs', 'captions'],
+          },
+        },
+      });
+
+      const rawText = (response.text ?? '').trim();
+      if (!rawText) {
+        res.status(502).json({ error: 'Gemini returned an empty response.' });
+        return;
+      }
+      res.json(JSON.parse(rawText));
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unexpected server error.';
+      res.status(500).json({ error: message });
+    }
+  });
+
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
