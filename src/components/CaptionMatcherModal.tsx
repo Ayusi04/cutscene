@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Bookmark,
   Check,
@@ -20,6 +20,11 @@ import {
 import { analyzeCaptionForFrames } from '../services/sceneApi';
 import { DiscoverFrameTemplate, SavedCaptionItem } from '../types/cutscene';
 import { FrameTemplateBlueprint } from './FrameTemplateBlueprint';
+import {
+  DraggableHorizontalScroll,
+  SLIDE_INDICATOR_SPRING,
+  TactileButton,
+} from './InteractiveMotion';
 
 interface CaptionMatcherModalProps {
   isOpen: boolean;
@@ -50,6 +55,7 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
   onUseFrame,
   onToggleSaveCaption,
 }) => {
+  const prefersReduced = useReducedMotion();
   const [captionInput, setCaptionInput] = useState(
     initialCaption || 'Wish I could pause this moment'
   );
@@ -123,10 +129,18 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
           className="fixed inset-0 z-50 bg-[#261B1D]/65 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
         >
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.97 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            initial={
+              prefersReduced
+                ? { opacity: 0 }
+                : { opacity: 0, y: 18, scale: 0.94, filter: 'blur(10px)' }
+            }
+            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+            exit={
+              prefersReduced
+                ? { opacity: 0 }
+                : { opacity: 0, y: 12, scale: 0.95, filter: 'blur(8px)' }
+            }
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-5xl max-h-[92vh] overflow-y-auto bg-[#FAF4F0] text-[#261B1D] rounded-3xl border border-[#E8D7C9] shadow-[0_28px_80px_rgba(38,27,29,0.28)]"
           >
@@ -141,14 +155,16 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                     Find a frame for my caption
                   </h2>
                 </div>
-                <button
+                <TactileButton
                   type="button"
+                  tapScale={0.88}
+                  rippleTone="dark"
                   onClick={onClose}
                   aria-label="Close caption matcher"
                   className="w-9 h-9 rounded-full bg-[#FAF4F0] border border-[#E8D7C9] hover:bg-[#EBC9CD]/40 flex items-center justify-center cursor-pointer"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </TactileButton>
               </div>
 
               <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2.5">
@@ -162,8 +178,9 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                     className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] font-body text-sm text-[#261B1D] focus:outline-none focus:ring-2 focus:ring-[#572632]/30"
                   />
                 </div>
-                <button
+                <TactileButton
                   type="submit"
+                  rippleTone="light"
                   disabled={isMatching || !captionInput.trim()}
                   className="h-11 px-5 rounded-xl bg-[#572632] hover:bg-[#572632]/90 text-[#FAF4F0] font-ui text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
                 >
@@ -173,15 +190,16 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                     <Sparkles className="w-3.5 h-3.5" />
                   )}
                   <span>{isMatching ? 'Matching...' : 'Find Frames'}</span>
-                </button>
-                <button
+                </TactileButton>
+                <TactileButton
                   type="button"
+                  rippleTone="dark"
                   onClick={handleRandomCaption}
                   className="h-11 px-4 rounded-xl bg-[#EBC9CD]/75 hover:bg-[#EBC9CD] text-[#572632] font-ui text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Dice5 className="w-4 h-4" />
                   <span>Random Caption</span>
-                </button>
+                </TactileButton>
               </form>
 
               {/* Photo Count Selector + Trending Captions */}
@@ -190,43 +208,57 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                   <span className="font-ui text-[11px] text-[#261B1D]/60 mr-1">
                     Photos:
                   </span>
-                  {PHOTO_COUNT_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => {
-                        setPhotoFilter(opt.id);
-                        runCaptionMatch(captionInput, opt.id);
-                      }}
-                      className={`px-2.5 py-1 rounded-lg font-ui text-[11px] font-semibold cursor-pointer transition-colors ${
-                        photoFilter === opt.id
-                          ? 'bg-[#572632] text-[#FAF4F0]'
-                          : 'bg-[#FAF4F0] border border-[#E8D7C9] text-[#261B1D]'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
+                  {PHOTO_COUNT_OPTIONS.map((opt) => {
+                    const active = photoFilter === opt.id;
+                    return (
+                      <TactileButton
+                        key={opt.id}
+                        type="button"
+                        tapScale={0.94}
+                        rippleTone={active ? 'light' : 'rose'}
+                        onClick={() => {
+                          setPhotoFilter(opt.id);
+                          runCaptionMatch(captionInput, opt.id);
+                        }}
+                        className={`relative px-2.5 py-1 rounded-lg font-ui text-[11px] font-semibold cursor-pointer transition-colors ${
+                          active
+                            ? 'text-[#FAF4F0]'
+                            : 'bg-[#FAF4F0] border border-[#E8D7C9] text-[#261B1D]'
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="caption-matcher-photo-pill"
+                            transition={SLIDE_INDICATOR_SPRING}
+                            className="absolute inset-0 rounded-lg bg-[#572632]"
+                          />
+                        )}
+                        <span className="relative z-[1]">{opt.label}</span>
+                      </TactileButton>
+                    );
+                  })}
                 </div>
 
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
+                <DraggableHorizontalScroll className="flex items-center gap-1.5 max-w-full py-0.5">
                   <span className="font-ui text-[11px] text-[#572632]/80 whitespace-nowrap">
                     Try:
                   </span>
                   {TRENDING_CAPTIONS.slice(0, 5).map((cap) => (
-                    <button
+                    <TactileButton
                       key={cap}
                       type="button"
+                      tapScale={0.95}
+                      rippleTone="rose"
                       onClick={() => {
                         setCaptionInput(cap);
                         runCaptionMatch(cap, photoFilter);
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#C58D98] font-decorative italic text-xs text-[#261B1D] whitespace-nowrap cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#C58D98] font-decorative italic text-xs text-[#261B1D] whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       “{cap}”
-                    </button>
+                    </TactileButton>
                   ))}
-                </div>
+                </DraggableHorizontalScroll>
               </div>
             </div>
 
@@ -280,8 +312,10 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                       key={tpl.id}
                       className="bg-[#FFFFFF] rounded-2xl border border-[#E8D7C9] p-3 flex flex-col justify-between gap-3 shadow-xs hover:shadow-md transition-shadow"
                     >
-                      <button
+                      <TactileButton
                         type="button"
+                        tapScale={0.965}
+                        rippleTone="rose"
                         onClick={() => {
                           onPreviewFrame(tpl);
                           onClose();
@@ -293,7 +327,7 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                           compact={true}
                           showSlotHints={false}
                         />
-                      </button>
+                      </TactileButton>
 
                       <div>
                         <p className="font-ui text-[10px] text-[#572632]/80 truncate">
@@ -303,8 +337,9 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                         <p className="font-display text-sm text-[#261B1D] truncate mt-0.5">
                           {tpl.name}
                         </p>
-                        <button
+                        <TactileButton
                           type="button"
+                          rippleTone="light"
                           onClick={() => {
                             onUseFrame(tpl);
                             onClose();
@@ -312,7 +347,7 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                           className="mt-2.5 w-full py-2 rounded-xl bg-[#572632] hover:bg-[#572632]/90 text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
                         >
                           Use This Frame
-                        </button>
+                        </TactileButton>
                       </div>
                     </div>
                   ))}

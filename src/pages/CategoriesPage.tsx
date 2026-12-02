@@ -5,11 +5,18 @@ import { DISCOVER_FRAME_TEMPLATES, FRAME_CATEGORY_LIST } from '../data/discoverF
 import { DiscoverFrameTemplate, FrameCategoryId } from '../types/cutscene';
 import { DiscoverFrameCard } from '../components/DiscoverFrameCard';
 import { EditorialPhoto } from '../components/EditorialArtwork';
+import {
+  DraggableHorizontalScroll,
+  SLIDE_INDICATOR_SPRING,
+  TACTILE_SPRING,
+  TactileButton,
+} from '../components/InteractiveMotion';
 
 interface CategoriesPageProps {
   selectedCategory: FrameCategoryId | null;
   onSelectCategory: (cat: FrameCategoryId | null) => void;
   favouriteIds: string[];
+  selectedFrameId?: string | null;
   onToggleFavourite: (id: string) => void;
   onPreviewFrame: (template: DiscoverFrameTemplate) => void;
   onUseFrame: (template: DiscoverFrameTemplate) => void;
@@ -22,6 +29,7 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
   selectedCategory,
   onSelectCategory,
   favouriteIds,
+  selectedFrameId = null,
   onToggleFavourite,
   onPreviewFrame,
   onUseFrame,
@@ -133,22 +141,24 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
               className="h-10 pl-9 pr-3 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-xs font-body text-[#261B1D] placeholder:text-[#261B1D]/45 focus:outline-none focus:ring-2 focus:ring-[#572632]/25 w-52 sm:w-60"
             />
           </div>
-          <button
+          <TactileButton
             type="button"
+            rippleTone="light"
             onClick={() => onOpenCaptionMatcher()}
             className="h-10 px-3.5 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Wand2 className="w-3.5 h-3.5" />
             <span>Match by Caption</span>
-          </button>
-          <button
+          </TactileButton>
+          <TactileButton
             type="button"
+            rippleTone="dark"
             onClick={handleSurpriseCategory}
             className="h-10 px-3.5 rounded-xl bg-[#EBC9CD]/80 hover:bg-[#EBC9CD] text-[#572632] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Shuffle className="w-3.5 h-3.5" />
             <span>Surprise Me</span>
-          </button>
+          </TactileButton>
         </div>
       </div>
 
@@ -162,12 +172,13 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
             ).length;
 
             return (
-              <motion.button
+              <TactileButton
                 key={cat.id}
                 type="button"
+                tapScale={0.965}
+                rippleTone="light"
                 onClick={() => handleCategoryPick(cat.id)}
-                whileHover={prefersReduced ? undefined : { y: -4 }}
-                whileTap={{ scale: 0.98 }}
+                whileHover={prefersReduced ? undefined : { y: -4, transition: TACTILE_SPRING }}
                 initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.08 }}
@@ -176,11 +187,11 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                   active
                     ? {
                         borderColor: cat.accentHex,
-                        boxShadow: `0 14px 34px ${cat.accentHex}33`,
+                        boxShadow: `0 14px 34px ${cat.accentHex}44`,
                       }
                     : undefined
                 }
-                className={`group relative rounded-2xl overflow-hidden text-left aspect-[16/11] border transition-all cursor-pointer ${
+                className={`group relative rounded-2xl overflow-hidden text-left aspect-[16/11] border transition-shadow cursor-pointer ${
                   active ? 'ring-2 ring-offset-2 ring-offset-[#FAF4F0]' : 'border-[#E8D7C9] hover:shadow-[0_12px_28px_rgba(38,27,29,0.1)]'
                 }`}
               >
@@ -208,7 +219,7 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                     </p>
                   </div>
                 </div>
-              </motion.button>
+              </TactileButton>
             );
           })}
         </div>
@@ -227,8 +238,10 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
           </div>
 
           {selectedCategory && (
-            <button
+            <TactileButton
               type="button"
+              tapScale={0.94}
+              rippleTone="dark"
               onClick={() => {
                 onSelectCategory(null);
                 setSelectedSubMood(null);
@@ -238,48 +251,66 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
             >
               <span>{selectedCategory}</span>
               <X className="w-3.5 h-3.5" />
-            </button>
+            </TactileButton>
           )}
         </div>
 
         {/* Sub-mood Chips for Active Category */}
         {activeCategoryMeta && (
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-5">
-            <button
+          <DraggableHorizontalScroll className="flex items-center gap-1.5 pb-5">
+            <TactileButton
               type="button"
+              tapScale={0.95}
+              rippleTone={!selectedSubMood ? 'light' : 'rose'}
               onClick={() => {
                 setSelectedSubMood(null);
                 setVisibleCount(BATCH_SIZE);
               }}
-              className={`px-3 py-1.5 rounded-lg font-ui text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+              className={`relative px-3 py-1.5 rounded-lg font-ui text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                 !selectedSubMood
-                  ? 'bg-[#572632] text-[#FAF4F0]'
+                  ? 'text-[#FAF4F0]'
                   : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]/75'
               }`}
             >
-              All {activeCategoryMeta.title}
-            </button>
+              {!selectedSubMood && (
+                <motion.span
+                  layoutId="categories-submood-highlight"
+                  transition={SLIDE_INDICATOR_SPRING}
+                  className="absolute inset-0 rounded-lg bg-[#572632]"
+                />
+              )}
+              <span className="relative z-[1]">All {activeCategoryMeta.title}</span>
+            </TactileButton>
             {activeCategoryMeta.subMoods.map((sm) => {
               const active = selectedSubMood === sm;
               return (
-                <button
+                <TactileButton
                   key={sm}
                   type="button"
+                  tapScale={0.95}
+                  rippleTone="dark"
                   onClick={() => {
                     setSelectedSubMood(active ? null : sm);
                     setVisibleCount(BATCH_SIZE);
                   }}
-                  className={`px-3 py-1.5 rounded-lg font-ui text-[11px] font-medium whitespace-nowrap cursor-pointer ${
+                  className={`relative px-3 py-1.5 rounded-lg font-ui text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-[#EBC9CD] text-[#572632] font-semibold'
+                      ? 'text-[#572632] font-semibold'
                       : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]/75 hover:border-[#C58D98]'
                   }`}
                 >
-                  {sm}
-                </button>
+                  {active && (
+                    <motion.span
+                      layoutId="categories-submood-highlight"
+                      transition={SLIDE_INDICATOR_SPRING}
+                      className="absolute inset-0 rounded-lg bg-[#EBC9CD]"
+                    />
+                  )}
+                  <span className="relative z-[1]">{sm}</span>
+                </TactileButton>
               );
             })}
-          </div>
+          </DraggableHorizontalScroll>
         )}
 
         <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3.5 sm:gap-5">
@@ -289,6 +320,7 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
               template={tpl}
               index={idx}
               isSaved={favouriteIds.includes(tpl.id)}
+              isSelected={selectedFrameId === tpl.id}
               onPreview={onPreviewFrame}
               onUseFrame={onUseFrame}
               onToggleSave={onToggleFavourite}
@@ -299,15 +331,16 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
 
         {hasMoreFrames && (
           <div ref={sentinelRef} className="pt-6 pb-6 flex flex-col items-center gap-2">
-            <button
+            <TactileButton
               type="button"
+              rippleTone="rose"
               onClick={() =>
                 setVisibleCount((prev) => Math.min(prev + BATCH_SIZE, matchingFrames.length))
               }
               className="px-6 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#572632]/45 font-ui text-xs font-semibold text-[#572632] cursor-pointer transition-colors"
             >
               Load More Frames ({matchingFrames.length - visibleFrames.length} remaining)
-            </button>
+            </TactileButton>
             <span className="font-ui text-[11px] text-[#261B1D]/50 tabular-nums">
               Showing {visibleFrames.length} of {matchingFrames.length}
             </span>

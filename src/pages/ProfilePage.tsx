@@ -21,6 +21,7 @@ import {
 import { DISCOVER_FRAME_TEMPLATES } from '../data/discoverFrames';
 import { storageService } from '../services/storage';
 import { EditorialPhoto } from '../components/EditorialArtwork';
+import { TACTILE_SPRING, TactileButton } from '../components/InteractiveMotion';
 
 interface ProfilePageProps {
   favouriteIds: string[];
@@ -101,22 +102,24 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
+          <TactileButton
             type="button"
+            rippleTone="light"
             onClick={() => onNavigate('explore', 'discover')}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer hover:bg-[#572632]/90"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Discover Frames</span>
-          </button>
-          <button
+          </TactileButton>
+          <TactileButton
             type="button"
+            rippleTone="rose"
             onClick={() => onOpenCaptionMatcher()}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] font-ui text-xs font-semibold cursor-pointer hover:border-[#C58D98]"
           >
             <Wand2 className="w-3.5 h-3.5 text-[#572632]" />
             <span>Match by Caption</span>
-          </button>
+          </TactileButton>
         </div>
       </motion.div>
 
@@ -125,14 +128,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         {stats.map((st, idx) => {
           const Icon = st.icon;
           return (
-            <motion.button
+            <TactileButton
               key={st.label}
               type="button"
+              tapScale={0.96}
+              rippleTone="rose"
               onClick={() => onNavigate(st.target)}
               initial={prefersReduced ? undefined : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.06, duration: 0.35 }}
-              whileHover={prefersReduced ? undefined : { y: -3 }}
+              whileHover={prefersReduced ? undefined : { y: -3, transition: TACTILE_SPRING }}
               className="bg-[#FFFFFF] rounded-2xl border border-[#E8D7C9] p-5 text-left hover:border-[#C58D98] transition-colors cursor-pointer shadow-[0_6px_22px_rgba(38,27,29,0.04)]"
             >
               <div className="flex items-center justify-between text-[#572632]">
@@ -144,7 +149,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               <p className="font-display text-3xl sm:text-4xl text-[#261B1D] mt-2 tabular-nums">
                 {st.value}
               </p>
-            </motion.button>
+            </TactileButton>
           );
         })}
       </section>
@@ -177,11 +182,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {savedFrames.map((tpl) => (
-                <button
+                <TactileButton
                   key={tpl.id}
                   type="button"
+                  tapScale={0.96}
+                  rippleTone="rose"
                   onClick={() => onPreviewFrame(tpl)}
-                  className="group text-left rounded-2xl overflow-hidden border border-[#E8D7C9] bg-[#FAF4F0] cursor-pointer"
+                  className="group text-left rounded-2xl overflow-hidden border border-[#E8D7C9] bg-[#FAF4F0] cursor-pointer block"
                 >
                   <div className="aspect-[3/4] overflow-hidden">
                     <EditorialPhoto
@@ -198,7 +205,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                       {tpl.subMood}
                     </p>
                   </div>
-                </button>
+                </TactileButton>
               ))}
             </div>
           )}
@@ -210,9 +217,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               </p>
               <div className="flex flex-wrap gap-2.5">
                 {drafts.slice(0, 2).map((d) => (
-                  <button
+                  <TactileButton
                     key={d.id}
                     type="button"
+                    tapScale={0.96}
+                    rippleTone="rose"
                     onClick={() => onResumeDraft(d)}
                     className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] hover:border-[#572632]/40 text-left cursor-pointer"
                   >
@@ -225,7 +234,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                         Updated {d.updatedAt}
                       </p>
                     </div>
-                  </button>
+                  </TactileButton>
                 ))}
               </div>
             </div>
@@ -277,11 +286,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             ) : (
               <div className="space-y-2">
                 {savedCaptions.slice(0, 3).map((cap) => (
-                  <button
+                  <TactileButton
                     key={cap.id}
                     type="button"
+                    tapScale={0.97}
+                    rippleTone="rose"
                     onClick={() => onOpenCaptionMatcher(cap.text)}
-                    className="w-full text-left p-3 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] hover:border-[#C58D98] cursor-pointer transition-colors"
+                    className="w-full text-left p-3 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] hover:border-[#C58D98] cursor-pointer transition-colors block"
                   >
                     <p className="font-decorative italic text-base text-[#261B1D] truncate">
                       “{cap.text}”
@@ -289,7 +300,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                     <p className="font-ui text-[10px] text-[#572632]/70 mt-0.5">
                       {cap.theme || 'Saved Line'} · {cap.savedAt}
                     </p>
-                  </button>
+                  </TactileButton>
                 ))}
               </div>
             )}

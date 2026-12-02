@@ -43,11 +43,18 @@ import {
 import { DiscoverFrameCard } from '../components/DiscoverFrameCard';
 import { FrameTemplateBlueprint } from '../components/FrameTemplateBlueprint';
 import { EditorialPhoto } from '../components/EditorialArtwork';
+import {
+  DraggableHorizontalScroll,
+  SLIDE_INDICATOR_SPRING,
+  TACTILE_SPRING,
+  TactileButton,
+} from '../components/InteractiveMotion';
 
 interface ExplorePageProps {
   selectedCategory: FrameCategoryId | 'All';
   onSelectCategory: (cat: FrameCategoryId | 'All') => void;
   favouriteIds: string[];
+  selectedFrameId?: string | null;
   onToggleFavourite: (id: string) => void;
   onPreviewFrame: (template: DiscoverFrameTemplate) => void;
   onUseFrame: (template: DiscoverFrameTemplate) => void;
@@ -215,6 +222,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   selectedCategory,
   onSelectCategory,
   favouriteIds,
+  selectedFrameId = null,
   onToggleFavourite,
   onPreviewFrame,
   onUseFrame,
@@ -485,29 +493,31 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <motion.button
+              <TactileButton
                 type="button"
-                whileHover={prefersReduced ? undefined : { scale: 1.03, y: -1 }}
-                whileTap={{ scale: 0.97 }}
+                rippleTone="light"
+                hoverScale={1.03}
+                tapScale={0.96}
                 onClick={() =>
                   galleryRef.current?.scrollIntoView({ behavior: 'smooth' })
                 }
-                className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-[#572632] hover:bg-[#572632]/92 text-[#FAF4F0] font-ui text-sm font-semibold shadow-[0_12px_30px_rgba(87,38,50,0.24)] transition-all cursor-pointer"
+                className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-[#572632] hover:bg-[#572632]/92 text-[#FAF4F0] font-ui text-sm font-semibold shadow-[0_12px_30px_rgba(87,38,50,0.24)] transition-colors cursor-pointer"
               >
                 <span>Explore {DISCOVER_FRAME_TEMPLATES.length} frames</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </motion.button>
+              </TactileButton>
 
-              <motion.button
+              <TactileButton
                 type="button"
-                whileHover={prefersReduced ? undefined : { scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
+                rippleTone="rose"
+                hoverScale={1.02}
+                tapScale={0.96}
                 onClick={() => onOpenCaptionMatcher()}
                 className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-[#FFFFFF]/92 hover:bg-[#EBC9CD]/35 text-[#261B1D] border border-[#E8D7C9] font-ui text-sm font-semibold transition-colors cursor-pointer"
               >
                 <Wand2 className="w-4 h-4 text-[#572632]" />
                 <span>Match by Caption</span>
-              </motion.button>
+              </TactileButton>
             </div>
           </motion.div>
         </div>
@@ -519,9 +529,11 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               DISCOVER_FRAME_TEMPLATES.find((t) => t.id === photo.frameId) ||
               DISCOVER_FRAME_TEMPLATES[0];
             return (
-              <motion.button
+              <TactileButton
                 key={photo.id}
                 type="button"
+                tapScale={0.94}
+                rippleTone="rose"
                 onClick={() => onPreviewFrame(tpl)}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -539,7 +551,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                 <p className="font-decorative italic text-[11px] text-[#261B1D] truncate mt-1 text-center">
                   {photo.caption}
                 </p>
-              </motion.button>
+              </TactileButton>
             );
           })}
         </div>
@@ -580,15 +592,17 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                   className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] font-body text-sm text-[#261B1D] focus:outline-none focus:ring-2 focus:ring-[#572632]/25"
                 />
               </div>
-              <button
+              <TactileButton
                 type="submit"
+                rippleTone="light"
                 className="h-11 px-5 rounded-xl bg-[#572632] hover:bg-[#572632]/90 text-[#FAF4F0] font-ui text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Find Frames</span>
-              </button>
-              <button
+              </TactileButton>
+              <TactileButton
                 type="button"
+                rippleTone="dark"
                 onClick={() => {
                   const random = getRandomFeelingCaption();
                   setCaptionQuickInput(random.text);
@@ -598,24 +612,26 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               >
                 <Dice5 className="w-4 h-4" />
                 <span>Random</span>
-              </button>
+              </TactileButton>
             </form>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <DraggableHorizontalScroll className="flex items-center gap-1.5 py-0.5">
               <span className="font-ui text-[11px] text-[#261B1D]/55 whitespace-nowrap">
                 Trending:
               </span>
               {TRENDING_CAPTIONS.slice(0, 6).map((cap) => (
-                <button
+                <TactileButton
                   key={cap}
                   type="button"
+                  tapScale={0.95}
+                  rippleTone="rose"
                   onClick={() => onOpenCaptionMatcher(cap)}
-                  className="px-2.5 py-1 rounded-lg bg-[#FAF4F0] border border-[#E8D7C9] hover:border-[#C58D98] font-decorative italic text-xs text-[#261B1D] whitespace-nowrap cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-[#FAF4F0] border border-[#E8D7C9] hover:border-[#C58D98] font-decorative italic text-xs text-[#261B1D] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   “{cap}”
-                </button>
+                </TactileButton>
               ))}
-            </div>
+            </DraggableHorizontalScroll>
           </div>
         </div>
       </section>
@@ -632,8 +648,9 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             </h2>
           </div>
 
-          <button
+          <TactileButton
             type="button"
+            rippleTone="rose"
             onClick={() => {
               const picked = getRandomFeelingCaption(activeFeelingTheme);
               onOpenCaptionMatcher(picked.text);
@@ -642,56 +659,76 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
           >
             <Dice5 className="w-3.5 h-3.5" />
             <span>Random {activeFeelingTheme} Caption</span>
-          </button>
+          </TactileButton>
         </div>
 
-        {/* 8 Feeling Theme Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3">
+        {/* 8 Feeling Theme Tabs with sliding highlight */}
+        <DraggableHorizontalScroll className="flex items-center gap-2 pb-3">
           {FRAMES_WITH_FEELING.map((group) => {
             const active = activeFeelingTheme === group.theme;
             return (
-              <button
+              <TactileButton
                 key={group.theme}
                 type="button"
+                tapScale={0.95}
+                rippleTone={active ? 'light' : 'rose'}
                 onClick={() => setActiveFeelingTheme(group.theme)}
-                className={`px-3.5 py-2 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                className={`relative px-3.5 py-2 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   active
-                    ? 'bg-[#572632] text-[#FAF4F0]'
+                    ? 'text-[#FAF4F0]'
                     : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]/80 hover:border-[#C58D98]'
                 }`}
               >
-                {group.theme}
-              </button>
+                {active && (
+                  <motion.span
+                    layoutId="explore-feeling-highlight"
+                    transition={SLIDE_INDICATOR_SPRING}
+                    className="absolute inset-0 rounded-xl bg-[#572632] shadow-xs"
+                  />
+                )}
+                <span className="relative z-[1]">{group.theme}</span>
+              </TactileButton>
             );
           })}
-        </div>
+        </DraggableHorizontalScroll>
 
         {/* Feeling Captions Bar */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4">
+        <DraggableHorizontalScroll className="flex items-center gap-2 pb-4">
           {activeFeelingGroup.sampleCaptions.map((cap) => (
-            <button
+            <TactileButton
               key={cap}
               type="button"
+              tapScale={0.95}
+              rippleTone="dark"
               onClick={() => onOpenCaptionMatcher(cap)}
-              className="px-3 py-1.5 rounded-xl bg-[#EBC9CD]/35 border border-[#C58D98]/40 hover:bg-[#EBC9CD]/65 font-decorative italic text-sm text-[#572632] whitespace-nowrap cursor-pointer transition-colors"
+              className="px-3 py-1.5 rounded-xl bg-[#EBC9CD]/35 border border-[#C58D98]/40 hover:bg-[#EBC9CD]/65 font-decorative italic text-sm text-[#572632] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
             >
               “{cap}”
-            </button>
+            </TactileButton>
           ))}
-        </div>
+        </DraggableHorizontalScroll>
 
         {/* Curated Feeling Frames Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {activeFeelingGroup.frames.slice(0, 6).map((tpl) => {
             const saved = favouriteIds.includes(tpl.id);
+            const selected = selectedFrameId === tpl.id;
             return (
-              <div
+              <motion.div
                 key={tpl.id}
-                className="bg-[#FFFFFF] rounded-2xl border border-[#E8D7C9] p-2.5 flex flex-col justify-between gap-2 shadow-xs hover:shadow-md transition-shadow"
+                whileHover={prefersReduced ? undefined : { y: -3 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+                className={`bg-[#FFFFFF] rounded-2xl border p-2.5 flex flex-col justify-between gap-2 transition-shadow ${
+                  selected
+                    ? 'border-[#572632]/55 ring-2 ring-[#EBC9CD] shadow-[0_0_24px_rgba(197,141,152,0.5)]'
+                    : 'border-[#E8D7C9] shadow-xs hover:shadow-md'
+                }`}
               >
                 <div className="relative">
-                  <button
+                  <TactileButton
                     type="button"
+                    tapScale={0.96}
+                    rippleTone="rose"
                     onClick={() => onPreviewFrame(tpl)}
                     className="w-full rounded-xl overflow-hidden cursor-pointer block"
                   >
@@ -700,9 +737,11 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                       compact={true}
                       showSlotHints={false}
                     />
-                  </button>
-                  <button
+                  </TactileButton>
+                  <TactileButton
                     type="button"
+                    tapScale={0.84}
+                    rippleTone="dark"
                     onClick={() => onToggleFavourite(tpl.id)}
                     aria-label="Toggle save frame"
                     className="absolute top-2 right-2 w-7 h-7 rounded-lg bg-[#FAF4F0]/90 flex items-center justify-center cursor-pointer"
@@ -712,7 +751,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                         saved ? 'fill-[#572632] text-[#572632]' : 'text-[#572632]'
                       }`}
                     />
-                  </button>
+                  </TactileButton>
                 </div>
 
                 <div>
@@ -722,15 +761,17 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                   <p className="font-display text-xs text-[#261B1D] truncate mt-0.5">
                     {tpl.name}
                   </p>
-                  <button
+                  <TactileButton
                     type="button"
+                    tapScale={0.94}
+                    rippleTone="dark"
                     onClick={() => onUseFrame(tpl)}
                     className="mt-2 w-full py-1.5 rounded-lg bg-[#FAF4F0] hover:bg-[#572632] text-[#572632] hover:text-[#FAF4F0] border border-[#E8D7C9] font-ui text-[11px] font-semibold transition-colors cursor-pointer"
                   >
                     Use Frame
-                  </button>
+                  </TactileButton>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
@@ -766,13 +807,16 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             {TRENDING_COLLECTIONS.map((col) => {
               const active = selectedCollectionId === col.id;
               return (
-                <button
+                <TactileButton
                   key={col.id}
                   type="button"
+                  tapScale={0.96}
+                  hoverScale={1.02}
+                  rippleTone="light"
                   onClick={() => handleCollectionPick(col.id)}
-                  className={`group relative rounded-2xl overflow-hidden text-left aspect-[16/10] border transition-all cursor-pointer ${
+                  className={`group relative rounded-2xl overflow-hidden text-left aspect-[16/10] border transition-shadow cursor-pointer ${
                     active
-                      ? 'border-[#572632] ring-2 ring-[#572632] ring-offset-2 ring-offset-[#FAF4F0] shadow-md'
+                      ? 'border-[#572632] ring-2 ring-[#572632] ring-offset-2 ring-offset-[#FAF4F0] shadow-[0_0_24px_rgba(197,141,152,0.45)]'
                       : 'border-[#E8D7C9] hover:border-[#C58D98]'
                   }`}
                 >
@@ -789,7 +833,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                       {col.description}
                     </p>
                   </div>
-                </button>
+                </TactileButton>
               );
             })}
           </div>
@@ -836,17 +880,19 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               />
             </div>
 
-            <button
+            <TactileButton
               type="button"
+              rippleTone="dark"
               onClick={handleSurpriseMe}
               className="h-10 px-3.5 rounded-xl bg-[#EBC9CD]/75 hover:bg-[#EBC9CD] text-[#572632] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <Shuffle className="w-3.5 h-3.5" />
               <span>Surprise Me</span>
-            </button>
+            </TactileButton>
 
-            <button
+            <TactileButton
               type="button"
+              rippleTone={showAllCategoriesDrawer ? 'light' : 'rose'}
               onClick={() => setShowAllCategoriesDrawer((v) => !v)}
               className={`h-10 px-3.5 rounded-xl border font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
                 showAllCategoriesDrawer
@@ -861,41 +907,51 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               ) : (
                 <ChevronDown className="w-3.5 h-3.5" />
               )}
-            </button>
+            </TactileButton>
 
-            <button
+            <TactileButton
               type="button"
+              rippleTone="rose"
               onClick={() => onNavigate('categories')}
               className="h-10 px-3.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#C58D98] font-ui text-xs font-semibold text-[#261B1D] cursor-pointer whitespace-nowrap"
             >
               Visual Index →
-            </button>
+            </TactileButton>
           </div>
         </div>
 
         {/* Expandable All-12 Categories Directory Drawer */}
         {showAllCategoriesDrawer && (
-          <div className="mb-5 p-4 sm:p-5 rounded-3xl bg-[#FFFFFF] border border-[#E8D7C9] shadow-sm space-y-3">
+          <motion.div
+            initial={prefersReduced ? false : { opacity: 0, y: -8, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="mb-5 p-4 sm:p-5 rounded-3xl bg-[#FFFFFF] border border-[#E8D7C9] shadow-sm space-y-3"
+          >
             <div className="flex items-center justify-between">
               <p className="font-display text-lg text-[#261B1D]">
                 12 Master Categories (30 frames each)
               </p>
-              <button
+              <TactileButton
                 type="button"
+                tapScale={0.88}
+                rippleTone="dark"
                 onClick={() => setShowAllCategoriesDrawer(false)}
                 aria-label="Close category directory"
                 className="w-7 h-7 rounded-full bg-[#FAF4F0] border border-[#E8D7C9] flex items-center justify-center text-[#261B1D] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
-              </button>
+              </TactileButton>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
               {FRAME_CATEGORY_LIST.map((cat) => {
                 const active = selectedCategory === cat.id;
                 return (
-                  <button
+                  <TactileButton
                     key={cat.id}
                     type="button"
+                    tapScale={0.96}
+                    rippleTone={active ? 'light' : 'rose'}
                     onClick={() => {
                       handleCategoryPick(cat.id);
                       setShowAllCategoriesDrawer(false);
@@ -921,156 +977,212 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                     >
                       {cat.subMoods.slice(0, 3).join(' · ')}
                     </p>
-                  </button>
+                  </TactileButton>
                 );
               })}
             </div>
-          </div>
+          </motion.div>
         )}
 
-        {/* Discover Feed Sort Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5">
+        {/* Discover Feed Sort Tabs with Sliding Highlight */}
+        <DraggableHorizontalScroll className="flex items-center gap-1.5 pb-2.5">
           {FEED_TABS.map((tab) => {
             const active = feedTab === tab.id;
             return (
-              <button
+              <TactileButton
                 key={tab.id}
                 type="button"
+                tapScale={0.95}
+                rippleTone={active ? 'light' : 'rose'}
                 onClick={() => {
                   setFeedTab(tab.id);
                   setVisibleCount(BATCH_SIZE);
                 }}
-                className={`px-3 py-1.5 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                className={`relative px-3 py-1.5 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                   active
-                    ? 'bg-[#261B1D] text-[#FAF4F0]'
+                    ? 'text-[#FAF4F0]'
                     : 'bg-[#FAF4F0] text-[#261B1D]/75 hover:bg-[#FFFFFF]'
                 }`}
               >
-                {tab.id === 'trending' && <Flame className="w-3 h-3" />}
-                <span>{tab.label}</span>
-              </button>
+                {active && (
+                  <motion.span
+                    layoutId="explore-feed-tab-highlight"
+                    transition={SLIDE_INDICATOR_SPRING}
+                    className="absolute inset-0 rounded-xl bg-[#261B1D]"
+                  />
+                )}
+                <span className="relative z-[1] inline-flex items-center gap-1.5">
+                  {tab.id === 'trending' && <Flame className="w-3 h-3" />}
+                  <span>{tab.label}</span>
+                </span>
+              </TactileButton>
             );
           })}
-        </div>
+        </DraggableHorizontalScroll>
 
-        {/* 12 Category Horizontal Scroll Bar with Distinct Category Personalities */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2.5">
-          <button
+        {/* 12 Category Horizontal Swipe & Drag Bar with Sliding Highlight Indicator */}
+        <DraggableHorizontalScroll className="flex items-center gap-2 pb-2.5">
+          <TactileButton
             type="button"
+            tapScale={0.95}
+            rippleTone={selectedCategory === 'All' && !selectedCollectionId ? 'light' : 'rose'}
             onClick={() => handleCategoryPick('All')}
-            className={`px-3.5 py-2 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+            className={`relative px-3.5 py-2 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
               selectedCategory === 'All' && !selectedCollectionId
-                ? 'bg-[#572632] text-[#FAF4F0]'
+                ? 'text-[#FAF4F0]'
                 : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]/80 hover:border-[#C58D98]'
             }`}
           >
-            All Frames ({DISCOVER_FRAME_TEMPLATES.length})
-          </button>
+            {selectedCategory === 'All' && !selectedCollectionId && (
+              <motion.span
+                layoutId="explore-category-highlight"
+                transition={SLIDE_INDICATOR_SPRING}
+                className="absolute inset-0 rounded-xl bg-[#572632] shadow-xs"
+              />
+            )}
+            <span className="relative z-[1]">
+              All Frames ({DISCOVER_FRAME_TEMPLATES.length})
+            </span>
+          </TactileButton>
 
           {FRAME_CATEGORY_LIST.map((cat) => {
             const active = selectedCategory === cat.id;
             return (
-              <button
+              <TactileButton
                 key={cat.id}
                 type="button"
+                tapScale={0.95}
+                rippleTone={active ? 'light' : 'rose'}
                 onClick={() => handleCategoryPick(cat.id)}
-                style={
+                className={`relative px-3.5 py-2 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
-                    ? { backgroundColor: cat.accentHex, borderColor: cat.accentHex }
-                    : undefined
-                }
-                className={`px-3.5 py-2 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                  active
-                    ? 'text-[#FAF4F0] shadow-xs'
+                    ? 'text-[#FAF4F0]'
                     : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]/80 hover:border-[#C58D98]'
                 }`}
               >
-                {cat.title}
-              </button>
+                {active && (
+                  <motion.span
+                    layoutId="explore-category-highlight"
+                    transition={SLIDE_INDICATOR_SPRING}
+                    style={{ backgroundColor: cat.accentHex }}
+                    className="absolute inset-0 rounded-xl shadow-xs"
+                  />
+                )}
+                <span className="relative z-[1]">{cat.title}</span>
+              </TactileButton>
             );
           })}
-        </div>
+        </DraggableHorizontalScroll>
 
         {/* Sub-Mood Chips when a Category is selected */}
         {activeCategoryMeta && (
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5">
+          <DraggableHorizontalScroll className="flex items-center gap-1.5 pb-2.5">
             <span className="font-ui text-[10px] font-semibold uppercase tracking-wider text-[#572632]/75 whitespace-nowrap mr-1">
               Sub-Moods:
             </span>
-            <button
+            <TactileButton
               type="button"
+              tapScale={0.95}
+              rippleTone={!selectedSubMood ? 'light' : 'rose'}
               onClick={() => {
                 setSelectedSubMood(null);
                 setVisibleCount(BATCH_SIZE);
               }}
-              className={`px-2.5 py-1 rounded-lg font-ui text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+              className={`relative px-2.5 py-1 rounded-lg font-ui text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                 !selectedSubMood
-                  ? 'bg-[#572632] text-[#FAF4F0]'
+                  ? 'text-[#FAF4F0]'
                   : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]/75'
               }`}
             >
-              All {activeCategoryMeta.title}
-            </button>
+              {!selectedSubMood && (
+                <motion.span
+                  layoutId="explore-submood-highlight"
+                  transition={SLIDE_INDICATOR_SPRING}
+                  className="absolute inset-0 rounded-lg bg-[#572632]"
+                />
+              )}
+              <span className="relative z-[1]">All {activeCategoryMeta.title}</span>
+            </TactileButton>
             {activeCategoryMeta.subMoods.map((sm) => {
               const active = selectedSubMood === sm;
               return (
-                <button
+                <TactileButton
                   key={sm}
                   type="button"
+                  tapScale={0.95}
+                  rippleTone="dark"
                   onClick={() => {
                     setSelectedSubMood(active ? null : sm);
                     setVisibleCount(BATCH_SIZE);
                   }}
-                  className={`px-2.5 py-1 rounded-lg font-ui text-[11px] font-medium whitespace-nowrap cursor-pointer ${
+                  className={`relative px-2.5 py-1 rounded-lg font-ui text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-[#EBC9CD] text-[#572632] font-semibold'
+                      ? 'text-[#572632] font-semibold'
                       : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]/75 hover:border-[#C58D98]'
                   }`}
                 >
-                  {sm}
-                </button>
+                  {active && (
+                    <motion.span
+                      layoutId="explore-submood-highlight"
+                      transition={SLIDE_INDICATOR_SPRING}
+                      className="absolute inset-0 rounded-lg bg-[#EBC9CD]"
+                    />
+                  )}
+                  <span className="relative z-[1]">{sm}</span>
+                </TactileButton>
               );
             })}
-          </div>
+          </DraggableHorizontalScroll>
         )}
 
         {/* Layout Structure Style Filter Bar */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-5 mb-2 border-b border-[#E8D7C9]/60">
+        <DraggableHorizontalScroll className="flex items-center gap-1.5 pb-5 mb-2 border-b border-[#E8D7C9]/60">
           <span className="font-ui text-[10px] font-semibold uppercase tracking-wider text-[#572632]/70 whitespace-nowrap mr-1">
             Layout:
           </span>
           {LAYOUT_STYLE_FILTERS.map((opt) => {
             const active = selectedLayoutFilter === opt.id;
             return (
-              <button
+              <TactileButton
                 key={opt.id}
                 type="button"
+                tapScale={0.95}
+                rippleTone="dark"
                 onClick={() => {
                   setSelectedLayoutFilter(opt.id);
                   setVisibleCount(BATCH_SIZE);
                 }}
-                className={`px-2.5 py-1.5 rounded-lg font-ui text-[11px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                className={`relative px-2.5 py-1.5 rounded-lg font-ui text-[11px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#EBC9CD] text-[#572632] font-semibold'
+                    ? 'text-[#572632] font-semibold'
                     : 'bg-transparent text-[#261B1D]/70 hover:bg-[#FFFFFF] hover:text-[#261B1D]'
                 }`}
               >
-                {opt.label}
-              </button>
+                {active && (
+                  <motion.span
+                    layoutId="explore-layout-highlight"
+                    transition={SLIDE_INDICATOR_SPRING}
+                    className="absolute inset-0 rounded-lg bg-[#EBC9CD]"
+                  />
+                )}
+                <span className="relative z-[1]">{opt.label}</span>
+              </TactileButton>
             );
           })}
 
           {hasActiveFilter && (
-            <button
+            <TactileButton
               type="button"
+              tapScale={0.94}
+              rippleTone="dark"
               onClick={handleResetAllFilters}
               className="ml-auto px-2.5 py-1.5 rounded-lg bg-[#EBC9CD]/80 text-[#572632] font-ui text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <X className="w-3 h-3" />
               <span>Reset Filters</span>
-            </button>
+            </TactileButton>
           )}
-        </div>
+        </DraggableHorizontalScroll>
 
         {/* Masonry Gallery */}
         {filteredFrames.length === 0 ? (
@@ -1081,13 +1193,14 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             <p className="font-body text-sm text-[#261B1D]/65 mb-5">
               Try clearing your layout filter or switching to another aesthetic category.
             </p>
-            <button
+            <TactileButton
               type="button"
+              rippleTone="light"
               onClick={handleResetAllFilters}
               className="px-5 py-2.5 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
             >
               Show All {DISCOVER_FRAME_TEMPLATES.length} Frames
-            </button>
+            </TactileButton>
           </div>
         ) : (
           <>
@@ -1098,6 +1211,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                   template={tpl}
                   index={idx}
                   isSaved={favouriteIds.includes(tpl.id)}
+                  isSelected={selectedFrameId === tpl.id}
                   onPreview={onPreviewFrame}
                   onUseFrame={onUseFrame}
                   onToggleSave={onToggleFavourite}
@@ -1119,15 +1233,16 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                   </div>
                 )}
                 <div className="flex flex-col items-center gap-2">
-                  <button
+                  <TactileButton
                     type="button"
+                    rippleTone="rose"
                     onClick={loadMoreFrames}
                     className="px-7 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#572632]/45 font-ui text-xs font-semibold text-[#572632] cursor-pointer transition-colors shadow-sm"
                   >
                     {isLoadingMore
                       ? 'Loading more frames...'
                       : `Load More Frames (${filteredFrames.length - visibleFrames.length} left)`}
-                  </button>
+                  </TactileButton>
                   <p className="font-ui text-[11px] text-[#261B1D]/50 tabular-nums">
                     Showing {visibleFrames.length} of {filteredFrames.length} frames
                   </p>
@@ -1192,7 +1307,8 @@ const HeroParallaxCard: React.FC<HeroParallaxCardProps> = ({
           ease: 'easeInOut',
         }}
         whileHover={prefersReduced ? undefined : { scale: 1.05, rotate: 0 }}
-        className="w-full text-left bg-[#FFFFFF] p-2 pb-3 rounded-2xl border border-[#E8D7C9] shadow-[0_18px_42px_rgba(38,27,29,0.12)] hover:shadow-[0_24px_54px_rgba(87,38,50,0.2)] transition-shadow cursor-pointer group"
+        whileTap={prefersReduced ? undefined : { scale: 0.95, transition: TACTILE_SPRING }}
+        className="w-full text-left bg-[#FFFFFF] p-2 pb-3 rounded-2xl border border-[#E8D7C9] shadow-[0_18px_42px_rgba(38,27,29,0.12)] hover:shadow-[0_24px_54px_rgba(87,38,50,0.2)] transition-shadow cursor-pointer touch-manipulation group"
       >
         <div className={`w-full overflow-hidden rounded-xl bg-[#FAF4F0] ${photo.aspect}`}>
           <EditorialPhoto

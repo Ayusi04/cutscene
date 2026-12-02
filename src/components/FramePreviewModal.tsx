@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Camera,
   Check,
@@ -15,6 +15,7 @@ import { getRelatedFrames } from '../data/discoverFrames';
 import { DiscoverFrameTemplate, PersonalCollection } from '../types/cutscene';
 import { FrameTemplateBlueprint } from './FrameTemplateBlueprint';
 import { fileToDataUrl } from '../utils/canvasExport';
+import { TactileButton } from './InteractiveMotion';
 
 interface FramePreviewModalProps {
   template: DiscoverFrameTemplate | null;
@@ -39,6 +40,7 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
   onToggleFrameInCollection,
   onCreateCollection,
 }) => {
+  const prefersReduced = useReducedMotion();
   const uploadInputRef = useRef<HTMLInputElement>(null);
   const [uploadedPhotoPreview, setUploadedPhotoPreview] = useState<string | null>(
     null
@@ -87,15 +89,23 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.22 }}
           className="fixed inset-0 z-50 bg-[#261B1D]/65 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, y: 18, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.97 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            initial={
+              prefersReduced
+                ? { opacity: 0 }
+                : { opacity: 0, y: 20, scale: 0.94, filter: 'blur(10px)' }
+            }
+            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+            exit={
+              prefersReduced
+                ? { opacity: 0 }
+                : { opacity: 0, y: 12, scale: 0.95, filter: 'blur(8px)' }
+            }
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
             className="bg-[#FAF4F0] text-[#261B1D] rounded-3xl max-w-5xl w-full max-h-[92vh] overflow-y-auto shadow-[0_28px_80px_rgba(38,27,29,0.28)] border border-[#E8D7C9]"
           >
@@ -108,29 +118,48 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
             />
 
             <div className="grid grid-cols-1 lg:grid-cols-12">
-              {/* Left: Large Frame Preview */}
+              {/* Left: Large Frame Preview with smooth template crossfade */}
               <div className="lg:col-span-6 bg-[#FFFFFF] p-5 sm:p-8 flex flex-col items-center justify-center border-b lg:border-b-0 lg:border-r border-[#E8D7C9]">
-                <div className="w-full max-w-[380px] rounded-2xl overflow-hidden shadow-[0_18px_42px_rgba(38,27,29,0.13)] border border-[#E8D7C9]/70">
-                  <FrameTemplateBlueprint
-                    template={template}
-                    compact={false}
-                    showSlotHints={!uploadedPhotoPreview}
-                    overrideFirstPhoto={uploadedPhotoPreview || undefined}
-                  />
-                </div>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={template.id}
+                    initial={
+                      prefersReduced
+                        ? { opacity: 0 }
+                        : { opacity: 0, scale: 0.96, filter: 'blur(6px)' }
+                    }
+                    animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                    exit={
+                      prefersReduced
+                        ? { opacity: 0 }
+                        : { opacity: 0, scale: 0.97, filter: 'blur(4px)' }
+                    }
+                    transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                    className="w-full max-w-[380px] rounded-2xl overflow-hidden shadow-[0_0_32px_rgba(197,141,152,0.22),0_18px_42px_rgba(38,27,29,0.13)] border border-[#E8D7C9]/70"
+                  >
+                    <FrameTemplateBlueprint
+                      template={template}
+                      compact={false}
+                      showSlotHints={!uploadedPhotoPreview}
+                      overrideFirstPhoto={uploadedPhotoPreview || undefined}
+                    />
+                  </motion.div>
+                </AnimatePresence>
 
                 {uploadedPhotoPreview && (
                   <div className="mt-3 flex items-center gap-3 text-xs font-ui">
                     <span className="text-[#572632] font-semibold">
                       Your photo preview is ready
                     </span>
-                    <button
+                    <TactileButton
                       type="button"
+                      tapScale={0.94}
+                      rippleTone="dark"
                       onClick={() => setUploadedPhotoPreview(null)}
-                      className="text-[#261B1D]/60 hover:text-[#261B1D] underline cursor-pointer"
+                      className="text-[#261B1D]/60 hover:text-[#261B1D] underline cursor-pointer px-1.5 py-0.5 rounded"
                     >
                       Reset
-                    </button>
+                    </TactileButton>
                   </div>
                 )}
               </div>
@@ -144,14 +173,16 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
                         {template.categories[0]} · {template.subMood}
                       </span>
                     </div>
-                    <button
+                    <TactileButton
                       type="button"
+                      tapScale={0.86}
+                      rippleTone="dark"
                       onClick={onClose}
                       aria-label="Close frame preview"
                       className="w-8 h-8 rounded-full bg-[#FFFFFF] border border-[#E8D7C9] hover:bg-[#EBC9CD]/40 text-[#261B1D] flex items-center justify-center cursor-pointer transition-colors"
                     >
                       <X className="w-4 h-4" />
-                    </button>
+                    </TactileButton>
                   </div>
 
                   <h2 className="font-display text-2xl sm:text-3xl text-[#261B1D] leading-tight">
@@ -190,8 +221,10 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
                   {/* Primary Actions */}
                   <div className="space-y-2.5">
                     <div className="flex flex-col sm:flex-row gap-2.5">
-                      <button
+                      <TactileButton
                         type="button"
+                        rippleTone="light"
+                        hoverScale={1.015}
                         onClick={() => {
                           onUseFrame(template, uploadedPhotoPreview || undefined);
                           onClose();
@@ -202,21 +235,23 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
                         <span>
                           {uploadedPhotoPreview ? 'Open with Your Photo' : 'Use This Frame'}
                         </span>
-                      </button>
+                      </TactileButton>
 
-                      <button
+                      <TactileButton
                         type="button"
+                        rippleTone="dark"
                         onClick={() => uploadInputRef.current?.click()}
                         className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#E8D7C9]/65 hover:bg-[#E8D7C9] text-[#261B1D] font-ui text-sm font-semibold transition-colors cursor-pointer"
                       >
                         <Upload className="w-4 h-4 text-[#572632]" />
                         <span>Upload Photo</span>
-                      </button>
+                      </TactileButton>
                     </div>
 
                     <div className="flex gap-2">
-                      <button
+                      <TactileButton
                         type="button"
+                        rippleTone="dark"
                         onClick={() => onToggleSave(template.id)}
                         className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-ui text-xs font-semibold transition-colors cursor-pointer ${
                           isSaved
@@ -230,67 +265,79 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
                           }`}
                         />
                         <span>{isSaved ? 'Saved to Favourites' : 'Save Favourite'}</span>
-                      </button>
+                      </TactileButton>
 
                       {onToggleFrameInCollection && (
-                        <button
+                        <TactileButton
                           type="button"
+                          rippleTone="rose"
                           onClick={() => setCollectionPickerOpen((o) => !o)}
                           className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#572632]/40 text-[#261B1D] font-ui text-xs font-semibold cursor-pointer"
                         >
                           <FolderPlus className="w-3.5 h-3.5 text-[#572632]" />
                           <span>Add to Collection</span>
-                        </button>
+                        </TactileButton>
                       )}
                     </div>
 
-                    {collectionPickerOpen && onToggleFrameInCollection && (
-                      <div className="p-3.5 rounded-2xl bg-[#FFFFFF] border border-[#E8D7C9] space-y-2.5">
-                        <p className="font-ui text-[11px] font-semibold text-[#572632]">
-                          Save to Personal Collection
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {collections.map((col) => {
-                            const inside = col.frameIds.includes(template.id);
-                            return (
-                              <button
-                                key={col.id}
-                                type="button"
-                                onClick={() =>
-                                  onToggleFrameInCollection(col.id, template.id)
-                                }
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-ui text-[11px] font-semibold cursor-pointer transition-colors ${
-                                  inside
-                                    ? 'bg-[#572632] text-[#FAF4F0]'
-                                    : 'bg-[#FAF4F0] border border-[#E8D7C9] text-[#261B1D]'
-                                }`}
+                    <AnimatePresence>
+                      {collectionPickerOpen && onToggleFrameInCollection && (
+                        <motion.div
+                          initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+                          transition={{ duration: 0.18 }}
+                          className="p-3.5 rounded-2xl bg-[#FFFFFF] border border-[#E8D7C9] space-y-2.5"
+                        >
+                          <p className="font-ui text-[11px] font-semibold text-[#572632]">
+                            Save to Personal Collection
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {collections.map((col) => {
+                              const inside = col.frameIds.includes(template.id);
+                              return (
+                                <TactileButton
+                                  key={col.id}
+                                  type="button"
+                                  tapScale={0.94}
+                                  rippleTone={inside ? 'light' : 'rose'}
+                                  onClick={() =>
+                                    onToggleFrameInCollection(col.id, template.id)
+                                  }
+                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-ui text-[11px] font-semibold cursor-pointer transition-colors ${
+                                    inside
+                                      ? 'bg-[#572632] text-[#FAF4F0]'
+                                      : 'bg-[#FAF4F0] border border-[#E8D7C9] text-[#261B1D]'
+                                  }`}
+                                >
+                                  {inside && <Check className="w-3 h-3" />}
+                                  <span>{col.name}</span>
+                                </TactileButton>
+                              );
+                            })}
+                          </div>
+                          {onCreateCollection && (
+                            <form onSubmit={handleCreateCol} className="flex gap-1.5 pt-1">
+                              <input
+                                type="text"
+                                value={newCollectionName}
+                                onChange={(e) => setNewCollectionName(e.target.value)}
+                                placeholder="New collection name..."
+                                className="flex-1 h-8 px-2.5 rounded-lg bg-[#FAF4F0] border border-[#E8D7C9] font-body text-xs focus:outline-none"
+                              />
+                              <TactileButton
+                                type="submit"
+                                rippleTone="dark"
+                                className="h-8 px-3 rounded-lg bg-[#EBC9CD] text-[#572632] font-ui text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                               >
-                                {inside && <Check className="w-3 h-3" />}
-                                <span>{col.name}</span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                        {onCreateCollection && (
-                          <form onSubmit={handleCreateCol} className="flex gap-1.5 pt-1">
-                            <input
-                              type="text"
-                              value={newCollectionName}
-                              onChange={(e) => setNewCollectionName(e.target.value)}
-                              placeholder="New collection name..."
-                              className="flex-1 h-8 px-2.5 rounded-lg bg-[#FAF4F0] border border-[#E8D7C9] font-body text-xs focus:outline-none"
-                            />
-                            <button
-                              type="submit"
-                              className="h-8 px-3 rounded-lg bg-[#EBC9CD] text-[#572632] font-ui text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
-                            >
-                              <Plus className="w-3 h-3" />
-                              <span>Create</span>
-                            </button>
-                          </form>
-                        )}
-                      </div>
-                    )}
+                                <Plus className="w-3 h-3" />
+                                <span>Create</span>
+                              </TactileButton>
+                            </form>
+                          )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 </div>
 
@@ -302,11 +349,13 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
                     </h3>
                     <div className="grid grid-cols-4 gap-2.5">
                       {similarTemplates.map((sim) => (
-                        <button
+                        <TactileButton
                           key={sim.id}
                           type="button"
+                          tapScale={0.94}
+                          rippleTone="rose"
                           onClick={() => onSelectTemplate(sim)}
-                          className="text-left group cursor-pointer"
+                          className="text-left group cursor-pointer rounded-xl p-1 -m-1"
                         >
                           <div className="rounded-xl overflow-hidden border border-[#E8D7C9] group-hover:border-[#572632]/50 transition-all group-hover:-translate-y-0.5">
                             <FrameTemplateBlueprint
@@ -318,7 +367,7 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
                           <p className="font-ui text-[11px] text-[#261B1D] truncate mt-1.5">
                             {sim.name}
                           </p>
-                        </button>
+                        </TactileButton>
                       ))}
                     </div>
                   </div>

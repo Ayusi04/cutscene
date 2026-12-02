@@ -1,5 +1,11 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import React, { useEffect } from 'react';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'motion/react';
 
 const FLOATING_DUST = [
   { id: 'dust-1', left: '9%', top: '16%', delay: 0, duration: 24 },
@@ -12,6 +18,23 @@ const FLOATING_DUST = [
 
 export const AmbientBackdrop: React.FC = () => {
   const prefersReduced = useReducedMotion();
+  const pointerX = useMotionValue(-600);
+  const pointerY = useMotionValue(-600);
+  const smoothX = useSpring(pointerX, { stiffness: 120, damping: 28, mass: 0.6 });
+  const smoothY = useSpring(pointerY, { stiffness: 120, damping: 28, mass: 0.6 });
+  const glowX = useTransform(smoothX, (val) => val - 210);
+  const glowY = useTransform(smoothY, (val) => val - 210);
+
+  useEffect(() => {
+    if (prefersReduced || typeof window === 'undefined') return;
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      pointerX.set(e.clientX);
+      pointerY.set(e.clientY);
+    };
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    return () => window.removeEventListener('pointermove', handlePointerMove);
+  }, [prefersReduced, pointerX, pointerY]);
 
   return (
     <div
@@ -40,6 +63,20 @@ export const AmbientBackdrop: React.FC = () => {
             'radial-gradient(circle, rgba(231,223,233,0.52) 0%, rgba(168,185,171,0.18) 48%, rgba(248,246,240,0) 72%)',
         }}
       />
+
+      {/* Subtle desktop cursor-follow studio warmth */}
+      {!prefersReduced && (
+        <motion.div
+          className="hidden md:block fixed top-0 left-0 w-[420px] h-[420px] rounded-full pointer-events-none opacity-45"
+          style={{
+            x: glowX,
+            y: glowY,
+            willChange: 'transform',
+            background:
+              'radial-gradient(circle, rgba(235,201,205,0.34) 0%, rgba(232,215,201,0.16) 40%, rgba(248,246,240,0) 72%)',
+          }}
+        />
+      )}
 
       {/* Archival 35mm film grain overlay */}
       <div className="absolute inset-0 film-grain-overlay opacity-75" />

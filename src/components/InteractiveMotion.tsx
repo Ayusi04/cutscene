@@ -1,0 +1,269 @@
+import React, { useCallback, useRef, useState } from 'react';
+import {
+  HTMLMotionProps,
+  motion,
+  useReducedMotion,
+} from 'motion/react';
+
+export interface TouchRippleItem {
+  id: number;
+  x: number;
+  y: number;
+  size: number;
+}
+
+export const TACTILE_SPRING = {
+  type: 'spring' as const,
+  stiffness: 460,
+  damping: 26,
+  mass: 0.65,
+};
+
+export const SLIDE_INDICATOR_SPRING = {
+  type: 'spring' as const,
+  stiffness: 420,
+  damping: 32,
+  mass: 0.8,
+};
+
+/**
+ * Lightweight GPU-composited radial ripple hook triggered at the exact touch/pointer coordinate.
+ */
+export function useTouchRipple(disabled?: boolean) {
+  const prefersReduced = useReducedMotion();
+  const [ripples, setRipples] = useState<TouchRippleItem[]>([]);
+  const nextIdRef = useRef(0);
+
+  const triggerRipple = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      if (disabled || prefersReduced) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+      const el = e.currentTarget;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const distX = Math.max(x, rect.width - x);
+      const distY = Math.max(y, rect.height - y);
+      const radius = Math.hypot(distX, distY);
+      const size = Math.max(radius * 2, 48);
+
+      const id = ++nextIdRef.current;
+      setRipples((prev) => [...prev.slice(-3), { id, x, y, size }]);
+    },
+    [disabled, prefersReduced]
+  );
+
+  const removeRipple = useCallback((id: number) => {
+    setRipples((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  return {
+    ripples,
+    triggerRipple,
+    removeRipple,
+    prefersReduced: Boolean(prefersReduced),
+  };
+}
+
+interface RippleLayerProps {
+  ripples: TouchRippleItem[];
+  onComplete: (id: number) => void;
+  tone?: 'rose' | 'light' | 'dark';
+}
+
+export const RippleLayer: React.FC<RippleLayerProps> = ({
+  ripples,
+  onComplete,
+  tone = 'rose',
+}) => {
+  if (ripples.length === 0) return null;
+
+  const color =
+    tone === 'light'
+      ? 'rgba(250, 244, 240, 0.34)'
+      : tone === 'dark'
+      ? 'rgba(87, 38, 50, 0.18)'
+      : 'rgba(197, 141, 152, 0.36)';
+
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] z-10"
+    >
+      {ripples.map((ripple) => (
+        <motion.span
+          key={ripple.id}
+          initial={{ scale: 0, opacity: 0.48 }}
+          animate={{ scale: 1, opacity: 0 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          onAnimationComplete={() => onComplete(ripple.id)}
+          style={{
+            position: 'absolute',
+            left: ripple.x - ripple.size / 2,
+            top: ripple.y - ripple.size / 2,
+            width: ripple.size,
+            height: ripple.size,
+            borderRadius: '9999px',
+            background: `radial-gradient(circle, ${color} 0%, transparent 72%)`,
+            willChange: 'transform, opacity',
+          }}
+        />
+      ))}
+    </span>
+  );
+};
+
+interface TactileButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'> {
+  children?: React.ReactNode;
+  rippleTone?: 'rose' | 'light' | 'dark';
+  tapScale?: number;
+  hoverScale?: number;
+  disableRipple?: boolean;
+}
+
+/**
+ * Spring-based button with exact-touch-origin ripple and Android-friendly touch-action.
+ */
+export const TactileButton: React.FC<TactileButtonProps> = ({
+  children,
+  className = '',
+  rippleTone = 'rose',
+  tapScale = 0.955,
+  hoverScale,
+  disableRipple = false,
+  disabled,
+  onPointerDown,
+  ...rest
+}) => {
+  const { ripples, triggerRipple, removeRipple, prefersReduced } =
+    useTouchRipple(disableRipple || Boolean(disabled));
+
+  return (
+    <motion.button
+      disabled={disabled}
+      whileTap={
+        disabled || prefersReduced
+          ? undefined
+          : { scale: tapScale, transition: TACTILE_SPRING }
+      }
+      whileHover={
+        disabled || prefersReduced || !hoverScale
+          ? undefined
+          : { scale: hoverScale, transition: TACTILE_SPRING }
+      }
+      onPointerDown={(e) => {
+        triggerRipple(e);
+        onPointerDown?.(e);
+      }}
+      className={`relative overflow-hidden touch-manipulation select-none ${className}`}
+      {...rest}
+    >
+      {children}
+      <RippleLayer
+        ripples={ripples}
+        onComplete={removeRipple}
+        tone={rippleTone}
+      />
+    </motion.button>
+  );
+};
+
+interface DraggableHorizontalScrollProps {
+  children: React.ReactNode;
+  className?: string;
+  role?: string;
+  'aria-label'?: string;
+}
+
+/**
+ * Fluid horizontal swipe & pointer-drag scroller:
+ * - Native momentum touch scrolling on mobile/Android (`touch-pan-x`, `overscroll-x-contain`)
+ * - Smooth click-and-drag scrolling on desktop mouse without triggering accidental clicks
+ */
+export const DraggableHorizontalScroll: React.FC<DraggableHorizontalScrollProps> = ({
+  children,
+  className = '',
+  role,
+  'aria-label': ariaLabel,
+}) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const dragState = useRef({
+    isDown: false,
+    startX: 0,
+    scrollLeft: 0,
+    hasDragged: false,
+  });
+  const [isDragging, setIsDragging] = useState(false);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Let touchscreens use native 60fps inertial horizontal swipe
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    const el = containerRef.current;
+    if (!el) return;
+    dragState.current = {
+      isDown: true,
+      startX: e.clientX,
+      scrollLeft: el.scrollLeft,
+      hasDragged: false,
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const state = dragState.current;
+    if (!state.isDown || e.pointerType !== 'mouse') return;
+    const el = containerRef.current;
+    if (!el) return;
+
+    const delta = e.clientX - state.startX;
+    if (Math.abs(delta) > 6) {
+      if (!state.hasDragged) {
+        state.hasDragged = true;
+        setIsDragging(true);
+      }
+      el.scrollLeft = state.scrollLeft - delta;
+    }
+  };
+
+  const endDrag = () => {
+    dragState.current.isDown = false;
+    if (isDragging) {
+      setTimeout(() => {
+        dragState.current.hasDragged = false;
+        setIsDragging(false);
+      }, 40);
+    } else {
+      dragState.current.hasDragged = false;
+    }
+  };
+
+  const handleClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (dragState.current.hasDragged) {
+      e.preventDefault();
+      e.stopPropagation();
+      dragState.current.hasDragged = false;
+    }
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      role={role}
+      aria-label={ariaLabel}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onPointerLeave={endDrag}
+      onClickCapture={handleClickCapture}
+      className={`overflow-x-auto no-scrollbar touch-pan-x overscroll-x-contain select-none ${
+        isDragging ? 'cursor-grabbing' : 'cursor-grab sm:cursor-auto'
+      } ${className}`}
+      style={{ WebkitOverflowScrolling: 'touch' }}
+    >
+      {children}
+    </div>
+  );
+};

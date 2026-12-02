@@ -11,6 +11,7 @@ import { ExplorePage } from './pages/ExplorePage';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { FavouritesPage } from './pages/FavouritesPage';
 import { CreationsPage } from './pages/CreationsPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { DISCOVER_FRAME_TEMPLATES } from './data/discoverFrames';
 import { storageService } from './services/storage';
 import {
@@ -52,6 +53,7 @@ export default function App() {
   );
 
   const [previewFrame, setPreviewFrame] = useState<DiscoverFrameTemplate | null>(null);
+  const [lastSelectedFrameId, setLastSelectedFrameId] = useState<string | null>(null);
   const [editorSession, setEditorSession] = useState<{
     template: DiscoverFrameTemplate;
     initialPhotoUrl?: string;
@@ -69,9 +71,17 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const navigate = (page: NavPage) => {
+  const navigate = (page: NavPage, sectionTarget?: 'top' | 'discover') => {
     setEditorSession(null);
     setActivePage(page);
+    if (page === 'explore' && sectionTarget === 'discover') {
+      setTimeout(() => {
+        document
+          .getElementById('explore-gallery')
+          ?.scrollIntoView({ behavior: 'smooth' });
+      }, 140);
+      return;
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -112,11 +122,17 @@ export default function App() {
     setSavedCaptions(storageService.deleteSavedCaption(id));
   };
 
+  const handlePreviewFrame = (template: DiscoverFrameTemplate) => {
+    setLastSelectedFrameId(template.id);
+    setPreviewFrame(template);
+  };
+
   const handleUseFrame = (
     template: DiscoverFrameTemplate,
     initialPhotoUrl?: string,
     initialDraft?: FrameDraft
   ) => {
+    setLastSelectedFrameId(template.id);
     setRecentIds(storageService.recordRecentFrame(template.id));
     setEditorSession({ template, initialPhotoUrl, initialDraft });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -169,46 +185,55 @@ export default function App() {
         />
 
         <main className="flex-1 relative z-10">
-          {editorSession ? (
-            <div className="pt-4">
-              <FabricFrameEditor
-                key={`${editorSession.template.id}-${
+          <AnimatePresence mode="wait">
+            {editorSession ? (
+              <motion.div
+                key={`editor-${editorSession.template.id}-${
                   editorSession.initialDraft?.id ||
                   (editorSession.initialPhotoUrl ? 'photo' : 'sample')
                 }`}
-                template={editorSession.template}
-                initialPhotoUrl={editorSession.initialPhotoUrl}
-                initialDraft={editorSession.initialDraft}
-                savedCaptions={savedCaptions}
-                backLabel={
-                  activePage === 'categories'
-                    ? 'Back to Categories'
-                    : activePage === 'favourites'
-                    ? 'Back to Favourites'
-                    : 'Back to Explore'
-                }
-                onBack={() => setEditorSession(null)}
-                onSaveCreation={handleSaveCreation}
-                onSaveDraft={handleSaveDraft}
-                onToggleSaveCaption={handleToggleSaveCaption}
-              />
-            </div>
-          ) : (
-            <AnimatePresence mode="wait">
+                initial={{ opacity: 0, scale: 0.985, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                exit={{ opacity: 0, scale: 0.985, filter: 'blur(6px)' }}
+                transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                className="pt-4"
+              >
+                <FabricFrameEditor
+                  template={editorSession.template}
+                  initialPhotoUrl={editorSession.initialPhotoUrl}
+                  initialDraft={editorSession.initialDraft}
+                  savedCaptions={savedCaptions}
+                  backLabel={
+                    activePage === 'categories'
+                      ? 'Back to Categories'
+                      : activePage === 'favourites'
+                      ? 'Back to Favourites'
+                      : 'Back to Explore'
+                  }
+                  onBack={() => setEditorSession(null)}
+                  onSaveCreation={handleSaveCreation}
+                  onSaveDraft={handleSaveDraft}
+                  onToggleSaveCaption={handleToggleSaveCaption}
+                />
+              </motion.div>
+            ) : (
               <motion.div
-                key={activePage}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+                key={`page-${activePage}`}
+                initial={{ opacity: 0, y: 10, scale: 0.99, filter: 'blur(4px)' }}
+                animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                exit={{ opacity: 0, y: -8, scale: 0.99, filter: 'blur(4px)' }}
+                transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
               >
                 {activePage === 'explore' && (
                   <ExplorePage
                     selectedCategory={exploreCategory}
                     onSelectCategory={setExploreCategory}
                     favouriteIds={favouriteIds}
+                    selectedFrameId={
+                      previewFrame?.id || lastSelectedFrameId
+                    }
                     onToggleFavourite={handleToggleFavourite}
-                    onPreviewFrame={setPreviewFrame}
+                    onPreviewFrame={handlePreviewFrame}
                     onUseFrame={(tpl) => handleUseFrame(tpl)}
                     onNavigate={navigate}
                     onOpenCaptionMatcher={openCaptionMatcher}
@@ -220,8 +245,11 @@ export default function App() {
                     selectedCategory={categoriesFilter}
                     onSelectCategory={setCategoriesFilter}
                     favouriteIds={favouriteIds}
+                    selectedFrameId={
+                      previewFrame?.id || lastSelectedFrameId
+                    }
                     onToggleFavourite={handleToggleFavourite}
-                    onPreviewFrame={setPreviewFrame}
+                    onPreviewFrame={handlePreviewFrame}
                     onUseFrame={(tpl) => handleUseFrame(tpl)}
                     onOpenCaptionMatcher={openCaptionMatcher}
                   />
@@ -230,12 +258,15 @@ export default function App() {
                 {activePage === 'favourites' && (
                   <FavouritesPage
                     favouriteIds={favouriteIds}
+                    selectedFrameId={
+                      previewFrame?.id || lastSelectedFrameId
+                    }
                     collections={collections}
                     drafts={drafts}
                     recentIds={recentIds}
                     savedCaptions={savedCaptions}
                     onToggleFavourite={handleToggleFavourite}
-                    onPreviewFrame={setPreviewFrame}
+                    onPreviewFrame={handlePreviewFrame}
                     onUseFrame={(tpl) => handleUseFrame(tpl)}
                     onResumeDraft={handleResumeDraft}
                     onDeleteDraft={handleDeleteDraft}
@@ -255,9 +286,23 @@ export default function App() {
                     onNavigate={navigate}
                   />
                 )}
+
+                {activePage === 'profile' && (
+                  <ProfilePage
+                    favouriteIds={favouriteIds}
+                    collections={collections}
+                    drafts={drafts}
+                    creations={creations}
+                    savedCaptions={savedCaptions}
+                    onNavigate={navigate}
+                    onPreviewFrame={handlePreviewFrame}
+                    onResumeDraft={handleResumeDraft}
+                    onOpenCaptionMatcher={openCaptionMatcher}
+                  />
+                )}
               </motion.div>
-            </AnimatePresence>
-          )}
+            )}
+          </AnimatePresence>
         </main>
 
         {/* Quiet Editorial Footer */}
@@ -303,7 +348,7 @@ export default function App() {
         <SearchOverlay
           isOpen={searchOpen}
           onClose={() => setSearchOpen(false)}
-          onSelectFrame={setPreviewFrame}
+          onSelectFrame={handlePreviewFrame}
           onSelectCategory={handleSelectCategoryFromSearch}
           onOpenCaptionMatcher={openCaptionMatcher}
         />
@@ -314,7 +359,7 @@ export default function App() {
           initialCaption={captionMatcherInitial}
           savedCaptions={savedCaptions}
           onClose={() => setCaptionMatcherOpen(false)}
-          onPreviewFrame={setPreviewFrame}
+          onPreviewFrame={handlePreviewFrame}
           onUseFrame={(tpl) => handleUseFrame(tpl)}
           onToggleSaveCaption={handleToggleSaveCaption}
         />
@@ -325,7 +370,7 @@ export default function App() {
           isSaved={previewFrame ? favouriteIds.includes(previewFrame.id) : false}
           collections={collections}
           onClose={() => setPreviewFrame(null)}
-          onSelectTemplate={setPreviewFrame}
+          onSelectTemplate={handlePreviewFrame}
           onToggleSave={handleToggleFavourite}
           onUseFrame={handleUseFrame}
           onToggleFrameInCollection={handleToggleFrameInCollection}

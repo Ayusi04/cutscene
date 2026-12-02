@@ -12,6 +12,7 @@ import {
   Trash2,
   Wand2,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { DISCOVER_FRAME_TEMPLATES } from '../data/discoverFrames';
 import {
   DiscoverFrameTemplate,
@@ -21,9 +22,15 @@ import {
   SavedCaptionItem,
 } from '../types/cutscene';
 import { DiscoverFrameCard } from '../components/DiscoverFrameCard';
+import {
+  DraggableHorizontalScroll,
+  SLIDE_INDICATOR_SPRING,
+  TactileButton,
+} from '../components/InteractiveMotion';
 
 interface FavouritesPageProps {
   favouriteIds: string[];
+  selectedFrameId?: string | null;
   collections: PersonalCollection[];
   drafts: FrameDraft[];
   recentIds: string[];
@@ -50,6 +57,7 @@ type LibraryTab =
 
 export const FavouritesPage: React.FC<FavouritesPageProps> = ({
   favouriteIds,
+  selectedFrameId = null,
   collections,
   drafts,
   recentIds,
@@ -104,8 +112,8 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
         </span>
       </div>
 
-      {/* Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-5 pb-2">
+      {/* Tabs with Sliding Highlight & Horizontal Swipe/Drag */}
+      <DraggableHorizontalScroll className="flex items-center gap-2 pt-5 pb-2">
         {[
           { id: 'favourites' as const, label: `Saved Frames (${savedFrames.length})`, icon: Heart },
           { id: 'collections' as const, label: `Collections (${collections.length})`, icon: FolderHeart },
@@ -116,22 +124,33 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
           const Icon = t.icon;
           const active = activeTab === t.id;
           return (
-            <button
+            <TactileButton
               key={t.id}
               type="button"
+              tapScale={0.95}
+              rippleTone={active ? 'light' : 'rose'}
               onClick={() => setActiveTab(t.id)}
-              className={`px-3.5 py-2 rounded-xl font-ui text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              className={`relative px-3.5 py-2 rounded-xl font-ui text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 active
-                  ? 'bg-[#572632] text-[#FAF4F0]'
+                  ? 'text-[#FAF4F0]'
                   : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]/80 hover:border-[#C58D98]'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{t.label}</span>
-            </button>
+              {active && (
+                <motion.span
+                  layoutId="favourites-tab-highlight"
+                  transition={SLIDE_INDICATOR_SPRING}
+                  className="absolute inset-0 rounded-xl bg-[#572632] shadow-xs"
+                />
+              )}
+              <span className="relative z-[1] inline-flex items-center gap-1.5">
+                <Icon className="w-3.5 h-3.5" />
+                <span>{t.label}</span>
+              </span>
+            </TactileButton>
           );
         })}
-      </div>
+      </DraggableHorizontalScroll>
 
       {/* TAB 1: SAVED FRAMES */}
       {activeTab === 'favourites' && (
@@ -152,6 +171,7 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
                   template={tpl}
                   index={idx}
                   isSaved={true}
+                  isSelected={selectedFrameId === tpl.id}
                   onPreview={onPreviewFrame}
                   onUseFrame={onUseFrame}
                   onToggleSave={onToggleFavourite}
@@ -177,13 +197,14 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
               placeholder="New moodboard collection name..."
               className="flex-1 h-10 px-3.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] font-body text-sm text-[#261B1D] focus:outline-none focus:ring-2 focus:ring-[#572632]/25"
             />
-            <button
+            <TactileButton
               type="submit"
+              rippleTone="light"
               className="h-10 px-4 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Create Collection</span>
-            </button>
+            </TactileButton>
           </form>
 
           {collections.length === 0 ? (
@@ -214,14 +235,16 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
                           {items.length} {items.length === 1 ? 'frame' : 'frames'}
                         </p>
                       </div>
-                      <button
+                      <TactileButton
                         type="button"
+                        tapScale={0.9}
+                        rippleTone="dark"
                         onClick={() => onDeleteCollection(col.id)}
                         aria-label={`Delete collection ${col.name}`}
                         className="p-2 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] text-[#572632] hover:bg-[#EBC9CD]/40 cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
-                      </button>
+                      </TactileButton>
                     </div>
 
                     {items.length === 0 ? (
@@ -236,6 +259,7 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
                               template={tpl}
                               index={idx}
                               isSaved={favouriteIds.includes(tpl.id)}
+                              isSelected={selectedFrameId === tpl.id}
                               onPreview={onPreviewFrame}
                               onUseFrame={onUseFrame}
                               onToggleSave={() =>
@@ -290,21 +314,24 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
                   </div>
 
                   <div className="flex gap-2">
-                    <button
+                    <TactileButton
                       type="button"
+                      rippleTone="light"
                       onClick={() => onResumeDraft(draft)}
                       className="flex-1 py-2 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
                     >
                       Resume Edit
-                    </button>
-                    <button
+                    </TactileButton>
+                    <TactileButton
                       type="button"
+                      tapScale={0.9}
+                      rippleTone="dark"
                       onClick={() => onDeleteDraft(draft.id)}
                       aria-label="Delete draft"
                       className="p-2 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] text-[#572632] cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    </TactileButton>
                   </div>
                 </div>
               ))}
@@ -332,6 +359,7 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
                   template={tpl}
                   index={idx}
                   isSaved={favouriteIds.includes(tpl.id)}
+                  isSelected={selectedFrameId === tpl.id}
                   onPreview={onPreviewFrame}
                   onUseFrame={onUseFrame}
                   onToggleSave={onToggleFavourite}
@@ -373,16 +401,18 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2 pt-2 border-t border-[#E8D7C9]/70">
-                      <button
+                      <TactileButton
                         type="button"
+                        rippleTone="light"
                         onClick={() => onMatchCaption(cap.text)}
                         className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
                       >
                         <Wand2 className="w-3 h-3" />
                         <span>Find Frame</span>
-                      </button>
-                      <button
+                      </TactileButton>
+                      <TactileButton
                         type="button"
+                        rippleTone="rose"
                         onClick={() => {
                           navigator.clipboard?.writeText(cap.text);
                           setCopiedId(cap.id);
@@ -392,15 +422,17 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
                       >
                         {isCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                         <span>{isCopied ? 'Copied' : 'Copy'}</span>
-                      </button>
-                      <button
+                      </TactileButton>
+                      <TactileButton
                         type="button"
+                        tapScale={0.9}
+                        rippleTone="dark"
                         onClick={() => onDeleteSavedCaption(cap.id)}
                         aria-label="Delete saved caption"
                         className="p-2 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] text-[#572632] cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      </TactileButton>
                     </div>
                   </div>
                 );
@@ -432,13 +464,14 @@ const EmptyBox: React.FC<EmptyBoxProps> = ({
     <Icon className="w-8 h-8 text-[#C58D98] mx-auto mb-3" />
     <h2 className="font-display text-2xl text-[#261B1D] mb-2">{title}</h2>
     <p className="font-body text-sm text-[#261B1D]/65 mb-6">{body}</p>
-    <button
+    <TactileButton
       type="button"
+      rippleTone="light"
       onClick={onAction}
       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
     >
       <Sparkles className="w-3.5 h-3.5" />
       <span>{ctaLabel}</span>
-    </button>
+    </TactileButton>
   </div>
 );

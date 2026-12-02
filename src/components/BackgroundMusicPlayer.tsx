@@ -24,6 +24,11 @@ import {
 } from '../types/cutscene';
 import { fetchBackgroundTracks } from '../services/sceneApi';
 import { storageService } from '../services/storage';
+import {
+  DraggableHorizontalScroll,
+  SLIDE_INDICATOR_SPRING,
+  TactileButton,
+} from './InteractiveMotion';
 
 const FADE_IN_MS = 420;
 const FADE_OUT_MS = 260;
@@ -437,8 +442,10 @@ export const BackgroundMusicPlayer: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-1 shrink-0">
-                  <button
+                  <TactileButton
                     type="button"
+                    tapScale={0.88}
+                    rippleTone={isShuffled ? 'light' : 'dark'}
                     onClick={() =>
                       updatePrefs((prev) => ({
                         ...prev,
@@ -454,10 +461,12 @@ export const BackgroundMusicPlayer: React.FC = () => {
                     }`}
                   >
                     <Shuffle className="w-3.5 h-3.5" />
-                  </button>
+                  </TactileButton>
 
-                  <button
+                  <TactileButton
                     type="button"
+                    tapScale={0.88}
+                    rippleTone={isRepeating ? 'light' : 'dark'}
                     onClick={() =>
                       updatePrefs((prev) => ({
                         ...prev,
@@ -475,23 +484,27 @@ export const BackgroundMusicPlayer: React.FC = () => {
                     }`}
                   >
                     <Repeat1 className="w-3.5 h-3.5" />
-                  </button>
+                  </TactileButton>
 
-                  <button
+                  <TactileButton
                     type="button"
+                    tapScale={0.88}
+                    rippleTone="dark"
                     onClick={() => setIsExpanded(false)}
                     aria-label="Collapse music playlist"
                     className="w-7 h-7 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] flex items-center justify-center text-[#572632] hover:bg-[#EBC9CD]/35 cursor-pointer"
                   >
                     <ChevronDown className="w-3.5 h-3.5" />
-                  </button>
+                  </TactileButton>
                 </div>
               </div>
 
               {/* Volume Slider & Mute */}
               <div className="py-2.5 flex items-center gap-2.5 border-b border-[#E8D7C9]/70">
-                <button
+                <TactileButton
                   type="button"
+                  tapScale={0.88}
+                  rippleTone="dark"
                   onClick={() =>
                     updatePrefs((prev) => ({ ...prev, isMuted: !prev.isMuted }))
                   }
@@ -503,7 +516,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
                   ) : (
                     <Volume2 className="w-3.5 h-3.5" />
                   )}
-                </button>
+                </TactileButton>
                 <input
                   type="range"
                   min={0}
@@ -527,31 +540,40 @@ export const BackgroundMusicPlayer: React.FC = () => {
               </div>
 
               {/* Mood Station Filter Tabs */}
-              <div
+              <DraggableHorizontalScroll
                 role="tablist"
                 aria-label="Music mood stations"
-                className="flex items-center gap-1.5 py-2.5 overflow-x-auto no-scrollbar border-b border-[#E8D7C9]/70"
+                className="flex items-center gap-1.5 py-2.5 border-b border-[#E8D7C9]/70"
               >
                 {MOOD_STATIONS.map((mood) => {
                   const active = selectedMood === mood;
                   return (
-                    <button
+                    <TactileButton
                       key={mood}
                       type="button"
                       role="tab"
+                      tapScale={0.94}
+                      rippleTone={active ? 'light' : 'rose'}
                       aria-selected={active}
                       onClick={() => handleSelectMood(mood)}
-                      className={`px-2.5 py-1 rounded-lg font-ui text-[10px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      className={`relative px-2.5 py-1 rounded-lg font-ui text-[10px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#572632] text-[#FAF4F0]'
+                          ? 'text-[#FAF4F0]'
                           : 'bg-[#FFFFFF]/80 text-[#261B1D]/70 hover:text-[#572632] border border-[#E8D7C9]/80'
                       }`}
                     >
-                      {mood}
-                    </button>
+                      {active && (
+                        <motion.span
+                          layoutId="music-mood-highlight"
+                          transition={SLIDE_INDICATOR_SPRING}
+                          className="absolute inset-0 rounded-lg bg-[#572632]"
+                        />
+                      )}
+                      <span className="relative z-[1]">{mood}</span>
+                    </TactileButton>
                   );
                 })}
-              </div>
+              </DraggableHorizontalScroll>
 
               {/* Track List */}
               {loadError ? (
@@ -810,19 +832,22 @@ export const BackgroundMusicPlayer: React.FC = () => {
 
             {/* Prev / Play-Pause / Next */}
             <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
-              <button
+              <TactileButton
                 type="button"
+                tapScale={0.86}
+                rippleTone="dark"
                 onClick={handlePrevTrack}
                 disabled={stationTracks.length < 2}
                 aria-label="Previous song"
                 className="w-7 h-7 rounded-lg hover:bg-[#EBC9CD]/45 text-[#261B1D]/75 hover:text-[#572632] flex items-center justify-center cursor-pointer disabled:opacity-35"
               >
                 <SkipBack className="w-3.5 h-3.5" />
-              </button>
+              </TactileButton>
 
-              <motion.button
+              <TactileButton
                 type="button"
-                whileTap={{ scale: 0.9 }}
+                tapScale={0.86}
+                rippleTone="light"
                 onClick={handleTogglePlay}
                 disabled={loadingTracks || !currentTrack}
                 aria-label={isPlaying ? 'Pause music' : 'Play music'}
@@ -835,23 +860,27 @@ export const BackgroundMusicPlayer: React.FC = () => {
                 ) : (
                   <Play className="w-3.5 h-3.5 ml-0.5" />
                 )}
-              </motion.button>
+              </TactileButton>
 
-              <button
+              <TactileButton
                 type="button"
+                tapScale={0.86}
+                rippleTone="dark"
                 onClick={handleNextTrack}
                 disabled={stationTracks.length < 2}
                 aria-label="Next song"
                 className="w-7 h-7 rounded-lg hover:bg-[#EBC9CD]/45 text-[#261B1D]/75 hover:text-[#572632] flex items-center justify-center cursor-pointer disabled:opacity-35"
               >
                 <SkipForward className="w-3.5 h-3.5" />
-              </button>
+              </TactileButton>
             </div>
 
             {/* Mute, Quick Volume, Drawer & Minimize */}
             <div className="flex items-center gap-0.5 pl-1 border-l border-[#E8D7C9] shrink-0">
-              <button
+              <TactileButton
                 type="button"
+                tapScale={0.86}
+                rippleTone="dark"
                 onClick={() =>
                   updatePrefs((prev) => ({ ...prev, isMuted: !prev.isMuted }))
                 }
@@ -864,11 +893,13 @@ export const BackgroundMusicPlayer: React.FC = () => {
                 ) : (
                   <Volume2 className="w-3.5 h-3.5" />
                 )}
-              </button>
+              </TactileButton>
 
               {!isExpanded && (
-                <button
+                <TactileButton
                   type="button"
+                  tapScale={0.86}
+                  rippleTone="dark"
                   onClick={() => setShowQuickVolume((v) => !v)}
                   aria-label="Adjust volume"
                   title="Volume slider"
@@ -879,11 +910,13 @@ export const BackgroundMusicPlayer: React.FC = () => {
                   }`}
                 >
                   <SlidersHorizontal className="w-3 h-3" />
-                </button>
+                </TactileButton>
               )}
 
-              <button
+              <TactileButton
                 type="button"
+                tapScale={0.86}
+                rippleTone="dark"
                 onClick={() => {
                   setShowQuickVolume(false);
                   setIsExpanded((v) => !v);
@@ -901,10 +934,12 @@ export const BackgroundMusicPlayer: React.FC = () => {
                 ) : (
                   <ChevronUp className="w-3.5 h-3.5" />
                 )}
-              </button>
+              </TactileButton>
 
-              <button
+              <TactileButton
                 type="button"
+                tapScale={0.86}
+                rippleTone="dark"
                 onClick={() => {
                   setIsExpanded(false);
                   setShowQuickVolume(false);
@@ -915,7 +950,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
                 title="Minimize player"
               >
                 <Minus className="w-3 h-3" />
-              </button>
+              </TactileButton>
             </div>
 
             {/* Delicate Bottom Progress Hairline */}
