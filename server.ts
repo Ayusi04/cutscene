@@ -163,6 +163,153 @@ async function startServer() {
     }
   });
 
+  interface CuratedTrackSeed {
+    id: string;
+    query: string;
+    fallbackTitle: string;
+    fallbackArtist: string;
+    vibe: string;
+  }
+
+  interface ResolvedBackgroundTrack {
+    id: string;
+    title: string;
+    artist: string;
+    vibe: string;
+    previewUrl: string;
+    artworkUrl: string;
+    appleMusicUrl: string;
+  }
+
+  const CURATED_TRACK_SEEDS: CuratedTrackSeed[] = [
+    {
+      id: 'track-glue-song',
+      query: 'Glue Song beabadoobee',
+      fallbackTitle: 'Glue Song',
+      fallbackArtist: 'beabadoobee',
+      vibe: 'Dreamy Indie Pop',
+    },
+    {
+      id: 'track-sofia',
+      query: 'Sofia Clairo',
+      fallbackTitle: 'Sofia',
+      fallbackArtist: 'Clairo',
+      vibe: 'Bedroom Pop',
+    },
+    {
+      id: 'track-every-summertime',
+      query: 'Every Summertime NIKI',
+      fallbackTitle: 'Every Summertime',
+      fallbackArtist: 'NIKI',
+      vibe: 'Nostalgic R&B Pop',
+    },
+    {
+      id: 'track-birds-of-a-feather',
+      query: 'Birds of a Feather Billie Eilish',
+      fallbackTitle: 'BIRDS OF A FEATHER',
+      fallbackArtist: 'Billie Eilish',
+      vibe: 'Soft Romantic Pop',
+    },
+    {
+      id: 'track-heeriye',
+      query: 'Heeriye Jasleen Royal',
+      fallbackTitle: 'Heeriye',
+      fallbackArtist: 'Jasleen Royal & Arijit Singh',
+      vibe: 'Indian Indie Romance',
+    },
+    {
+      id: 'track-sweet',
+      query: 'Sweet Cigarettes After Sex',
+      fallbackTitle: 'Sweet',
+      fallbackArtist: 'Cigarettes After Sex',
+      vibe: 'Dream Pop',
+    },
+    {
+      id: 'track-husn',
+      query: 'Husn Anuv Jain',
+      fallbackTitle: 'Husn',
+      fallbackArtist: 'Anuv Jain',
+      vibe: 'Soft Indian Indie',
+    },
+    {
+      id: 'track-cold-mess',
+      query: 'cold mess Prateek Kuhad',
+      fallbackTitle: 'cold/mess',
+      fallbackArtist: 'Prateek Kuhad',
+      vibe: 'Acoustic Indie',
+    },
+  ];
+
+  let cachedTracks: ResolvedBackgroundTrack[] | null = null;
+  let cachedTracksAt = 0;
+  const TRACK_CACHE_TTL_MS = 2 * 60 * 60 * 1000;
+
+  app.get('/api/background-tracks', async (_req: Request, res: Response) => {
+    try {
+      if (cachedTracks && Date.now() - cachedTracksAt < TRACK_CACHE_TTL_MS) {
+        res.json({ tracks: cachedTracks });
+        return;
+      }
+
+      const settled = await Promise.all(
+        CURATED_TRACK_SEEDS.map(async (seed): Promise<ResolvedBackgroundTrack | null> => {
+          try {
+            const url = `https://itunes.apple.com/search?term=${encodeURIComponent(
+              seed.query
+            )}&media=music&entity=song&limit=5&country=IN`;
+            const response = await fetch(url);
+            if (!response.ok) return null;
+            const json = (await response.json()) as {
+              results?: Array<{
+                trackName?: string;
+                artistName?: string;
+                previewUrl?: string;
+                artworkUrl100?: string;
+                trackViewUrl?: string;
+              }>;
+            };
+            const match = (json.results || []).find(
+              (item) => Boolean(item.previewUrl) && !item.trackName?.includes('(Live')
+            ) || (json.results || []).find((item) => Boolean(item.previewUrl));
+
+            if (!match?.previewUrl) return null;
+
+            return {
+              id: seed.id,
+              title: match.trackName || seed.fallbackTitle,
+              artist: match.artistName || seed.fallbackArtist,
+              vibe: seed.vibe,
+              previewUrl: match.previewUrl,
+              artworkUrl: match.artworkUrl100 || '',
+              appleMusicUrl: match.trackViewUrl || '',
+            };
+          } catch {
+            return null;
+          }
+        })
+      );
+
+      const resolved = settled.filter(
+        (item): item is ResolvedBackgroundTrack => item !== null
+      );
+
+      if (resolved.length === 0) {
+        res.status(503).json({
+          error: 'Authorized music previews are temporarily unavailable.',
+        });
+        return;
+      }
+
+      cachedTracks = resolved;
+      cachedTracksAt = Date.now();
+      res.json({ tracks: resolved });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Unable to load background tracks.';
+      res.status(500).json({ error: message });
+    }
+  });
+
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({

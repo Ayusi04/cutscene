@@ -1,4 +1,4 @@
-import { StoryAssistResult } from '../types/cutscene';
+import { BackgroundTrack, StoryAssistResult } from '../types/cutscene';
 
 export async function fetchFrameStoryAssist(params: {
   frameName: string;
@@ -22,3 +22,13 @@ export async function fetchFrameStoryAssist(params: {
   }
   return payload as StoryAssistResult;
 }
+
+export async function fetchBackgroundTracks(): Promise<BackgroundTrack[]> {
+  const response = await fetch('/api/background-tracks');
+  const payload = await response.json();
+  if (!response.ok) {
+    throw new Error(payload?.error || 'Unable to load background tracks.');
+  }
+  return (payload?.tracks || []) as BackgroundTrack[];
+}
+

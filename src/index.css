@@ -55,8 +55,40 @@
   scrollbar-width: none;
 }
 
+/* Vintage vinyl record grooves & pause-in-place spin */
+.vinyl-grooves {
+  background: repeating-radial-gradient(
+    circle,
+    #261B1D 0px,
+    #261B1D 2px,
+    #3A292C 3px,
+    #261B1D 4px
+  );
+}
+
+@keyframes cutscene-vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vinyl-spin {
+  animation: cutscene-vinyl-spin 6.5s linear infinite;
+  will-change: transform;
+}
+
+.vinyl-paused {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .vinyl-spin {
+    animation: none;
   }
 }

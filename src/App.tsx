@@ -5,6 +5,7 @@ import { Navbar } from './components/Navbar';
 import { SearchOverlay } from './components/SearchOverlay';
 import { FramePreviewModal } from './components/FramePreviewModal';
 import { FabricFrameEditor } from './components/FabricFrameEditor';
+import { BackgroundMusicPlayer } from './components/BackgroundMusicPlayer';
 import { ExplorePage } from './pages/ExplorePage';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { FavouritesPage } from './pages/FavouritesPage';
@@ -228,6 +229,9 @@ export default function App() {
           onToggleSave={handleToggleFavourite}
           onUseFrame={handleUseFrame}
         />
+
+        {/* Persistent Floating Vintage Background Music Player */}
+        <BackgroundMusicPlayer />
       </div>
     </MotionConfig>
   );

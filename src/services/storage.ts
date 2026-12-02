@@ -1,9 +1,16 @@
-import { StudioCreation } from '../types/cutscene';
+import { MusicPreferences, StudioCreation } from '../types/cutscene';
 
 const STORAGE_KEYS = {
   FAVOURITE_FRAMES: 'cutscene_favourite_frames_v2',
   CREATIONS: 'cutscene_creations_v2',
   RECENT_FRAMES: 'cutscene_recent_frames_v2',
+  MUSIC_PREFS: 'cutscene_music_prefs_v1',
+};
+
+const DEFAULT_MUSIC_PREFS: MusicPreferences = {
+  selectedTrackId: 'track-glue-song',
+  volume: 0.55,
+  isMuted: false,
 };
 
 const DEFAULT_FAVOURITES = [
@@ -73,4 +80,13 @@ export const storageService = {
     safeWrite(STORAGE_KEYS.RECENT_FRAMES, updated);
     return updated;
   },
+
+  getMusicPreferences(): MusicPreferences {
+    return safeRead<MusicPreferences>(STORAGE_KEYS.MUSIC_PREFS, DEFAULT_MUSIC_PREFS);
+  },
+
+  saveMusicPreferences(prefs: MusicPreferences): void {
+    safeWrite(STORAGE_KEYS.MUSIC_PREFS, prefs);
+  },
 };
+

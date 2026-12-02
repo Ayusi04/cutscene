@@ -152,3 +152,20 @@ export interface StudioCreation {
   selectedCaption?: string;
   selectedSong?: string;
 }
+
+export interface BackgroundTrack {
+  id: string;
+  title: string;
+  artist: string;
+  vibe: string;
+  previewUrl: string;
+  artworkUrl: string;
+  appleMusicUrl: string;
+}
+
+export interface MusicPreferences {
+  selectedTrackId: string;
+  volume: number;
+  isMuted: boolean;
+}
+
