@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, Camera, Search, X } from 'lucide-react';
+import { ArrowRight, Camera, Search, Wand2, X } from 'lucide-react';
 import { DISCOVER_FRAME_TEMPLATES, FRAME_CATEGORY_LIST } from '../data/discoverFrames';
 import { DiscoverFrameTemplate, FrameCategoryId } from '../types/cutscene';
 import { FrameTemplateBlueprint } from './FrameTemplateBlueprint';
@@ -11,21 +11,22 @@ interface SearchOverlayProps {
   onClose: () => void;
   onSelectFrame: (template: DiscoverFrameTemplate) => void;
   onSelectCategory: (categoryId: FrameCategoryId) => void;
+  onOpenCaptionMatcher?: (initialCaption?: string) => void;
 }
 
 const QUICK_SEARCH_TERMS = [
-  'Korean Aesthetic',
-  'Coquette',
+  'Newspaper',
+  'Retro OS',
   'Saree',
-  'Torn Paper',
-  'Polaroid',
+  'Photo Dump',
+  'Memory Wall',
+  'Boarding Pass',
+  'Dark Academia',
+  'Coquette',
+  'Love Letter',
+  'Mehendi',
+  'Vinyl',
   'Film Strip',
-  'Magazine',
-  'Y2K',
-  'Instagram Story',
-  'Music Card',
-  'Moodboard',
-  'Beach',
 ];
 
 export const SearchOverlay: React.FC<SearchOverlayProps> = ({
@@ -33,6 +34,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
   onClose,
   onSelectFrame,
   onSelectCategory,
+  onOpenCaptionMatcher,
 }) => {
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -57,6 +59,9 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
     return DISCOVER_FRAME_TEMPLATES.filter((tpl) => {
       const text = [
         tpl.name,
+        tpl.subMood,
+        tpl.featuredCaption || '',
+        tpl.feelingTheme || '',
         tpl.description,
         tpl.layoutType,
         tpl.decorativeStyle,
@@ -79,7 +84,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
       (c) =>
         c.title.toLowerCase().includes(trimmed) ||
         c.subtitle.toLowerCase().includes(trimmed) ||
-        c.group.toLowerCase().includes(trimmed)
+        c.subMoods.some((sm) => sm.toLowerCase().includes(trimmed))
     ).slice(0, 6);
   }, [trimmed]);
 
@@ -110,7 +115,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search Korean aesthetic, coquette, saree, torn paper, polaroid, vinyl..."
+                placeholder="Search 360 frames: newspaper, retro OS, saree, memory wall, coquette..."
                 aria-label="Search Cutscene frames"
                 className="flex-1 bg-transparent font-body text-sm sm:text-base text-[#261B1D] placeholder:text-[#261B1D]/45 focus:outline-none"
               />
@@ -133,21 +138,37 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
               </button>
             </div>
 
-            {/* Quick Prompt Suggestions */}
-            <div className="px-5 py-3 border-b border-[#E8D7C9]/70 flex items-center gap-2 overflow-x-auto no-scrollbar">
-              <span className="font-ui text-[11px] text-[#261B1D]/55 whitespace-nowrap">
-                Popular:
-              </span>
-              {QUICK_SEARCH_TERMS.map((term) => (
+            {/* Quick Prompt Suggestions + Caption Search Trigger */}
+            <div className="px-5 py-3 border-b border-[#E8D7C9]/70 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <span className="font-ui text-[11px] text-[#261B1D]/55 whitespace-nowrap">
+                  Popular:
+                </span>
+                {QUICK_SEARCH_TERMS.map((term) => (
+                  <button
+                    key={term}
+                    type="button"
+                    onClick={() => setQuery(term)}
+                    className="px-2.5 py-1 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#C58D98] hover:bg-[#EBC9CD]/25 font-ui text-[11px] text-[#261B1D] whitespace-nowrap cursor-pointer transition-colors"
+                  >
+                    {term}
+                  </button>
+                ))}
+              </div>
+
+              {onOpenCaptionMatcher && (
                 <button
-                  key={term}
                   type="button"
-                  onClick={() => setQuery(term)}
-                  className="px-2.5 py-1 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#C58D98] hover:bg-[#EBC9CD]/25 font-ui text-[11px] text-[#261B1D] whitespace-nowrap cursor-pointer transition-colors"
+                  onClick={() => {
+                    onClose();
+                    onOpenCaptionMatcher(query);
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  {term}
+                  <Wand2 className="w-3 h-3" />
+                  <span>Match Caption</span>
                 </button>
-              ))}
+              )}
             </div>
 
             {/* Results */}
@@ -155,7 +176,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
               {matchingCategories.length > 0 && (
                 <div>
                   <p className="font-ui text-[11px] font-semibold tracking-wider uppercase text-[#572632]/75 mb-3">
-                    Categories
+                    Master Categories
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {matchingCategories.map((cat) => (
@@ -208,9 +229,22 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                     <p className="font-display text-lg text-[#261B1D]">
                       No frames matched “{query}”
                     </p>
-                    <p className="font-body text-xs text-[#261B1D]/60 mt-1">
-                      Try “Korean Aesthetic”, “Coquette”, “Torn Paper”, “Saree”, or “Vinyl”.
+                    <p className="font-body text-xs text-[#261B1D]/60 mt-1 mb-4">
+                      Try “Newspaper”, “Retro OS”, “Saree”, “Memory Wall”, or match by feeling caption.
                     </p>
+                    {onOpenCaptionMatcher && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onOpenCaptionMatcher(query);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
+                      >
+                        <Wand2 className="w-3.5 h-3.5" />
+                        <span>Find a frame for “{query}”</span>
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -232,7 +266,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                           />
                         </div>
                         <p className="font-ui text-[10px] text-[#572632]/75 truncate">
-                          {tpl.categories[0]} · {tpl.tags[0]}
+                          {tpl.categories[0]} · {tpl.subMood}
                         </p>
                         <p className="font-display text-sm text-[#261B1D] truncate mt-0.5">
                           {tpl.name}

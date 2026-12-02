@@ -163,6 +163,143 @@ async function startServer() {
     }
   });
 
+  app.post('/api/caption-to-frame', async (req: Request, res: Response) => {
+    try {
+      const ai = getGeminiClient();
+      if (!ai) {
+        res.status(503).json({
+          error: 'Gemini API key not configured.',
+        });
+        return;
+      }
+
+      const { caption, photoCountFilter } = req.body as {
+        caption?: string;
+        photoCountFilter?: string;
+      };
+
+      const cleaned = (caption || '').trim();
+      if (!cleaned) {
+        res.status(400).json({ error: 'Caption is required.' });
+        return;
+      }
+
+      const prompt = [
+        `User caption: "${cleaned}"`,
+        photoCountFilter && photoCountFilter !== 'any'
+          ? `Preferred photo slots: ${photoCountFilter}`
+          : '',
+        'Analyze the emotional tone, aesthetic, and visual setting implied by this caption, and recommend the best matching photo frame categories, layout types, search keywords, and 5 alternative tasteful captions.',
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: prompt,
+        config: {
+          systemInstruction:
+            'You are the visual curator for CUTSCENE, an editorial photo-frame discovery studio. Map captions accurately to aesthetic mood themes, categories, and layouts without hashtags.',
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              detectedFeeling: {
+                type: Type.STRING,
+                enum: [
+                  'Love & Romance',
+                  'Friendship',
+                  'Self-Love & Personal',
+                  'Photo Dump & Random',
+                  'Birthday',
+                  'Travel',
+                  'Nostalgic & Deep',
+                  'Attitude & Confidence',
+                ],
+              },
+              matchedMood: { type: Type.STRING },
+              recommendedCategories: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.STRING,
+                  enum: [
+                    'Soft & Aesthetic',
+                    'Scrapbook & Journal',
+                    'Photo Dump',
+                    'Vintage & Retro',
+                    'Flowers & Nature',
+                    'Friendship & Memories',
+                    'Birthday & Celebration',
+                    'Love & Special Moments',
+                    'Travel & Adventure',
+                    'Ethnic & Indian Aesthetic',
+                    'Editorial & Creative',
+                    'Dark & Experimental',
+                  ],
+                },
+              },
+              preferredLayouts: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.STRING,
+                  enum: [
+                    'polaroid',
+                    'torn-paper',
+                    'film-strip',
+                    'scrapbook',
+                    'magazine',
+                    'newspaper',
+                    'collage',
+                    'memory-wall',
+                    'postcard',
+                    'boarding-pass',
+                    'minimal',
+                    'editorial',
+                    'grid',
+                    'story',
+                    'music-card',
+                    'camera-viewfinder',
+                    'retro-window',
+                    'love-letter',
+                    'film-poster',
+                    'moodboard',
+                  ],
+                },
+              },
+              keywords: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+              },
+              alternativeCaptions: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+              },
+            },
+            required: [
+              'detectedFeeling',
+              'matchedMood',
+              'recommendedCategories',
+              'preferredLayouts',
+              'keywords',
+              'alternativeCaptions',
+            ],
+          },
+        },
+      });
+
+      const rawText = (response.text ?? '').trim();
+      if (!rawText) {
+        res.status(502).json({ error: 'Empty AI response.' });
+        return;
+      }
+      res.json(JSON.parse(rawText));
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Unable to match caption.';
+      res.status(500).json({ error: message });
+    }
+  });
+
   interface CuratedTrackSeed {
     id: string;
     query: string;

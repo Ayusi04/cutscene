@@ -1,4 +1,5 @@
 import {
+  CaptionFeelingTheme,
   DiscoverFrameTemplate,
   FrameCategoryId,
 } from '../types/cutscene';
@@ -11,9 +12,11 @@ import {
   TRENDING_COLLECTIONS,
   buildTemplateFromRecipe,
 } from './frameArchetypes';
-import { BRIEFS_A } from './frameRecipesA';
-import { BRIEFS_B } from './frameRecipesB';
-import { BRIEFS_C } from './frameRecipesC';
+import { CATALOG_PART_1 } from './catalogPart1';
+import { CATALOG_PART_2 } from './catalogPart2';
+import { CATALOG_PART_3 } from './catalogPart3';
+import { CATALOG_PART_4 } from './catalogPart4';
+import { CAPTION_FEELING_THEMES } from './captionLibrary';
 
 export {
   FRAME_BACKGROUND_SWATCHES,
@@ -23,7 +26,12 @@ export {
   TRENDING_COLLECTIONS,
 };
 
-const ALL_BRIEFS = [...BRIEFS_A, ...BRIEFS_B, ...BRIEFS_C];
+const ALL_BRIEFS = [
+  ...CATALOG_PART_1,
+  ...CATALOG_PART_2,
+  ...CATALOG_PART_3,
+  ...CATALOG_PART_4,
+];
 
 function compileCatalog(): DiscoverFrameTemplate[] {
   const templates: DiscoverFrameTemplate[] = [];
@@ -36,9 +44,9 @@ function compileCatalog(): DiscoverFrameTemplate[] {
         ...brief.images.slice(idx % brief.images.length),
         ...brief.images.slice(0, idx % brief.images.length),
       ];
-      const secondaryCats = brief.secondaryPool.filter(
-        (_, sIdx) => (idx + sIdx) % 2 === 0
-      ).slice(0, 2);
+      const secondaryCats = brief.secondaryPool
+        .filter((_, sIdx) => (idx + sIdx) % 2 === 0)
+        .slice(0, 2);
 
       const recipe: FrameBlueprintRecipe = {
         id: `df-${brief.category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${item.slug}`,
@@ -46,20 +54,24 @@ function compileCatalog(): DiscoverFrameTemplate[] {
         archetype: item.archetype,
         primaryCategory: brief.category,
         secondaryCategories: secondaryCats,
+        subMood: item.subMood,
+        feelingTheme: item.feelingTheme,
+        featuredCaption: item.featuredCaption || item.titleText,
         tags: item.tags,
         description: item.description,
         decorativeStyle: item.decorativeStyle,
         images: rotatedImages,
         titleText: item.titleText,
         subtitleText: item.subtitleText,
-        bgColor: (item as { bgColor?: string }).bgColor ?? palette.bg,
-        pattern: (item as { pattern?: FrameBlueprintRecipe['pattern'] }).pattern ?? palette.pattern,
-        borderColor: (item as { borderColor?: string }).borderColor ?? palette.border,
-        textColor: (item as { textColor?: string }).textColor ?? palette.text,
-        accentColor: (item as { accentColor?: string }).accentColor ?? palette.accent,
+        bgColor: item.bgColor ?? palette.bg,
+        pattern: item.pattern ?? palette.pattern,
+        borderColor: item.borderColor ?? palette.border,
+        textColor: item.textColor ?? palette.text,
+        accentColor: item.accentColor ?? palette.accent,
         stickers: item.stickers,
         musicMeta: item.musicMeta,
         trending: item.trending,
+        recentlyAdded: item.recentlyAdded,
         popularity: item.trending ? 96 + (idx % 4) : 82 + ((seed + idx) % 13),
       };
 
@@ -68,7 +80,7 @@ function compileCatalog(): DiscoverFrameTemplate[] {
     });
   }
 
-  // Interleave templates across categories so initial Discover scroll shows vibrant variety immediately
+  // Interleave templates across the 12 master categories so the Discover feed stays diverse
   const buckets = new Map<FrameCategoryId, DiscoverFrameTemplate[]>();
   for (const tpl of templates) {
     const primary = tpl.categories[0];
@@ -94,7 +106,66 @@ function compileCatalog(): DiscoverFrameTemplate[] {
 
 export const DISCOVER_FRAME_TEMPLATES: DiscoverFrameTemplate[] = compileCatalog();
 
-/** Extensible registry helper for adding more frame recipes dynamically */
+export interface FeelingFrameCollection {
+  theme: CaptionFeelingTheme;
+  tagline: string;
+  sampleCaptions: string[];
+  frames: DiscoverFrameTemplate[];
+}
+
+export const FRAMES_WITH_FEELING: FeelingFrameCollection[] =
+  CAPTION_FEELING_THEMES.map((meta) => {
+    const matches = DISCOVER_FRAME_TEMPLATES.filter(
+      (t) => t.feelingTheme === meta.theme
+    );
+    const fallback = DISCOVER_FRAME_TEMPLATES.filter((t) =>
+      t.categories.some((c) => meta.preferredCategories.includes(c))
+    );
+    const pool = matches.length >= 6 ? matches : [...matches, ...fallback];
+    const seen = new Set<string>();
+    const unique: DiscoverFrameTemplate[] = [];
+    for (const t of pool) {
+      if (!seen.has(t.id)) {
+        seen.add(t.id);
+        unique.push(t);
+      }
+      if (unique.length >= 12) break;
+    }
+
+    return {
+      theme: meta.theme,
+      tagline: meta.tagline,
+      sampleCaptions: meta.captions.slice(0, 6),
+      frames: unique,
+    };
+  });
+
+export function getRelatedFrames(
+  template: DiscoverFrameTemplate,
+  limit = 4
+): DiscoverFrameTemplate[] {
+  return DISCOVER_FRAME_TEMPLATES.filter((t) => t.id !== template.id)
+    .map((candidate) => {
+      let score = 0;
+      if (candidate.subMood === template.subMood) score += 10;
+      if (candidate.feelingTheme && candidate.feelingTheme === template.feelingTheme)
+        score += 6;
+      if (candidate.categories[0] === template.categories[0]) score += 8;
+      else if (candidate.categories.some((c) => template.categories.includes(c)))
+        score += 4;
+      if (candidate.layoutType === template.layoutType) score += 3;
+      const sharedTags = candidate.tags.filter((tag) =>
+        template.tags.includes(tag)
+      ).length;
+      score += sharedTags * 3;
+      return { candidate, score };
+    })
+    .sort((a, b) => b.score - a.score || b.candidate.popularity - a.candidate.popularity)
+    .slice(0, limit)
+    .map((item) => item.candidate);
+}
+
+/** Extensible registry helper for adding custom frame recipes dynamically */
 export function createCustomFrameTemplate(
   recipe: FrameBlueprintRecipe
 ): DiscoverFrameTemplate {

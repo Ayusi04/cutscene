@@ -2,8 +2,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Canvas,
   Circle,
+  Ellipse,
   FabricImage,
   FabricObject,
+  Gradient,
   IText,
   Line,
   Path,
@@ -16,16 +18,23 @@ import {
 } from 'fabric';
 import {
   AlertCircle,
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
   ArrowLeft,
+  Bookmark,
   Check,
   Copy,
   Download,
   ExternalLink,
   Eye,
+  FileCheck2,
   FlipHorizontal,
+  ImageOff,
   ImagePlus,
   Loader2,
   Music,
+  Palette,
   Plus,
   Redo2,
   RefreshCw,
@@ -41,60 +50,50 @@ import {
 } from 'lucide-react';
 import {
   DiscoverFrameTemplate,
+  EditorSlotDraftState,
+  EditorStickerDraftItem,
+  EditorTextDraftItem,
   FrameBackgroundPattern,
+  FrameDraft,
   FrameSlotShape,
+  SavedCaptionItem,
   StickerId,
   StoryAssistResult,
   StudioCreation,
 } from '../types/cutscene';
-import { STICKER_OPTIONS } from '../data/discoverFrames';
+import {
+  FRAME_BACKGROUND_SWATCHES,
+  STICKER_OPTIONS,
+} from '../data/discoverFrames';
 import { fetchFrameStoryAssist } from '../services/sceneApi';
 import { fileToDataUrl, triggerDownload } from '../utils/canvasExport';
 
 interface FabricFrameEditorProps {
   template: DiscoverFrameTemplate;
   initialPhotoUrl?: string;
+  initialDraft?: FrameDraft;
+  savedCaptions?: SavedCaptionItem[];
   backLabel?: string;
   onBack: () => void;
   onSaveCreation: (creation: StudioCreation) => void;
+  onSaveDraft?: (draft: FrameDraft) => void;
+  onToggleSaveCaption?: (text: string, theme?: string) => void;
 }
 
 type EditorTab = 'photo' | 'captions' | 'songs';
-type PhotoFilterId = 'natural' | 'warm-film' | 'soft-pastel' | 'bw-editorial' | 'vintage-sepia';
-
-interface SlotTransformState {
-  imageUrl: string;
-  offsetX: number;
-  offsetY: number;
-  zoom: number;
-  angle: number;
-  flipX?: boolean;
-  filter?: PhotoFilterId;
-}
-
-interface OverlayTextItem {
-  id: string;
-  text: string;
-  x: number;
-  y: number;
-  fontFamily: string;
-  fontSize: number;
-  color: string;
-}
-
-interface OverlayStickerItem {
-  id: string;
-  stickerId: StickerId;
-  x: number;
-  y: number;
-  scale: number;
-  angle: number;
-}
+type PhotoFilterId =
+  | 'natural'
+  | 'warm-film'
+  | 'soft-pastel'
+  | 'bw-editorial'
+  | 'vintage-sepia';
 
 interface EditorSnapshot {
-  slots: Record<string, SlotTransformState>;
-  texts: OverlayTextItem[];
-  stickers: OverlayStickerItem[];
+  slots: Record<string, EditorSlotDraftState>;
+  texts: EditorTextDraftItem[];
+  stickers: EditorStickerDraftItem[];
+  bgColor: string;
+  bgPattern: FrameBackgroundPattern;
 }
 
 const FONT_STYLE_OPTIONS = [
@@ -121,6 +120,19 @@ const FILTER_OPTIONS: { id: PhotoFilterId; label: string }[] = [
   { id: 'vintage-sepia', label: 'Vintage Sepia' },
 ];
 
+const PATTERN_OPTIONS: { id: FrameBackgroundPattern; label: string }[] = [
+  { id: 'solid', label: 'Solid' },
+  { id: 'paper-grain', label: 'Paper' },
+  { id: 'linen-warm', label: 'Linen' },
+  { id: 'gingham-rose', label: 'Rose Gingham' },
+  { id: 'gingham-butter', label: 'Butter Gingham' },
+  { id: 'gingham-lavender', label: 'Lilac Gingham' },
+  { id: 'newsprint', label: 'Newsprint' },
+  { id: 'lined-diary', label: 'Diary Lines' },
+  { id: 'marigold-festive', label: 'Marigold' },
+  { id: 'film-dark', label: 'Film Matte' },
+];
+
 const STICKER_SVGS: Record<StickerId, string> = {
   bow: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48"><path d="M32 24C22 10 8 10 8 20C8 29 22 28 32 24ZM32 24C42 10 56 10 56 20C56 29 42 28 32 24Z" fill="#EBC9CD" stroke="#572632" stroke-width="2"/><path d="M29 26L20 43M35 26L44 43" stroke="#572632" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="24" r="4" fill="#FAF4F0" stroke="#572632" stroke-width="2"/></svg>`,
   flower: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><circle cx="28" cy="14" r="7" fill="#EBC9CD" stroke="#261B1D" stroke-width="1.6"/><circle cx="40" cy="24" r="7" fill="#E8D7C9" stroke="#261B1D" stroke-width="1.6"/><circle cx="35" cy="38" r="7" fill="#EBC9CD" stroke="#261B1D" stroke-width="1.6"/><circle cx="21" cy="38" r="7" fill="#E8D7C9" stroke="#261B1D" stroke-width="1.6"/><circle cx="16" cy="24" r="7" fill="#EBC9CD" stroke="#261B1D" stroke-width="1.6"/><circle cx="28" cy="27" r="5" fill="#C58D98" stroke="#261B1D" stroke-width="1.6"/></svg>`,
@@ -140,9 +152,20 @@ const VALID_STICKER_IDS = new Set<string>(Object.keys(STICKER_SVGS));
 
 function createInitialSnapshot(
   template: DiscoverFrameTemplate,
-  initialPhotoUrl?: string
+  initialPhotoUrl?: string,
+  initialDraft?: FrameDraft
 ): EditorSnapshot {
-  const slots: Record<string, SlotTransformState> = {};
+  if (initialDraft && initialDraft.templateId === template.id) {
+    return {
+      slots: initialDraft.snapshot.slots,
+      texts: initialDraft.snapshot.texts,
+      stickers: initialDraft.snapshot.stickers,
+      bgColor: initialDraft.snapshot.bgColor || template.background.color,
+      bgPattern: initialDraft.snapshot.bgPattern || template.background.pattern,
+    };
+  }
+
+  const slots: Record<string, EditorSlotDraftState> = {};
   template.slots.forEach((s, idx) => {
     slots[s.id] = {
       imageUrl:
@@ -155,10 +178,11 @@ function createInitialSnapshot(
       angle: s.rotation || 0,
       flipX: false,
       filter: 'natural',
+      isEmpty: false,
     };
   });
 
-  const texts: OverlayTextItem[] = template.textPlaceholders.map((tp) => ({
+  const texts: EditorTextDraftItem[] = template.textPlaceholders.map((tp) => ({
     id: tp.id,
     text: tp.text,
     x: tp.x,
@@ -173,9 +197,10 @@ function createInitialSnapshot(
         : 'DM Sans',
     fontSize: tp.fontSize,
     color: tp.color,
+    align: tp.align || 'center',
   }));
 
-  const stickers: OverlayStickerItem[] = template.decorations
+  const stickers: EditorStickerDraftItem[] = template.decorations
     .filter((d): d is typeof d & { type: StickerId } =>
       VALID_STICKER_IDS.has(d.type)
     )
@@ -188,15 +213,25 @@ function createInitialSnapshot(
       angle: d.rotation || 0,
     }));
 
-  return { slots, texts, stickers };
+  return {
+    slots,
+    texts,
+    stickers,
+    bgColor: template.background.color,
+    bgPattern: template.background.pattern,
+  };
 }
 
 function createPatternTile(
   pattern: FrameBackgroundPattern,
   baseColor: string
 ): Pattern | string {
-  if (pattern === 'solid' || pattern === 'film-dark') {
-    return pattern === 'film-dark' ? '#261B1D' : baseColor;
+  if (pattern === 'solid') {
+    return baseColor;
+  }
+
+  if (pattern === 'film-dark') {
+    return baseColor && baseColor.startsWith('#1') ? baseColor : '#261B1D';
   }
 
   if (pattern === 'sunset-gradient') {
@@ -220,7 +255,7 @@ function createPatternTile(
   const ctx = tile.getContext('2d');
   if (!ctx) return baseColor;
 
-  ctx.fillStyle = pattern === 'kraft' ? '#E8D7C9' : baseColor;
+  ctx.fillStyle = baseColor;
   ctx.fillRect(0, 0, 40, 40);
 
   if (pattern === 'gingham-rose') {
@@ -231,15 +266,38 @@ function createPatternTile(
     ctx.fillStyle = 'rgba(201, 213, 194, 0.48)';
     ctx.fillRect(0, 0, 20, 40);
     ctx.fillRect(0, 0, 40, 20);
+  } else if (pattern === 'gingham-lavender') {
+    ctx.fillStyle = 'rgba(212, 202, 235, 0.46)';
+    ctx.fillRect(0, 0, 20, 40);
+    ctx.fillRect(0, 0, 40, 20);
+  } else if (pattern === 'gingham-butter') {
+    ctx.fillStyle = 'rgba(242, 226, 175, 0.52)';
+    ctx.fillRect(0, 0, 20, 40);
+    ctx.fillRect(0, 0, 40, 20);
   } else if (pattern === 'checker-y2k') {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
     ctx.fillRect(0, 0, 20, 20);
     ctx.fillRect(20, 20, 20, 20);
-  } else if (pattern === 'paper-grain' || pattern === 'kraft') {
+  } else if (
+    pattern === 'paper-grain' ||
+    pattern === 'kraft' ||
+    pattern === 'newsprint'
+  ) {
     ctx.fillStyle = 'rgba(38, 27, 29, 0.06)';
     for (let x = 4; x < 40; x += 10) {
       for (let y = 4; y < 40; y += 10) {
         ctx.fillRect(x, y, 1.5, 1.5);
+      }
+    }
+    if (pattern === 'newsprint') {
+      ctx.fillStyle = 'rgba(38, 27, 29, 0.03)';
+      ctx.fillRect(0, 19, 40, 1);
+    }
+  } else if (pattern === 'monochrome-grain') {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    for (let x = 3; x < 40; x += 9) {
+      for (let y = 3; y < 40; y += 9) {
+        ctx.fillRect(x, y, 1.3, 1.3);
       }
     }
   } else if (pattern === 'linen-warm') {
@@ -255,11 +313,26 @@ function createPatternTile(
     ctx.moveTo(0, 0);
     ctx.lineTo(0, 40);
     ctx.stroke();
+  } else if (pattern === 'lined-diary') {
+    ctx.strokeStyle = 'rgba(87, 38, 50, 0.14)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, 38);
+    ctx.lineTo(40, 38);
+    ctx.stroke();
   } else if (pattern === 'floral-wash') {
     ctx.fillStyle = 'rgba(235, 201, 205, 0.25)';
     ctx.beginPath();
     ctx.arc(20, 20, 14, 0, Math.PI * 2);
     ctx.fill();
+  } else if (pattern === 'marigold-festive') {
+    ctx.fillStyle = 'rgba(217, 139, 38, 0.14)';
+    ctx.beginPath();
+    ctx.arc(20, 20, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(158, 71, 32, 0.1)';
+    ctx.fillRect(6, 6, 2, 2);
+    ctx.fillRect(32, 32, 2, 2);
   }
 
   return new Pattern({ source: tile, repeat: 'repeat' });
@@ -315,6 +388,25 @@ function buildArchPathString(cx: number, cy: number, w: number, h: number): stri
   return `M ${left} ${bottom} L ${left} ${archStartY} Q ${left} ${top} ${cx} ${top} Q ${right} ${top} ${right} ${archStartY} L ${right} ${bottom} Z`;
 }
 
+function buildHeartPathString(cx: number, cy: number, w: number, h: number): string {
+  const top = cy - h / 2;
+  const left = cx - w / 2;
+  const right = cx + w / 2;
+  const bottom = cy + h / 2;
+  const topDipY = top + h * 0.24;
+  const lobeCtrlY = top - h * 0.04;
+  const sideY = top + h * 0.42;
+
+  return [
+    `M ${cx} ${bottom * 0.99}`,
+    `C ${left + w * 0.12} ${top + h * 0.72}, ${left} ${sideY}, ${left} ${top + h * 0.28}`,
+    `C ${left} ${lobeCtrlY}, ${cx - w * 0.14} ${lobeCtrlY}, ${cx} ${topDipY}`,
+    `C ${cx + w * 0.14} ${lobeCtrlY}, ${right} ${lobeCtrlY}, ${right} ${top + h * 0.28}`,
+    `C ${right} ${sideY}, ${right - w * 0.12} ${top + h * 0.72}, ${cx} ${bottom * 0.99}`,
+    'Z',
+  ].join(' ');
+}
+
 function createShapeObject(
   shape: FrameSlotShape | undefined,
   cx: number,
@@ -345,6 +437,24 @@ function createShapeObject(
       left: cx,
       top: cy,
       radius: Math.min(w, h) / 2,
+    });
+  }
+
+  if (shape === 'oval') {
+    return new Ellipse({
+      ...common,
+      left: cx,
+      top: cy,
+      rx: w / 2,
+      ry: h / 2,
+    });
+  }
+
+  if (shape === 'heart') {
+    return new Path(buildHeartPathString(cx, cy, w, h), {
+      ...common,
+      left: cx,
+      top: cy,
     });
   }
 
@@ -400,9 +510,13 @@ function applyPhotoFilter(img: FabricImage, filterId?: PhotoFilterId) {
 export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
   template,
   initialPhotoUrl,
+  initialDraft,
+  savedCaptions = [],
   backLabel = 'Back to Explore',
   onBack,
   onSaveCreation,
+  onSaveDraft,
+  onToggleSaveCaption,
 }) => {
   const canvasDomRef = useRef<HTMLCanvasElement>(null);
   const fabricRef = useRef<Canvas | null>(null);
@@ -428,7 +542,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
   }, [logicalW, logicalH, viewportWidth]);
 
   const [history, setHistory] = useState<EditorSnapshot[]>(() => [
-    createInitialSnapshot(template, initialPhotoUrl),
+    createInitialSnapshot(template, initialPhotoUrl, initialDraft),
   ]);
   const [historyIdx, setHistoryIdx] = useState<number>(0);
   const currentState = history[historyIdx];
@@ -439,6 +553,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
   );
   const [selectedTextIdx, setSelectedTextIdx] = useState<number>(0);
   const [showTextStyleTools, setShowTextStyleTools] = useState<boolean>(false);
+  const [showBgTools, setShowBgTools] = useState<boolean>(false);
   const [isDraggingFile, setIsDraggingFile] = useState<boolean>(false);
 
   const [storyAssist, setStoryAssist] = useState<StoryAssistResult | null>(null);
@@ -457,6 +572,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [saveToast, setSaveToast] = useState<string | null>(null);
+  const [draftToast, setDraftToast] = useState<string | null>(null);
 
   const singleFileInputRef = useRef<HTMLInputElement>(null);
   const multiFileInputRef = useRef<HTMLInputElement>(null);
@@ -537,9 +653,12 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
       isRenderingRef.current = true;
       canvas.clear();
 
+      const activeBgColor = currentState.bgColor || template.background.color;
+      const activeBgPattern = currentState.bgPattern || template.background.pattern;
+
       canvas.backgroundColor = createPatternTile(
-        template.background.pattern,
-        template.background.color
+        activeBgPattern,
+        activeBgColor
       ) as string;
 
       if (template.background.borderWidth > 0) {
@@ -560,8 +679,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
       }
 
       const isFilm =
-        template.layoutType === 'film-strip' ||
-        template.background.pattern === 'film-dark';
+        template.layoutType === 'film-strip' || activeBgPattern === 'film-dark';
       if (isFilm) {
         for (let i = 0; i < 12; i++) {
           const y = 32 + i * ((logicalH - 64) / 11);
@@ -604,7 +722,8 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             rx: 14,
             ry: 14,
             fill: 'transparent',
-            stroke: 'rgba(197, 141, 152, 0.55)',
+            stroke: template.background.borderColor,
+            opacity: 0.55,
             strokeWidth: 2,
             selectable: false,
             evented: false,
@@ -630,6 +749,114 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             selectable: false,
             evented: false,
           })
+        );
+      }
+
+      if (template.overlayStyle === 'newspaper') {
+        canvas.add(
+          new Line([32, logicalH * 0.135, logicalW - 32, logicalH * 0.135], {
+            stroke: template.background.borderColor,
+            strokeWidth: 2.5,
+            opacity: 0.65,
+            selectable: false,
+            evented: false,
+          })
+        );
+        canvas.add(
+          new Line([32, logicalH * 0.195, logicalW - 32, logicalH * 0.195], {
+            stroke: template.background.borderColor,
+            strokeWidth: 1.2,
+            opacity: 0.35,
+            selectable: false,
+            evented: false,
+          })
+        );
+        canvas.add(
+          new Line([32, logicalH * 0.9, logicalW - 32, logicalH * 0.9], {
+            stroke: template.background.borderColor,
+            strokeWidth: 1.2,
+            opacity: 0.35,
+            selectable: false,
+            evented: false,
+          })
+        );
+      }
+
+      if (template.overlayStyle === 'retro-window') {
+        canvas.add(
+          new Rect({
+            left: 16,
+            top: 16,
+            width: logicalW - 32,
+            height: logicalH * 0.085,
+            fill: 'rgba(38, 27, 29, 0.08)',
+            stroke: template.background.borderColor,
+            strokeWidth: 1.5,
+            selectable: false,
+            evented: false,
+          })
+        );
+      }
+
+      if (template.overlayStyle === 'vintage-tv') {
+        const dialX = logicalW * 0.855;
+        [0.24, 0.36].forEach((ry) => {
+          canvas.add(
+            new Circle({
+              left: dialX,
+              top: logicalH * ry,
+              radius: 26,
+              originX: 'center',
+              originY: 'center',
+              fill: '#261B1D',
+              stroke: '#E8D7C9',
+              strokeWidth: 3,
+              selectable: false,
+              evented: false,
+            })
+          );
+        });
+        for (let i = 0; i < 5; i++) {
+          const sy = logicalH * (0.56 + i * 0.04);
+          canvas.add(
+            new Line([logicalW * 0.8, sy, logicalW * 0.91, sy], {
+              stroke: '#E8D7C9',
+              strokeWidth: 3,
+              opacity: 0.45,
+              selectable: false,
+              evented: false,
+            })
+          );
+        }
+      }
+
+      if (template.overlayStyle === 'boarding-pass') {
+        canvas.add(
+          new Line([logicalW * 0.67, 24, logicalW * 0.67, logicalH - 24], {
+            stroke: template.background.borderColor,
+            strokeWidth: 2,
+            strokeDashArray: [8, 6],
+            opacity: 0.5,
+            selectable: false,
+            evented: false,
+          })
+        );
+      }
+
+      if (template.overlayStyle === 'love-letter') {
+        canvas.add(
+          new Path(
+            `M ${logicalW * 0.06} ${logicalH * 0.7} L ${logicalW * 0.5} ${logicalH * 0.56} L ${logicalW * 0.94} ${logicalH * 0.7}`,
+            {
+              fill: 'transparent',
+              stroke: template.background.borderColor,
+              strokeWidth: 2,
+              strokeDashArray: [6, 5],
+              opacity: 0.4,
+              selectable: false,
+              evented: false,
+            }
+          )
         );
       }
 
@@ -661,6 +888,28 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
 
         const innerW = Math.max(20, sw - matPad * 2);
         const innerH = Math.max(20, sh - matPad * 2);
+
+        if (slotState.isEmpty) {
+          const emptyRect = createShapeObject(
+            slot.shape,
+            cx,
+            cy,
+            innerW,
+            innerH,
+            slot.rotation || 0,
+            '#F4EDE6',
+            'rgba(87, 38, 50, 0.35)',
+            1.5,
+            false
+          );
+          emptyRect.set({ selectable: true, evented: true });
+          (emptyRect as FabricObject & { data?: Record<string, unknown> }).data = {
+            kind: 'slot-photo',
+            slotId: slot.id,
+          };
+          canvas.add(emptyRect);
+          continue;
+        }
 
         const clipShape = createShapeObject(
           slot.shape,
@@ -748,8 +997,43 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
         }
       }
 
+      if (template.overlayStyle === 'full-bleed') {
+        const scrim = new Rect({
+          left: 0,
+          top: logicalH * 0.64,
+          width: logicalW,
+          height: logicalH * 0.36,
+          selectable: false,
+          evented: false,
+        });
+        scrim.set(
+          'fill',
+          new Gradient({
+            type: 'linear',
+            coords: { x1: 0, y1: 0, x2: 0, y2: logicalH * 0.36 },
+            colorStops: [
+              { offset: 0, color: 'rgba(22, 17, 19, 0)' },
+              { offset: 1, color: 'rgba(22, 17, 19, 0.85)' },
+            ],
+          })
+        );
+        canvas.add(scrim);
+      }
+
+      if (template.overlayStyle === 'film-poster') {
+        canvas.add(
+          new Line([36, logicalH * 0.805, logicalW - 36, logicalH * 0.805], {
+            stroke: template.background.borderColor,
+            strokeWidth: 1.5,
+            opacity: 0.45,
+            selectable: false,
+            evented: false,
+          })
+        );
+      }
+
       if (template.overlayStyle === 'frosted-caption') {
-        const isDark = template.background.pattern === 'film-dark';
+        const isDark = activeBgPattern === 'film-dark';
         canvas.add(
           new Rect({
             left: logicalW / 2,
@@ -846,6 +1130,19 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
         );
       }
 
+      if (template.cameraEffect === 'crt-scanlines') {
+        for (let y = 12; y < logicalH; y += 16) {
+          canvas.add(
+            new Line([0, y, logicalW, y], {
+              stroke: 'rgba(255, 255, 255, 0.08)',
+              strokeWidth: 1,
+              selectable: false,
+              evented: false,
+            })
+          );
+        }
+      }
+
       for (const st of currentState.stickers) {
         if (cancelled) return;
         const svgStr = STICKER_SVGS[st.stickerId];
@@ -889,7 +1186,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
           fontSize: txt.fontSize,
           fill: txt.color,
           fontStyle: txt.fontFamily === 'Cormorant Garamond' ? 'italic' : 'normal',
-          textAlign: 'center',
+          textAlign: txt.align || 'center',
           cornerColor: '#572632',
           borderColor: '#572632',
         });
@@ -925,6 +1222,10 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
         const cx = Number(data.cx || 0);
         const cy = Number(data.cy || 0);
         const baseScale = Number(data.baseScale || 1);
+        if (!baseScale || !cx) {
+          setSelectedSlotId(slotId);
+          return;
+        }
         const newZoom = Number(((target.scaleX || baseScale) / baseScale).toFixed(2));
         setSelectedSlotId(slotId);
         commitState((prev) => ({
@@ -1015,6 +1316,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
           offsetX: 0,
           offsetY: 0,
           zoom: 1,
+          isEmpty: false,
         },
       },
     }));
@@ -1044,6 +1346,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             offsetX: 0,
             offsetY: 0,
             zoom: 1,
+            isEmpty: false,
           };
         }
       });
@@ -1059,6 +1362,25 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
     if (file && file.type.startsWith('image/') && selectedSlotId) {
       await applyUploadedFileToSlot(file, selectedSlotId);
     }
+  };
+
+  const handleToggleSlotEmpty = () => {
+    if (!selectedSlotId || !activeSlotState) return;
+    const slotMeta = template.slots.find((s) => s.id === selectedSlotId);
+    commitState((prev) => ({
+      ...prev,
+      slots: {
+        ...prev.slots,
+        [selectedSlotId]: {
+          ...prev.slots[selectedSlotId],
+          isEmpty: !prev.slots[selectedSlotId].isEmpty,
+          imageUrl:
+            prev.slots[selectedSlotId].imageUrl ||
+            slotMeta?.sampleImage ||
+            template.previewImage,
+        },
+      },
+    }));
   };
 
   const handleAddSticker = (stickerId: StickerId) => {
@@ -1078,6 +1400,13 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
     }));
   };
 
+  const handleRemoveSticker = (stickerItemId: string) => {
+    commitState((prev) => ({
+      ...prev,
+      stickers: prev.stickers.filter((s) => s.id !== stickerItemId),
+    }));
+  };
+
   const handleAddCaptionLine = () => {
     commitState((prev) => {
       const nextIdx = prev.texts.length;
@@ -1094,13 +1423,14 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             fontFamily: 'Cormorant Garamond',
             fontSize: 34,
             color: '#261B1D',
+            align: 'center',
           },
         ],
       };
     });
   };
 
-  const exportCanvasDataUrl = (format: 'png' | 'jpeg' = 'png'): string => {
+  const exportCanvasDataUrl = (format: 'png' | 'jpeg' = 'png', mult = 2): string => {
     const canvas = fabricRef.current;
     if (!canvas) return '';
     canvas.discardActiveObject();
@@ -1108,12 +1438,12 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
     return canvas.toDataURL({
       format,
       quality: format === 'jpeg' ? 0.96 : 1,
-      multiplier: 2,
+      multiplier: mult,
     });
   };
 
   const handleExport = (format: 'png' | 'jpeg') => {
-    const dataUrl = exportCanvasDataUrl(format);
+    const dataUrl = exportCanvasDataUrl(format, 2);
     if (dataUrl) {
       triggerDownload(
         dataUrl,
@@ -1123,7 +1453,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
   };
 
   const handleSaveCreation = () => {
-    const dataUrl = exportCanvasDataUrl('png');
+    const dataUrl = exportCanvasDataUrl('png', 2);
     if (!dataUrl) return;
     onSaveCreation({
       id: `creation-${Date.now()}`,
@@ -1146,12 +1476,44 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
     setTimeout(() => setSaveToast(null), 2200);
   };
 
+  const handleSaveDraftClick = () => {
+    if (!onSaveDraft) return;
+    const thumb = exportCanvasDataUrl('jpeg', 0.6) || template.previewImage;
+    onSaveDraft({
+      id: initialDraft?.id || `draft-${template.id}-${Date.now()}`,
+      templateId: template.id,
+      templateName: template.name,
+      category: template.categories[0],
+      previewThumb: thumb,
+      updatedAt: new Date().toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+      snapshot: {
+        slots: currentState.slots,
+        texts: currentState.texts,
+        stickers: currentState.stickers,
+        bgColor: currentState.bgColor,
+        bgPattern: currentState.bgPattern,
+      },
+    });
+    setDraftToast('Draft Saved');
+    setTimeout(() => setDraftToast(null), 2200);
+  };
+
   const handleOpenLivePreview = () => {
-    const dataUrl = exportCanvasDataUrl('png');
+    const dataUrl = exportCanvasDataUrl('png', 2);
     if (dataUrl) {
       setPreviewUrl(dataUrl);
     }
   };
+
+  const savedCaptionTexts = useMemo(
+    () => new Set(savedCaptions.map((c) => c.text.toLowerCase())),
+    [savedCaptions]
+  );
 
   return (
     <div className="max-w-[1320px] mx-auto px-4 sm:px-8 pt-6 pb-24 md:pb-16">
@@ -1184,7 +1546,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
           </button>
           <div className="min-w-0">
             <p className="font-ui text-[11px] text-[#572632]/80 truncate">
-              {template.categories.join(' · ')}
+              {template.categories[0]} · {template.subMood}
             </p>
             <h1 className="font-display text-xl sm:text-2xl text-[#261B1D] truncate">
               {template.name}
@@ -1220,6 +1582,20 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             <Eye className="w-3.5 h-3.5 text-[#572632]" />
             <span>Preview</span>
           </button>
+          {onSaveDraft && (
+            <button
+              type="button"
+              onClick={handleSaveDraftClick}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] font-ui text-xs font-semibold hover:border-[#572632]/40 cursor-pointer"
+            >
+              {draftToast ? (
+                <Check className="w-3.5 h-3.5 text-[#572632]" />
+              ) : (
+                <FileCheck2 className="w-3.5 h-3.5 text-[#572632]" />
+              )}
+              <span>{draftToast || 'Save Draft'}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={handleSaveCreation}
@@ -1294,7 +1670,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
         <div className="lg:col-span-6 bg-[#FFFFFF] rounded-3xl border border-[#E8D7C9] p-5 sm:p-6 space-y-5 shadow-[0_8px_28px_rgba(38,27,29,0.04)]">
           <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9]">
             {[
-              { id: 'photo' as const, label: '1. Photo & Text' },
+              { id: 'photo' as const, label: '1. Photo & Design' },
               { id: 'captions' as const, label: '2. AI Captions' },
               { id: 'songs' as const, label: '3. Song Matches' },
             ].map((t) => (
@@ -1313,10 +1689,10 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             ))}
           </div>
 
-          {/* TAB 1: PHOTO UPLOAD, CROP/ZOOM/FILTER & TEXT/STICKER STYLING */}
+          {/* TAB 1: PHOTO UPLOAD, SLOT CONTROL, BG COLOR/PATTERN, TEXT & STICKERS */}
           {activeTab === 'photo' && (
             <div className="space-y-5">
-              <div className="flex flex-wrap gap-2.5">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => singleFileInputRef.current?.click()}
@@ -1349,10 +1725,11 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                   <p className="font-ui text-xs font-semibold text-[#261B1D]/75 mb-2">
                     Select Photo Slot
                   </p>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-44 overflow-y-auto pr-1">
                     {template.slots.map((slot, idx) => {
                       const active = selectedSlotId === slot.id;
-                      const thumb = currentState.slots[slot.id]?.imageUrl;
+                      const slotState = currentState.slots[slot.id];
+                      const thumb = slotState?.imageUrl;
                       return (
                         <button
                           key={slot.id}
@@ -1364,17 +1741,23 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                               : 'bg-[#FFFFFF] border-[#E8D7C9] hover:bg-[#FAF4F0]'
                           }`}
                         >
-                          <img
-                            src={thumb}
-                            alt={slot.label}
-                            className="w-9 h-9 rounded-lg object-cover shrink-0"
-                          />
+                          {slotState?.isEmpty ? (
+                            <div className="w-9 h-9 rounded-lg bg-[#FAF4F0] border border-dashed border-[#572632]/40 flex items-center justify-center shrink-0">
+                              <ImageOff className="w-3.5 h-3.5 text-[#572632]/60" />
+                            </div>
+                          ) : (
+                            <img
+                              src={thumb}
+                              alt={slot.label}
+                              className="w-9 h-9 rounded-lg object-cover shrink-0"
+                            />
+                          )}
                           <div className="min-w-0">
                             <p className="font-ui text-[11px] font-semibold text-[#261B1D] truncate">
                               Photo {idx + 1}
                             </p>
                             <p className="font-body text-[10px] text-[#261B1D]/60 truncate">
-                              {slot.label}
+                              {slotState?.isEmpty ? 'Empty slot' : slot.label}
                             </p>
                           </div>
                         </button>
@@ -1514,7 +1897,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                     </label>
                   </div>
 
-                  {/* Rotate, Flip, Reset */}
+                  {/* Rotate, Flip, Clear Slot, Reset */}
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
@@ -1562,6 +1945,15 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
 
                     <button
                       type="button"
+                      onClick={handleToggleSlotEmpty}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] font-ui text-xs font-medium text-[#572632] cursor-pointer hover:bg-[#EBC9CD]/35"
+                    >
+                      <ImageOff className="w-3.5 h-3.5" />
+                      <span>{activeSlotState.isEmpty ? 'Restore Photo' : 'Remove Photo'}</span>
+                    </button>
+
+                    <button
+                      type="button"
                       onClick={() =>
                         commitState((prev) => ({
                           ...prev,
@@ -1587,12 +1979,78 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                 </div>
               )}
 
+              {/* Frame Paper Background Color & Pattern */}
+              <div className="space-y-2.5 pt-4 border-t border-[#E8D7C9]">
+                <div className="flex items-center justify-between">
+                  <p className="font-ui text-xs font-semibold text-[#261B1D]/75 flex items-center gap-1.5">
+                    <Palette className="w-3.5 h-3.5 text-[#572632]" />
+                    <span>Frame Paper & Pattern</span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowBgTools((v) => !v)}
+                    className="font-ui text-[11px] font-semibold text-[#572632] hover:underline cursor-pointer"
+                  >
+                    {showBgTools ? 'Hide Paper' : 'Customize Paper'}
+                  </button>
+                </div>
+
+                {showBgTools && (
+                  <div className="p-3.5 rounded-2xl bg-[#FAF4F0] border border-[#E8D7C9] space-y-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {FRAME_BACKGROUND_SWATCHES.map((sw) => (
+                        <button
+                          key={sw.hex}
+                          type="button"
+                          title={sw.label}
+                          aria-label={`Set frame background to ${sw.label}`}
+                          onClick={() =>
+                            commitState((prev) => ({
+                              ...prev,
+                              bgColor: sw.hex,
+                            }))
+                          }
+                          className={`w-6 h-6 rounded-full border cursor-pointer ${
+                            currentState.bgColor === sw.hex
+                              ? 'ring-2 ring-[#572632] ring-offset-1 border-[#261B1D]'
+                              : 'border-[#261B1D]/25'
+                          }`}
+                          style={{ backgroundColor: sw.hex }}
+                        />
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {PATTERN_OPTIONS.map((pat) => (
+                        <button
+                          key={pat.id}
+                          type="button"
+                          onClick={() =>
+                            commitState((prev) => ({
+                              ...prev,
+                              bgPattern: pat.id,
+                            }))
+                          }
+                          className={`px-2 py-1 rounded-lg font-ui text-[10px] font-semibold cursor-pointer transition-colors ${
+                            currentState.bgPattern === pat.id
+                              ? 'bg-[#572632] text-[#FAF4F0]'
+                              : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]'
+                          }`}
+                        >
+                          {pat.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
               {/* Frame Caption & Typography Controls */}
               <div className="space-y-3 pt-4 border-t border-[#E8D7C9]">
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-ui text-xs font-semibold text-[#261B1D]/75 flex items-center gap-1.5">
                     <Type className="w-3.5 h-3.5 text-[#572632]" />
-                    <span>Frame Captions & Typography</span>
+                    <span>Frame Captions & Stickers</span>
                   </p>
                   <div className="flex items-center gap-2">
                     <button
@@ -1600,7 +2058,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                       onClick={() => setShowTextStyleTools((s) => !s)}
                       className="font-ui text-[11px] font-semibold text-[#572632] hover:underline cursor-pointer"
                     >
-                      {showTextStyleTools ? 'Hide Styles' : 'Text Style'}
+                      {showTextStyleTools ? 'Hide Styles' : 'Text & Stickers'}
                     </button>
                     <button
                       type="button"
@@ -1715,6 +2173,39 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                         ))}
                       </div>
 
+                      <div className="flex items-center gap-1">
+                        {[
+                          { id: 'left' as const, icon: AlignLeft },
+                          { id: 'center' as const, icon: AlignCenter },
+                          { id: 'right' as const, icon: AlignRight },
+                        ].map((al) => {
+                          const Icon = al.icon;
+                          const active = (activeTextItem.align || 'center') === al.id;
+                          return (
+                            <button
+                              key={al.id}
+                              type="button"
+                              aria-label={`Align text ${al.id}`}
+                              onClick={() =>
+                                commitState((prev) => ({
+                                  ...prev,
+                                  texts: prev.texts.map((t, i) =>
+                                    i === selectedTextIdx ? { ...t, align: al.id } : t
+                                  ),
+                                }))
+                              }
+                              className={`p-1.5 rounded-lg border cursor-pointer ${
+                                active
+                                  ? 'bg-[#572632] text-[#FAF4F0] border-[#572632]'
+                                  : 'bg-[#FFFFFF] text-[#261B1D] border-[#E8D7C9]'
+                              }`}
+                            >
+                              <Icon className="w-3.5 h-3.5" />
+                            </button>
+                          );
+                        })}
+                      </div>
+
                       <div className="flex items-center gap-2">
                         <span className="font-ui text-[11px] text-[#261B1D]/70">
                           Size:
@@ -1738,10 +2229,10 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                       </div>
                     </div>
 
-                    {/* Add Decorative Stickers */}
-                    <div className="pt-2 border-t border-[#E8D7C9]/70">
-                      <p className="font-ui text-[11px] font-semibold text-[#261B1D]/70 mb-1.5">
-                        Add Sticker (drag on canvas to place)
+                    {/* Add & Remove Stickers */}
+                    <div className="pt-2 border-t border-[#E8D7C9]/70 space-y-2">
+                      <p className="font-ui text-[11px] font-semibold text-[#261B1D]/70">
+                        Stickers (drag on canvas to reposition)
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {STICKER_OPTIONS.map((st) => (
@@ -1755,6 +2246,28 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                           </button>
                         ))}
                       </div>
+
+                      {currentState.stickers.length > 0 && (
+                        <div className="pt-1.5 flex flex-wrap gap-1.5">
+                          {currentState.stickers.map((st) => {
+                            const label =
+                              STICKER_OPTIONS.find((o) => o.id === st.stickerId)?.label ||
+                              st.stickerId;
+                            return (
+                              <button
+                                key={st.id}
+                                type="button"
+                                onClick={() => handleRemoveSticker(st.id)}
+                                title="Click to remove sticker"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#EBC9CD]/45 text-[#572632] font-ui text-[10px] font-semibold cursor-pointer hover:bg-[#EBC9CD]"
+                              >
+                                <span>{label}</span>
+                                <X className="w-2.5 h-2.5" />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
@@ -1771,7 +2284,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                     Captions for this frame
                   </h2>
                   <p className="font-body text-xs text-[#261B1D]/65">
-                    Auto-written from the {template.categories[0]} aesthetic—apply to frame or copy.
+                    Auto-written from the {template.categories[0]} aesthetic—apply, bookmark, or copy.
                   </p>
                 </div>
                 <button
@@ -1817,6 +2330,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                   {storyAssist.captions.map((cap, idx) => {
                     const isSelected = selectedCaption === cap.text;
                     const isCopied = copiedCaption === cap.text;
+                    const isBookmarked = savedCaptionTexts.has(cap.text.toLowerCase());
                     return (
                       <div
                         key={idx}
@@ -1854,28 +2368,53 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                           >
                             Use on Frame
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              navigator.clipboard?.writeText(cap.text);
-                              setCopiedCaption(cap.text);
-                              setTimeout(() => setCopiedCaption(null), 1500);
-                            }}
-                            aria-label={`Copy ${cap.style} caption`}
-                            className="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#572632]/40 font-ui text-[10px] font-semibold text-[#261B1D] cursor-pointer"
-                          >
-                            {isCopied ? (
-                              <>
-                                <Check className="w-3 h-3 text-[#572632]" />
-                                <span>Copied</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3 h-3" />
-                                <span>Copy</span>
-                              </>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard?.writeText(cap.text);
+                                setCopiedCaption(cap.text);
+                                setTimeout(() => setCopiedCaption(null), 1500);
+                              }}
+                              aria-label={`Copy ${cap.style} caption`}
+                              className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#572632]/40 font-ui text-[10px] font-semibold text-[#261B1D] cursor-pointer"
+                            >
+                              {isCopied ? (
+                                <>
+                                  <Check className="w-3 h-3 text-[#572632]" />
+                                  <span>Copied</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3 h-3" />
+                                  <span>Copy</span>
+                                </>
+                              )}
+                            </button>
+                            {onToggleSaveCaption && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onToggleSaveCaption(
+                                    cap.text,
+                                    template.feelingTheme || template.categories[0]
+                                  )
+                                }
+                                aria-label="Bookmark caption"
+                                className={`p-1 rounded-lg border cursor-pointer ${
+                                  isBookmarked
+                                    ? 'bg-[#EBC9CD] border-[#572632] text-[#572632]'
+                                    : 'bg-[#FFFFFF] border-[#E8D7C9] text-[#261B1D]/70 hover:border-[#572632]/40'
+                                }`}
+                              >
+                                <Bookmark
+                                  className={`w-3 h-3 ${
+                                    isBookmarked ? 'fill-[#572632]' : ''
+                                  }`}
+                                />
+                              </button>
                             )}
-                          </button>
+                          </div>
                         </div>
                       </div>
                     );

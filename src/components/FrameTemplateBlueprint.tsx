@@ -17,6 +17,9 @@ interface FrameTemplateBlueprintProps {
 const TORN_POLYGON =
   'polygon(1% 2%, 9% 0%, 17% 2%, 26% 0%, 35% 2%, 44% 0%, 53% 2%, 62% 0%, 71% 2%, 80% 0%, 89% 2%, 98% 0%, 100% 9%, 98% 18%, 100% 27%, 98% 36%, 100% 45%, 98% 54%, 100% 63%, 98% 72%, 100% 81%, 98% 90%, 100% 98%, 91% 100%, 82% 98%, 73% 100%, 64% 98%, 55% 100%, 46% 98%, 37% 100%, 28% 98%, 19% 100%, 10% 98%, 1% 100%, 0% 91%, 2% 82%, 0% 73%, 2% 64%, 0% 55%, 2% 46%, 0% 37%, 2% 28%, 0% 19%, 2% 10%)';
 
+const HEART_POLYGON =
+  'polygon(50% 93%, 34% 81%, 20% 68%, 10% 54%, 4% 40%, 3% 27%, 8% 15%, 18% 8%, 30% 7%, 41% 12%, 50% 22%, 59% 12%, 70% 7%, 82% 8%, 92% 15%, 97% 27%, 96% 40%, 90% 54%, 80% 68%, 66% 81%)';
+
 export function getPatternStyle(
   pattern: FrameBackgroundPattern,
   baseColor: string
@@ -31,24 +34,38 @@ export function getPatternStyle(
       };
     case 'gingham-sage':
       return {
-        backgroundColor: '#FAF4F0',
+        backgroundColor: baseColor,
         backgroundImage:
           'linear-gradient(90deg, rgba(201,213,194,0.45) 50%, transparent 50%), linear-gradient(rgba(201,213,194,0.45) 50%, transparent 50%)',
+        backgroundSize: '20px 20px',
+      };
+    case 'gingham-lavender':
+      return {
+        backgroundColor: baseColor,
+        backgroundImage:
+          'linear-gradient(90deg, rgba(212,202,235,0.46) 50%, transparent 50%), linear-gradient(rgba(212,202,235,0.46) 50%, transparent 50%)',
+        backgroundSize: '20px 20px',
+      };
+    case 'gingham-butter':
+      return {
+        backgroundColor: baseColor,
+        backgroundImage:
+          'linear-gradient(90deg, rgba(242,226,175,0.5) 50%, transparent 50%), linear-gradient(rgba(242,226,175,0.5) 50%, transparent 50%)',
         backgroundSize: '20px 20px',
       };
     case 'checker-y2k':
       return {
         backgroundColor: baseColor,
         backgroundImage:
-          'linear-gradient(45deg, rgba(255,255,255,0.42) 25%, transparent 25%), linear-gradient(-45deg, rgba(255,255,255,0.42) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.42) 75%), linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.42) 75%)',
+          'linear-gradient(45deg, rgba(255,255,255,0.28) 25%, transparent 25%), linear-gradient(-45deg, rgba(255,255,255,0.28) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.28) 75%), linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.28) 75%)',
         backgroundSize: '22px 22px',
         backgroundPosition: '0 0, 0 11px, 11px -11px, -11px 0',
       };
     case 'kraft':
       return {
-        backgroundColor: '#E8D7C9',
+        backgroundColor: baseColor || '#E8D7C9',
         backgroundImage:
-          'radial-gradient(rgba(38,27,29,0.06) 1px, transparent 0), radial-gradient(rgba(139,115,91,0.06) 1px, transparent 0)',
+          'radial-gradient(rgba(38,27,29,0.06) 1px, transparent 0), radial-gradient(rgba(139,115,91,0.07) 1px, transparent 0)',
         backgroundSize: '14px 14px',
         backgroundPosition: '0 0, 7px 7px',
       };
@@ -56,13 +73,13 @@ export function getPatternStyle(
       return {
         backgroundColor: baseColor,
         backgroundImage:
-          'radial-gradient(circle at 20% 20%, rgba(235,201,205,0.48), transparent 45%), radial-gradient(circle at 80% 80%, rgba(232,215,201,0.5), transparent 45%)',
+          'radial-gradient(circle at 20% 20%, rgba(235,201,205,0.44), transparent 45%), radial-gradient(circle at 80% 80%, rgba(215,222,202,0.44), transparent 45%)',
       };
     case 'paper-grain':
       return {
         backgroundColor: baseColor,
         backgroundImage:
-          'radial-gradient(rgba(38,27,29,0.04) 1px, transparent 0)',
+          'radial-gradient(rgba(38,27,29,0.045) 1px, transparent 0)',
         backgroundSize: '10px 10px',
       };
     case 'linen-warm':
@@ -79,6 +96,35 @@ export function getPatternStyle(
           'linear-gradient(to right, rgba(87,38,50,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(87,38,50,0.07) 1px, transparent 1px)',
         backgroundSize: '18px 18px',
       };
+    case 'lined-diary':
+      return {
+        backgroundColor: baseColor,
+        backgroundImage:
+          'linear-gradient(to bottom, transparent 92%, rgba(87,38,50,0.12) 93%), linear-gradient(to right, transparent 13%, rgba(197,141,152,0.28) 13%, rgba(197,141,152,0.28) 13.8%, transparent 14%)',
+        backgroundSize: '100% 20px, 100% 100%',
+      };
+    case 'newsprint':
+      return {
+        backgroundColor: baseColor || '#F3EFE6',
+        backgroundImage:
+          'radial-gradient(rgba(38,27,29,0.055) 1px, transparent 0), linear-gradient(to bottom, rgba(38,27,29,0.025) 1px, transparent 1px)',
+        backgroundSize: '8px 8px, 100% 14px',
+      };
+    case 'marigold-festive':
+      return {
+        backgroundColor: baseColor || '#FAF0E1',
+        backgroundImage:
+          'radial-gradient(circle at 12% 12%, rgba(217,139,38,0.2) 0%, transparent 24%), radial-gradient(circle at 88% 88%, rgba(158,71,32,0.16) 0%, transparent 28%), radial-gradient(rgba(158,71,32,0.08) 1px, transparent 0)',
+        backgroundSize: '100% 100%, 100% 100%, 14px 14px',
+      };
+    case 'monochrome-grain':
+      return {
+        backgroundColor: baseColor || '#181416',
+        backgroundImage:
+          'radial-gradient(rgba(255,255,255,0.06) 1px, transparent 0), radial-gradient(rgba(255,255,255,0.04) 1px, transparent 0)',
+        backgroundSize: '12px 12px',
+        backgroundPosition: '0 0, 6px 6px',
+      };
     case 'sunset-gradient':
       return {
         backgroundColor: baseColor,
@@ -87,7 +133,7 @@ export function getPatternStyle(
       };
     case 'film-dark':
       return {
-        backgroundColor: '#261B1D',
+        backgroundColor: baseColor && baseColor.startsWith('#1') ? baseColor : '#261B1D',
       };
     default:
       return {
@@ -107,6 +153,10 @@ function getSlotShapeStyle(shape?: FrameSlotShape): React.CSSProperties {
       };
     case 'circle':
       return { borderRadius: '9999px' };
+    case 'oval':
+      return { borderRadius: '50%' };
+    case 'heart':
+      return { clipPath: HEART_POLYGON };
     case 'rounded':
       return { borderRadius: '12px' };
     case 'torn':
@@ -135,7 +185,13 @@ export const FrameTemplateBlueprint: React.FC<FrameTemplateBlueprintProps> = ({
 
   const isFilm =
     template.layoutType === 'film-strip' || background.pattern === 'film-dark';
-  const isDark = background.pattern === 'film-dark';
+  const isDark =
+    background.pattern === 'film-dark' ||
+    background.pattern === 'monochrome-grain' ||
+    background.color.toLowerCase().startsWith('#1') ||
+    background.color.toLowerCase().startsWith('#2') ||
+    background.color.toLowerCase().startsWith('#3') ||
+    background.color.toLowerCase().startsWith('#57');
 
   const fontClass = (family: 'display' | 'decorative' | 'body' | 'ui') => {
     if (family === 'display') return 'font-display font-semibold tracking-tight';
@@ -174,11 +230,12 @@ export const FrameTemplateBlueprint: React.FC<FrameTemplateBlueprintProps> = ({
         </>
       )}
 
-      {/* Floral inner hairline border */}
+      {/* Floral / Festive inner hairline border */}
       {overlayStyle === 'floral-border' && (
         <div
           aria-hidden="true"
-          className="absolute inset-2.5 border border-[#C58D98]/55 rounded-lg pointer-events-none z-10"
+          className="absolute inset-2.5 border rounded-lg pointer-events-none z-10 opacity-55"
+          style={{ borderColor: background.borderColor }}
         />
       )}
 
@@ -203,6 +260,107 @@ export const FrameTemplateBlueprint: React.FC<FrameTemplateBlueprintProps> = ({
             ))}
           </div>
         </div>
+      )}
+
+      {/* Broadsheet Newspaper Double Rules */}
+      {overlayStyle === 'newspaper' && (
+        <div aria-hidden="true" className="pointer-events-none">
+          <div
+            className="absolute inset-x-4 top-[13.5%] border-t-2 border-b h-1 opacity-60 z-10"
+            style={{ borderColor: background.borderColor }}
+          />
+          <div
+            className="absolute inset-x-4 top-[19.5%] h-[1px] opacity-35 z-10"
+            style={{ backgroundColor: background.borderColor }}
+          />
+          <div
+            className="absolute inset-x-4 bottom-[10%] h-[1px] opacity-35 z-10"
+            style={{ backgroundColor: background.borderColor }}
+          />
+        </div>
+      )}
+
+      {/* Retro OS Desktop Window Bar */}
+      {overlayStyle === 'retro-window' && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-2 top-2 h-[9.5%] rounded-t-md border-b flex items-center justify-between px-2.5 pointer-events-none z-10"
+          style={{
+            backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(38,27,29,0.07)',
+            borderColor: background.borderColor,
+          }}
+        >
+          <span
+            className="w-2 h-2 rounded-full opacity-55"
+            style={{ backgroundColor: background.borderColor }}
+          />
+          <div className="flex items-center gap-1">
+            {['_', '□', '×'].map((glyph, i) => (
+              <span
+                key={i}
+                className="w-3.5 h-3.5 text-[8px] font-mono leading-none flex items-center justify-center border rounded-[2px] opacity-70"
+                style={{ borderColor: background.borderColor, color: isDark ? '#FAF4F0' : '#261B1D' }}
+              >
+                {glyph}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Vintage CRT Television Dials & Grille */}
+      {overlayStyle === 'vintage-tv' && (
+        <div
+          aria-hidden="true"
+          className="absolute right-[5%] top-[14%] bottom-[20%] w-[18%] flex flex-col items-center justify-between py-2 pointer-events-none z-10"
+        >
+          <div className="flex flex-col gap-2 items-center">
+            <span className="w-6 h-6 rounded-full border-2 border-[#E8D7C9]/65 bg-[#261B1D]" />
+            <span className="w-5 h-5 rounded-full border-2 border-[#E8D7C9]/55 bg-[#261B1D]" />
+          </div>
+          <div className="w-full space-y-1 px-1 opacity-45">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="h-[2px] w-full bg-[#E8D7C9] rounded-full" />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Boarding Pass Perforation & Stub */}
+      {overlayStyle === 'boarding-pass' && (
+        <div aria-hidden="true" className="pointer-events-none">
+          <div
+            className="absolute top-3 bottom-3 left-[67%] border-l border-dashed opacity-50 z-10"
+            style={{ borderColor: background.borderColor }}
+          />
+          <div className="absolute bottom-3 right-4 flex items-end gap-[2px] opacity-55 z-10">
+            {[12, 8, 14, 7, 13, 9, 14, 6, 11].map((h, i) => (
+              <span
+                key={i}
+                style={{ height: `${h}px`, backgroundColor: background.borderColor }}
+                className="w-[1.5px] inline-block"
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Love Letter Envelope Diagonal Creases */}
+      {overlayStyle === 'love-letter' && (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full pointer-events-none z-10 opacity-35"
+        >
+          <path
+            d="M 4 70 L 50 56 L 96 70"
+            fill="none"
+            stroke={background.borderColor}
+            strokeWidth="0.6"
+            strokeDasharray="2 1.5"
+          />
+        </svg>
       )}
 
       {/* Photo Slots */}
@@ -261,7 +419,24 @@ export const FrameTemplateBlueprint: React.FC<FrameTemplateBlueprintProps> = ({
         );
       })}
 
-      {/* Camera Viewfinder / Camcorder / Film Light-Leak Effects */}
+      {/* Full-bleed bottom contrast scrim */}
+      {overlayStyle === 'full-bleed' && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-[36%] bg-gradient-to-t from-[#161113]/85 via-[#161113]/35 to-transparent pointer-events-none z-10"
+        />
+      )}
+
+      {/* Film Poster bottom credit hairline */}
+      {overlayStyle === 'film-poster' && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-5 bottom-[18.5%] h-[1px] opacity-40 pointer-events-none z-10"
+          style={{ backgroundColor: background.borderColor }}
+        />
+      )}
+
+      {/* Camera Viewfinder / Camcorder / CRT / Film Light-Leak Effects */}
       {cameraEffect === 'film-leak' && (
         <div
           aria-hidden="true"
@@ -273,9 +448,19 @@ export const FrameTemplateBlueprint: React.FC<FrameTemplateBlueprintProps> = ({
         />
       )}
 
+      {cameraEffect === 'crt-scanlines' && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none z-20 opacity-30"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(to bottom, rgba(255,255,255,0.14) 0px, rgba(255,255,255,0.14) 1px, transparent 1px, transparent 4px)',
+          }}
+        />
+      )}
+
       {(cameraEffect === 'viewfinder' || cameraEffect === 'camcorder') && (
         <div aria-hidden="true" className="absolute inset-3 pointer-events-none z-20">
-          {/* Corner Brackets */}
           <span className="absolute top-0 left-0 w-3.5 h-3.5 border-t-2 border-l-2 border-[#FAF4F0]/80" />
           <span className="absolute top-0 right-0 w-3.5 h-3.5 border-t-2 border-r-2 border-[#FAF4F0]/80" />
           <span className="absolute bottom-7 left-0 w-3.5 h-3.5 border-b-2 border-l-2 border-[#FAF4F0]/80" />

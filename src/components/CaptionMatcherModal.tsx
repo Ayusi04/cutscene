@@ -1,0 +1,374 @@
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  Bookmark,
+  Check,
+  Copy,
+  Dice5,
+  Loader2,
+  Sparkles,
+  Wand2,
+  X,
+} from 'lucide-react';
+import { DISCOVER_FRAME_TEMPLATES } from '../data/discoverFrames';
+import {
+  CaptionMatchResult,
+  TRENDING_CAPTIONS,
+  getRandomFeelingCaption,
+  matchCaptionToFrames,
+} from '../data/captionLibrary';
+import { analyzeCaptionForFrames } from '../services/sceneApi';
+import { DiscoverFrameTemplate, SavedCaptionItem } from '../types/cutscene';
+import { FrameTemplateBlueprint } from './FrameTemplateBlueprint';
+
+interface CaptionMatcherModalProps {
+  isOpen: boolean;
+  initialCaption?: string;
+  savedCaptions: SavedCaptionItem[];
+  onClose: () => void;
+  onPreviewFrame: (template: DiscoverFrameTemplate) => void;
+  onUseFrame: (template: DiscoverFrameTemplate) => void;
+  onToggleSaveCaption: (text: string, theme?: string) => void;
+}
+
+const PHOTO_COUNT_OPTIONS: {
+  id: 'any' | '1' | '2-3' | '4+';
+  label: string;
+}[] = [
+  { id: 'any', label: 'Any Photos' },
+  { id: '1', label: '1 Photo' },
+  { id: '2-3', label: '2–3 Photos' },
+  { id: '4+', label: '4+ Photos' },
+];
+
+export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
+  isOpen,
+  initialCaption = '',
+  savedCaptions,
+  onClose,
+  onPreviewFrame,
+  onUseFrame,
+  onToggleSaveCaption,
+}) => {
+  const [captionInput, setCaptionInput] = useState(
+    initialCaption || 'Wish I could pause this moment'
+  );
+  const [photoFilter, setPhotoFilter] = useState<'any' | '1' | '2-3' | '4+'>('any');
+  const [isMatching, setIsMatching] = useState(false);
+  const [copiedText, setCopiedText] = useState<string | null>(null);
+  const [result, setResult] = useState<CaptionMatchResult>(() =>
+    matchCaptionToFrames(
+      initialCaption || 'Wish I could pause this moment',
+      DISCOVER_FRAME_TEMPLATES,
+      'any'
+    )
+  );
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (initialCaption) {
+      setCaptionInput(initialCaption);
+      setResult(
+        matchCaptionToFrames(initialCaption, DISCOVER_FRAME_TEMPLATES, photoFilter)
+      );
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, initialCaption, onClose, photoFilter]);
+
+  const runCaptionMatch = async (
+    query: string,
+    countOpt: 'any' | '1' | '2-3' | '4+' = photoFilter
+  ) => {
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    setIsMatching(true);
+    try {
+      const matched = await analyzeCaptionForFrames(
+        trimmed,
+        DISCOVER_FRAME_TEMPLATES,
+        countOpt
+      );
+      setResult(matched);
+    } finally {
+      setIsMatching(false);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    runCaptionMatch(captionInput, photoFilter);
+  };
+
+  const handleRandomCaption = () => {
+    const random = getRandomFeelingCaption();
+    setCaptionInput(random.text);
+    runCaptionMatch(random.text, photoFilter);
+  };
+
+  const savedSet = new Set(savedCaptions.map((c) => c.text.toLowerCase()));
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          onClick={onClose}
+          className="fixed inset-0 z-50 bg-[#261B1D]/65 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 16, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.97 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-5xl max-h-[92vh] overflow-y-auto bg-[#FAF4F0] text-[#261B1D] rounded-3xl border border-[#E8D7C9] shadow-[0_28px_80px_rgba(38,27,29,0.28)]"
+          >
+            {/* Header */}
+            <div className="p-5 sm:p-7 bg-[#FFFFFF]/85 border-b border-[#E8D7C9] space-y-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="font-decorative italic text-lg text-[#572632]">
+                    Smart Caption-to-Frame Discovery
+                  </p>
+                  <h2 className="font-display text-2xl sm:text-3xl text-[#261B1D]">
+                    Find a frame for my caption
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close caption matcher"
+                  className="w-9 h-9 rounded-full bg-[#FAF4F0] border border-[#E8D7C9] hover:bg-[#EBC9CD]/40 flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2.5">
+                <div className="relative flex-1">
+                  <Wand2 className="w-4 h-4 text-[#572632] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={captionInput}
+                    onChange={(e) => setCaptionInput(e.target.value)}
+                    placeholder="Type a caption or feeling (e.g. 'Some memories stay forever' or 'saree sunset')..."
+                    className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] font-body text-sm text-[#261B1D] focus:outline-none focus:ring-2 focus:ring-[#572632]/30"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={isMatching || !captionInput.trim()}
+                  className="h-11 px-5 rounded-xl bg-[#572632] hover:bg-[#572632]/90 text-[#FAF4F0] font-ui text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+                >
+                  {isMatching ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Sparkles className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isMatching ? 'Matching...' : 'Find Frames'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRandomCaption}
+                  className="h-11 px-4 rounded-xl bg-[#EBC9CD]/75 hover:bg-[#EBC9CD] text-[#572632] font-ui text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                >
+                  <Dice5 className="w-4 h-4" />
+                  <span>Random Caption</span>
+                </button>
+              </form>
+
+              {/* Photo Count Selector + Trending Captions */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-ui text-[11px] text-[#261B1D]/60 mr-1">
+                    Photos:
+                  </span>
+                  {PHOTO_COUNT_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setPhotoFilter(opt.id);
+                        runCaptionMatch(captionInput, opt.id);
+                      }}
+                      className={`px-2.5 py-1 rounded-lg font-ui text-[11px] font-semibold cursor-pointer transition-colors ${
+                        photoFilter === opt.id
+                          ? 'bg-[#572632] text-[#FAF4F0]'
+                          : 'bg-[#FAF4F0] border border-[#E8D7C9] text-[#261B1D]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
+                  <span className="font-ui text-[11px] text-[#572632]/80 whitespace-nowrap">
+                    Try:
+                  </span>
+                  {TRENDING_CAPTIONS.slice(0, 5).map((cap) => (
+                    <button
+                      key={cap}
+                      type="button"
+                      onClick={() => {
+                        setCaptionInput(cap);
+                        runCaptionMatch(cap, photoFilter);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#C58D98] font-decorative italic text-xs text-[#261B1D] whitespace-nowrap cursor-pointer"
+                    >
+                      “{cap}”
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Results Body */}
+            <div className="p-5 sm:p-7 space-y-6">
+              {/* Detected Mood & Categories Summary */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E8D7C9]">
+                <div>
+                  <p className="font-ui text-[11px] uppercase tracking-wider text-[#572632]">
+                    {result.detectedFeeling} · {result.matchedMood}
+                  </p>
+                  <p className="font-body text-xs text-[#261B1D]/70 mt-0.5">
+                    Recommended categories: {result.recommendedCategories.join(' · ')}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    onToggleSaveCaption(captionInput, result.detectedFeeling)
+                  }
+                  className={`px-3 py-1.5 rounded-xl border font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                    savedSet.has(captionInput.trim().toLowerCase())
+                      ? 'bg-[#EBC9CD] border-[#572632] text-[#572632]'
+                      : 'bg-[#FFFFFF] border-[#E8D7C9] text-[#261B1D]'
+                  }`}
+                >
+                  <Bookmark
+                    className={`w-3.5 h-3.5 ${
+                      savedSet.has(captionInput.trim().toLowerCase())
+                        ? 'fill-[#572632]'
+                        : ''
+                    }`}
+                  />
+                  <span>
+                    {savedSet.has(captionInput.trim().toLowerCase())
+                      ? 'Caption Saved'
+                      : 'Save Caption'}
+                  </span>
+                </button>
+              </div>
+
+              {/* Matching Frames Grid */}
+              <div>
+                <h3 className="font-display text-xl text-[#261B1D] mb-3">
+                  Recommended Frames ({result.frames.length})
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-4">
+                  {result.frames.map((tpl) => (
+                    <div
+                      key={tpl.id}
+                      className="bg-[#FFFFFF] rounded-2xl border border-[#E8D7C9] p-3 flex flex-col justify-between gap-3 shadow-xs hover:shadow-md transition-shadow"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onPreviewFrame(tpl);
+                          onClose();
+                        }}
+                        className="w-full rounded-xl overflow-hidden cursor-pointer block"
+                      >
+                        <FrameTemplateBlueprint
+                          template={tpl}
+                          compact={true}
+                          showSlotHints={false}
+                        />
+                      </button>
+
+                      <div>
+                        <p className="font-ui text-[10px] text-[#572632]/80 truncate">
+                          {tpl.categories[0]} · {tpl.photoSlotsCount}{' '}
+                          {tpl.photoSlotsCount === 1 ? 'photo' : 'photos'}
+                        </p>
+                        <p className="font-display text-sm text-[#261B1D] truncate mt-0.5">
+                          {tpl.name}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onUseFrame(tpl);
+                            onClose();
+                          }}
+                          className="mt-2.5 w-full py-2 rounded-xl bg-[#572632] hover:bg-[#572632]/90 text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
+                        >
+                          Use This Frame
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Alternative Caption Suggestions */}
+              {result.alternativeCaptions.length > 0 && (
+                <div className="pt-4 border-t border-[#E8D7C9]">
+                  <p className="font-ui text-[11px] font-semibold uppercase tracking-wider text-[#572632]/80 mb-2.5">
+                    Similar Captions You Might Love
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {result.alternativeCaptions.map((alt) => {
+                      const copied = copiedText === alt;
+                      return (
+                        <div
+                          key={alt}
+                          className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9]"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCaptionInput(alt);
+                              runCaptionMatch(alt, photoFilter);
+                            }}
+                            className="font-decorative italic text-sm text-[#261B1D] hover:text-[#572632] cursor-pointer"
+                          >
+                            “{alt}”
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(alt);
+                              setCopiedText(alt);
+                              setTimeout(() => setCopiedText(null), 1400);
+                            }}
+                            aria-label="Copy caption"
+                            className="p-1 rounded-lg hover:bg-[#FAF4F0] text-[#572632] cursor-pointer"
+                          >
+                            {copied ? (
+                              <Check className="w-3 h-3" />
+                            ) : (
+                              <Copy className="w-3 h-3" />
+                            )}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};

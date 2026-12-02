@@ -1,33 +1,55 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Camera, Heart, Layers, Sparkles, Upload, X } from 'lucide-react';
-import { DISCOVER_FRAME_TEMPLATES } from '../data/discoverFrames';
-import { DiscoverFrameTemplate } from '../types/cutscene';
+import {
+  Camera,
+  Check,
+  FolderPlus,
+  Heart,
+  Layers,
+  Plus,
+  Sparkles,
+  Upload,
+  X,
+} from 'lucide-react';
+import { getRelatedFrames } from '../data/discoverFrames';
+import { DiscoverFrameTemplate, PersonalCollection } from '../types/cutscene';
 import { FrameTemplateBlueprint } from './FrameTemplateBlueprint';
 import { fileToDataUrl } from '../utils/canvasExport';
 
 interface FramePreviewModalProps {
   template: DiscoverFrameTemplate | null;
   isSaved: boolean;
+  collections?: PersonalCollection[];
   onClose: () => void;
   onSelectTemplate: (template: DiscoverFrameTemplate) => void;
   onToggleSave: (id: string) => void;
   onUseFrame: (template: DiscoverFrameTemplate, initialPhotoUrl?: string) => void;
+  onToggleFrameInCollection?: (collectionId: string, frameId: string) => void;
+  onCreateCollection?: (name: string, initialFrameId?: string) => void;
 }
 
 export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
   template,
   isSaved,
+  collections = [],
   onClose,
   onSelectTemplate,
   onToggleSave,
   onUseFrame,
+  onToggleFrameInCollection,
+  onCreateCollection,
 }) => {
   const uploadInputRef = useRef<HTMLInputElement>(null);
-  const [uploadedPhotoPreview, setUploadedPhotoPreview] = useState<string | null>(null);
+  const [uploadedPhotoPreview, setUploadedPhotoPreview] = useState<string | null>(
+    null
+  );
+  const [collectionPickerOpen, setCollectionPickerOpen] = useState(false);
+  const [newCollectionName, setNewCollectionName] = useState('');
 
   useEffect(() => {
     setUploadedPhotoPreview(null);
+    setCollectionPickerOpen(false);
+    setNewCollectionName('');
   }, [template?.id]);
 
   useEffect(() => {
@@ -40,12 +62,7 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
 
   const similarTemplates = useMemo(() => {
     if (!template) return [];
-    return DISCOVER_FRAME_TEMPLATES.filter((t) => {
-      if (t.id === template.id) return false;
-      const sharedCat = t.categories.some((c) => template.categories.includes(c));
-      const sharedTag = t.tags.some((tag) => template.tags.includes(tag));
-      return sharedCat || sharedTag;
-    }).slice(0, 4);
+    return getRelatedFrames(template, 4);
   }, [template]);
 
   const handleDirectUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -54,6 +71,13 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
     const dataUrl = await fileToDataUrl(file);
     setUploadedPhotoPreview(dataUrl);
     e.target.value = '';
+  };
+
+  const handleCreateCol = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!template || !newCollectionName.trim() || !onCreateCollection) return;
+    onCreateCollection(newCollectionName, template.id);
+    setNewCollectionName('');
   };
 
   return (
@@ -111,13 +135,13 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
                 )}
               </div>
 
-              {/* Right: Frame Metadata, Actions & Related Frames */}
+              {/* Right: Frame Metadata, Actions, Collections & More Like This */}
               <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6">
                 <div>
                   <div className="flex items-start justify-between gap-4 mb-3">
                     <div className="text-xs font-ui text-[#261B1D]/65 flex flex-wrap items-center gap-1.5">
                       <span className="font-semibold text-[#572632]">
-                        {template.categories.join(' · ')}
+                        {template.categories[0]} · {template.subMood}
                       </span>
                     </div>
                     <button
@@ -134,7 +158,13 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
                     {template.name}
                   </h2>
 
-                  <p className="font-body text-sm text-[#261B1D]/75 mt-3 leading-relaxed">
+                  {template.featuredCaption && (
+                    <p className="font-decorative italic text-lg text-[#572632] mt-1.5">
+                      “{template.featuredCaption}”
+                    </p>
+                  )}
+
+                  <p className="font-body text-sm text-[#261B1D]/75 mt-2.5 leading-relaxed">
                     {template.description}
                   </p>
 
@@ -184,30 +214,91 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
                       </button>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onToggleSave(template.id)}
-                      className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-ui text-xs font-semibold transition-colors cursor-pointer ${
-                        isSaved
-                          ? 'bg-[#EBC9CD] text-[#572632]'
-                          : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] hover:bg-[#EBC9CD]/25'
-                      }`}
-                    >
-                      <Heart
-                        className={`w-3.5 h-3.5 ${
-                          isSaved ? 'fill-[#572632] text-[#572632]' : ''
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onToggleSave(template.id)}
+                        className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-ui text-xs font-semibold transition-colors cursor-pointer ${
+                          isSaved
+                            ? 'bg-[#EBC9CD] text-[#572632]'
+                            : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] hover:bg-[#EBC9CD]/25'
                         }`}
-                      />
-                      <span>{isSaved ? 'Saved to Favourites' : 'Save to Favourites'}</span>
-                    </button>
+                      >
+                        <Heart
+                          className={`w-3.5 h-3.5 ${
+                            isSaved ? 'fill-[#572632] text-[#572632]' : ''
+                          }`}
+                        />
+                        <span>{isSaved ? 'Saved to Favourites' : 'Save Favourite'}</span>
+                      </button>
+
+                      {onToggleFrameInCollection && (
+                        <button
+                          type="button"
+                          onClick={() => setCollectionPickerOpen((o) => !o)}
+                          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#572632]/40 text-[#261B1D] font-ui text-xs font-semibold cursor-pointer"
+                        >
+                          <FolderPlus className="w-3.5 h-3.5 text-[#572632]" />
+                          <span>Add to Collection</span>
+                        </button>
+                      )}
+                    </div>
+
+                    {collectionPickerOpen && onToggleFrameInCollection && (
+                      <div className="p-3.5 rounded-2xl bg-[#FFFFFF] border border-[#E8D7C9] space-y-2.5">
+                        <p className="font-ui text-[11px] font-semibold text-[#572632]">
+                          Save to Personal Collection
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {collections.map((col) => {
+                            const inside = col.frameIds.includes(template.id);
+                            return (
+                              <button
+                                key={col.id}
+                                type="button"
+                                onClick={() =>
+                                  onToggleFrameInCollection(col.id, template.id)
+                                }
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-ui text-[11px] font-semibold cursor-pointer transition-colors ${
+                                  inside
+                                    ? 'bg-[#572632] text-[#FAF4F0]'
+                                    : 'bg-[#FAF4F0] border border-[#E8D7C9] text-[#261B1D]'
+                                }`}
+                              >
+                                {inside && <Check className="w-3 h-3" />}
+                                <span>{col.name}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {onCreateCollection && (
+                          <form onSubmit={handleCreateCol} className="flex gap-1.5 pt-1">
+                            <input
+                              type="text"
+                              value={newCollectionName}
+                              onChange={(e) => setNewCollectionName(e.target.value)}
+                              placeholder="New collection name..."
+                              className="flex-1 h-8 px-2.5 rounded-lg bg-[#FAF4F0] border border-[#E8D7C9] font-body text-xs focus:outline-none"
+                            />
+                            <button
+                              type="submit"
+                              className="h-8 px-3 rounded-lg bg-[#EBC9CD] text-[#572632] font-ui text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Plus className="w-3 h-3" />
+                              <span>Create</span>
+                            </button>
+                          </form>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                {/* Similar Frame Recommendations */}
+                {/* More Like This Recommendations */}
                 {similarTemplates.length > 0 && (
                   <div className="pt-4 border-t border-[#E8D7C9]">
                     <h3 className="font-ui text-xs font-semibold text-[#572632]/80 mb-3">
-                      Similar Frames
+                      More Like This
                     </h3>
                     <div className="grid grid-cols-4 gap-2.5">
                       {similarTemplates.map((sim) => (

@@ -11,26 +11,37 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronUp,
+  Dice5,
   Flame,
   Grid,
+  Heart,
+  Layers,
   Search,
   Shuffle,
   Sparkles,
+  Wand2,
   X,
 } from 'lucide-react';
 import {
   DISCOVER_FRAME_TEMPLATES,
+  FRAMES_WITH_FEELING,
   FRAME_CATEGORY_LIST,
   SCENE_IMAGES,
   TRENDING_COLLECTIONS,
 } from '../data/discoverFrames';
 import {
+  TRENDING_CAPTIONS,
+  getRandomFeelingCaption,
+} from '../data/captionLibrary';
+import {
+  CaptionFeelingTheme,
   DiscoverFrameTemplate,
   FrameCategoryId,
   FrameLayoutType,
   NavPage,
 } from '../types/cutscene';
 import { DiscoverFrameCard } from '../components/DiscoverFrameCard';
+import { FrameTemplateBlueprint } from '../components/FrameTemplateBlueprint';
 import { EditorialPhoto, StickerGraphic } from '../components/EditorialArtwork';
 
 interface ExplorePageProps {
@@ -41,6 +52,7 @@ interface ExplorePageProps {
   onPreviewFrame: (template: DiscoverFrameTemplate) => void;
   onUseFrame: (template: DiscoverFrameTemplate) => void;
   onNavigate: (page: NavPage) => void;
+  onOpenCaptionMatcher: (initialCaption?: string) => void;
 }
 
 interface FloatingHeroPhoto {
@@ -65,7 +77,7 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     id: 'h-paris',
     src: SCENE_IMAGES.heroParis,
     alt: 'Sunlit Parisian window editorial portrait',
-    caption: 'Paris · Monograph',
+    caption: 'Atelier · Cover',
     aspect: 'aspect-[3/4]',
     widthClass: 'w-40 lg:w-48 xl:w-52',
     posClass: 'top-6 left-2 lg:left-6 xl:left-10',
@@ -75,13 +87,13 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     floatX: 5,
     duration: 6.4,
     delay: 0,
-    frameId: 'df-pinterest-girl-paris-sunlit-monograph',
+    frameId: 'df-soft-aesthetic-coquette-silk-arch',
   },
   {
     id: 'h-saree',
     src: SCENE_IMAGES.ethnicSaree,
     alt: 'Warm silk saree portrait with golden light',
-    caption: 'Saree Diaries',
+    caption: 'Saree & Marigold',
     aspect: 'aspect-[4/5]',
     widthClass: 'w-36 lg:w-44 xl:w-48',
     posClass: 'top-8 right-2 lg:right-8 xl:right-12',
@@ -91,13 +103,13 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     floatX: -5,
     duration: 7.2,
     delay: 0.4,
-    frameId: 'df-saree-ethnic-looks-saree-heirloom-plate',
+    frameId: 'df-ethnic-indian-aesthetic-marigold-saree-heirloom-plate',
   },
   {
     id: 'h-birthday',
     src: SCENE_IMAGES.birthdayCake,
     alt: 'Vintage birthday cake with glowing candles',
-    caption: 'Birthday Wish',
+    caption: 'Birthday Magic',
     aspect: 'aspect-square',
     widthClass: 'w-36 lg:w-44',
     posClass: 'bottom-10 left-4 lg:left-12 xl:left-16',
@@ -107,7 +119,7 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     floatX: 5,
     duration: 6.8,
     delay: 0.8,
-    frameId: 'df-birthday-celebration-blush-gingham-cake',
+    frameId: 'df-birthday-celebration-cake-candles-gingham-polaroid',
   },
   {
     id: 'h-amalfi',
@@ -123,7 +135,7 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     floatX: -5,
     duration: 7.5,
     delay: 0.3,
-    frameId: 'df-travel-diaries-airmail-riviera-postcard',
+    frameId: 'df-travel-adventure-riviera-airmail-postcard',
   },
   {
     id: 'h-korean',
@@ -139,7 +151,7 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     floatX: 4,
     duration: 8.1,
     delay: 1.1,
-    frameId: 'df-korean-aesthetic-seoul-matcha-minimal',
+    frameId: 'df-soft-aesthetic-korean-matcha-minimal',
   },
   {
     id: 'h-couple',
@@ -155,8 +167,25 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     floatX: -4,
     duration: 7.9,
     delay: 0.6,
-    frameId: 'df-dreamy-romantic-golden-love-story-arch',
+    frameId: 'df-love-special-moments-couple-polaroid-duo-golden',
   },
+];
+
+type FeedSortTab =
+  | 'all'
+  | 'trending'
+  | 'most-saved'
+  | 'recently-added'
+  | 'multi-walls'
+  | 'single';
+
+const FEED_TABS: { id: FeedSortTab; label: string }[] = [
+  { id: 'all', label: 'For You' },
+  { id: 'trending', label: 'Trending' },
+  { id: 'most-saved', label: 'Most Saved' },
+  { id: 'recently-added', label: 'Recently Added' },
+  { id: 'multi-walls', label: 'Multi-Photo Walls' },
+  { id: 'single', label: 'Single Frames' },
 ];
 
 interface LayoutFilterOption {
@@ -166,17 +195,18 @@ interface LayoutFilterOption {
 }
 
 const LAYOUT_STYLE_FILTERS: LayoutFilterOption[] = [
-  { id: 'all', label: 'All Styles', types: [] },
+  { id: 'all', label: 'All Layouts', types: [] },
   { id: 'polaroid', label: 'Polaroid', types: ['polaroid'] },
-  { id: 'torn-paper', label: 'Torn Paper', types: ['torn-paper'] },
-  { id: 'film-camera', label: 'Film & Camera', types: ['film-strip', 'camera-viewfinder'] },
-  { id: 'magazine', label: 'Magazine & Arch', types: ['magazine', 'editorial'] },
-  { id: 'scrapbook', label: 'Scrapbook', types: ['scrapbook'] },
-  { id: 'moodboard', label: 'Moodboard & Collage', types: ['moodboard', 'collage', 'grid'] },
+  { id: 'news', label: 'Newspaper & Mag', types: ['newspaper', 'magazine', 'film-poster'] },
+  { id: 'retro-tech', label: 'Retro OS & CRT', types: ['retro-window', 'camera-viewfinder'] },
+  { id: 'memory-wall', label: 'Memory Walls (6–12)', types: ['memory-wall', 'collage', 'grid', 'moodboard'] },
+  { id: 'torn-scrap', label: 'Torn & Scrapbook', types: ['torn-paper', 'scrapbook'] },
+  { id: 'film', label: 'Film Strips', types: ['film-strip'] },
+  { id: 'romance', label: 'Love Letter & Heart', types: ['love-letter'] },
+  { id: 'travel', label: 'Postcard & Boarding Pass', types: ['postcard', 'boarding-pass'] },
   { id: 'story', label: 'Story 9:16', types: ['story'] },
   { id: 'music-card', label: 'Music Card', types: ['music-card'] },
-  { id: 'postcard', label: 'Postcard', types: ['postcard'] },
-  { id: 'minimal', label: 'Minimal Mat', types: ['minimal'] },
+  { id: 'minimal', label: 'Editorial & Minimal', types: ['editorial', 'minimal'] },
 ];
 
 const BATCH_SIZE = 24;
@@ -189,6 +219,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   onPreviewFrame,
   onUseFrame,
   onNavigate,
+  onOpenCaptionMatcher,
 }) => {
   const prefersReduced = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
@@ -196,8 +227,14 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [trendingOnly, setTrendingOnly] = useState(false);
-  const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null);
+  const [captionQuickInput, setCaptionQuickInput] = useState('');
+  const [activeFeelingTheme, setActiveFeelingTheme] =
+    useState<CaptionFeelingTheme>('Love & Romance');
+  const [feedTab, setFeedTab] = useState<FeedSortTab>('all');
+  const [selectedSubMood, setSelectedSubMood] = useState<string | null>(null);
+  const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(
+    null
+  );
   const [selectedLayoutFilter, setSelectedLayoutFilter] = useState<string>('all');
   const [showAllCategoriesDrawer, setShowAllCategoriesDrawer] = useState(false);
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
@@ -227,24 +264,42 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     mouseY.set(0);
   };
 
+  const activeCategoryMeta = useMemo(
+    () => FRAME_CATEGORY_LIST.find((c) => c.id === selectedCategory) || null,
+    [selectedCategory]
+  );
+
   const activeCollection = useMemo(
     () => TRENDING_COLLECTIONS.find((c) => c.id === selectedCollectionId) || null,
     [selectedCollectionId]
   );
 
   const activeLayoutOption = useMemo(
-    () => LAYOUT_STYLE_FILTERS.find((l) => l.id === selectedLayoutFilter) || LAYOUT_STYLE_FILTERS[0],
+    () =>
+      LAYOUT_STYLE_FILTERS.find((l) => l.id === selectedLayoutFilter) ||
+      LAYOUT_STYLE_FILTERS[0],
     [selectedLayoutFilter]
+  );
+
+  const activeFeelingGroup = useMemo(
+    () =>
+      FRAMES_WITH_FEELING.find((f) => f.theme === activeFeelingTheme) ||
+      FRAMES_WITH_FEELING[0],
+    [activeFeelingTheme]
   );
 
   const filteredFrames = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return DISCOVER_FRAME_TEMPLATES.filter((tpl) => {
-      if (trendingOnly && !tpl.trending) return false;
-      if (
-        selectedCategory !== 'All' &&
-        !tpl.categories.includes(selectedCategory)
-      ) {
+    const list = DISCOVER_FRAME_TEMPLATES.filter((tpl) => {
+      if (feedTab === 'trending' && !tpl.trending) return false;
+      if (feedTab === 'recently-added' && !tpl.recentlyAdded) return false;
+      if (feedTab === 'multi-walls' && tpl.photoSlotsCount < 4) return false;
+      if (feedTab === 'single' && tpl.photoSlotsCount !== 1) return false;
+
+      if (selectedCategory !== 'All' && !tpl.categories.includes(selectedCategory)) {
+        return false;
+      }
+      if (selectedSubMood && tpl.subMood !== selectedSubMood) {
         return false;
       }
       if (
@@ -262,6 +317,9 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
       if (!q) return true;
       const haystack = [
         tpl.name,
+        tpl.subMood,
+        tpl.featuredCaption || '',
+        tpl.feelingTheme || '',
         tpl.description,
         tpl.decorativeStyle,
         tpl.layoutType,
@@ -274,7 +332,19 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [selectedCategory, activeCollection, activeLayoutOption, trendingOnly, searchQuery]);
+
+    if (feedTab === 'most-saved') {
+      return [...list].sort((a, b) => b.savedCount - a.savedCount);
+    }
+    return list;
+  }, [
+    selectedCategory,
+    selectedSubMood,
+    activeCollection,
+    activeLayoutOption,
+    feedTab,
+    searchQuery,
+  ]);
 
   const visibleFrames = filteredFrames.slice(0, visibleCount);
   const hasMoreFrames = visibleCount < filteredFrames.length;
@@ -313,43 +383,35 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
 
   const handleCategoryPick = (cat: FrameCategoryId | 'All') => {
     setSelectedCollectionId(null);
+    setSelectedSubMood(null);
     onSelectCategory(cat === selectedCategory ? 'All' : cat);
     setVisibleCount(BATCH_SIZE);
   };
 
   const handleCollectionPick = (colId: string) => {
     onSelectCategory('All');
+    setSelectedSubMood(null);
     setSelectedCollectionId((prev) => (prev === colId ? null : colId));
     setVisibleCount(BATCH_SIZE);
   };
 
   const handleResetAllFilters = () => {
     onSelectCategory('All');
+    setSelectedSubMood(null);
     setSelectedCollectionId(null);
     setSelectedLayoutFilter('all');
-    setTrendingOnly(false);
+    setFeedTab('all');
     setSearchQuery('');
     setVisibleCount(BATCH_SIZE);
   };
 
   const hasActiveFilter =
     selectedCategory !== 'All' ||
+    selectedSubMood !== null ||
     selectedCollectionId !== null ||
     selectedLayoutFilter !== 'all' ||
-    trendingOnly ||
+    feedTab !== 'all' ||
     Boolean(searchQuery.trim());
-
-  const categoryGroups = useMemo(() => {
-    const groups: ('Celebrations & Style' | 'Aesthetics & Moods' | 'Formats & Storytelling')[] = [
-      'Celebrations & Style',
-      'Aesthetics & Moods',
-      'Formats & Storytelling',
-    ];
-    return groups.map((group) => ({
-      group,
-      items: FRAME_CATEGORY_LIST.filter((c) => c.group === group),
-    }));
-  }, []);
 
   return (
     <div className="relative z-10 pb-24 md:pb-16">
@@ -420,10 +482,10 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-20 max-w-xl mx-auto text-center px-3 sm:px-6 py-8 rounded-3xl bg-[#FAF4F0]/65 backdrop-blur-[3px]"
+            className="relative z-20 max-w-xl mx-auto text-center px-3 sm:px-6 py-8 rounded-3xl bg-[#FAF4F0]/68 backdrop-blur-[3px]"
           >
             <p className="font-decorative italic text-lg sm:text-xl text-[#572632] mb-3">
-              Cutscene · {DISCOVER_FRAME_TEMPLATES.length} Aesthetic Frames · 29 Moods
+              Cutscene · {DISCOVER_FRAME_TEMPLATES.length} Original Frames · 12 Mood Worlds
             </p>
 
             <h1 className="font-display text-4xl sm:text-6xl lg:text-[4rem] leading-[1.06] tracking-tight text-[#261B1D] [text-wrap:balance]">
@@ -434,7 +496,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             </h1>
 
             <p className="font-body text-sm sm:text-base text-[#261B1D]/75 mt-5 max-w-md mx-auto leading-relaxed">
-              Discover Pinterest-ready photo frames. Drop in your photos, style your text, and pair a matching caption and song.
+              Discover newspapers, retro OS windows, 12-photo walls, marigold keepsakes & coquette frames. Add your photos, caption, and song.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -455,11 +517,11 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                 type="button"
                 whileHover={prefersReduced ? undefined : { scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
-                onClick={handleSurpriseMe}
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-[#FFFFFF]/90 hover:bg-[#EBC9CD]/35 text-[#261B1D] border border-[#E8D7C9] font-ui text-sm font-semibold transition-colors cursor-pointer"
+                onClick={() => onOpenCaptionMatcher()}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-[#FFFFFF]/92 hover:bg-[#EBC9CD]/35 text-[#261B1D] border border-[#E8D7C9] font-ui text-sm font-semibold transition-colors cursor-pointer"
               >
-                <Shuffle className="w-4 h-4 text-[#572632]" />
-                <span>Surprise Me</span>
+                <Wand2 className="w-4 h-4 text-[#572632]" />
+                <span>Match by Caption</span>
               </motion.button>
             </div>
           </motion.div>
@@ -498,6 +560,197 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
         </div>
       </section>
 
+      {/* FIND A FRAME FOR MY CAPTION STUDIO BAR */}
+      <section className="max-w-[1360px] mx-auto px-4 sm:px-8 pt-6 pb-8 border-t border-[#E8D7C9]">
+        <div className="rounded-3xl bg-[#FFFFFF] border border-[#E8D7C9] p-5 sm:p-7 shadow-[0_8px_28px_rgba(38,27,29,0.04)] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="max-w-lg">
+            <p className="font-ui text-[11px] font-semibold uppercase tracking-wider text-[#572632]">
+              Caption-to-Frame Matcher
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl text-[#261B1D] mt-1">
+              Have a caption in mind? Find its frame.
+            </h2>
+            <p className="font-body text-xs sm:text-sm text-[#261B1D]/70 mt-1.5">
+              Type any sentence, quote, or vibe—we’ll recommend editable frames and matching lines.
+            </p>
+          </div>
+
+          <div className="flex-1 max-w-2xl space-y-2.5">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                onOpenCaptionMatcher(
+                  captionQuickInput.trim() || 'Wish I could pause this moment'
+                );
+              }}
+              className="flex flex-col sm:flex-row gap-2"
+            >
+              <div className="relative flex-1">
+                <Wand2 className="w-4 h-4 text-[#572632] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={captionQuickInput}
+                  onChange={(e) => setCaptionQuickInput(e.target.value)}
+                  placeholder="Type your caption (e.g. 'Somewhere in another universe')..."
+                  className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] font-body text-sm text-[#261B1D] focus:outline-none focus:ring-2 focus:ring-[#572632]/25"
+                />
+              </div>
+              <button
+                type="submit"
+                className="h-11 px-5 rounded-xl bg-[#572632] hover:bg-[#572632]/90 text-[#FAF4F0] font-ui text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Find Frames</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const random = getRandomFeelingCaption();
+                  setCaptionQuickInput(random.text);
+                  onOpenCaptionMatcher(random.text);
+                }}
+                className="h-11 px-4 rounded-xl bg-[#EBC9CD]/75 hover:bg-[#EBC9CD] text-[#572632] font-ui text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <Dice5 className="w-4 h-4" />
+                <span>Random</span>
+              </button>
+            </form>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <span className="font-ui text-[11px] text-[#261B1D]/55 whitespace-nowrap">
+                Trending:
+              </span>
+              {TRENDING_CAPTIONS.slice(0, 6).map((cap) => (
+                <button
+                  key={cap}
+                  type="button"
+                  onClick={() => onOpenCaptionMatcher(cap)}
+                  className="px-2.5 py-1 rounded-lg bg-[#FAF4F0] border border-[#E8D7C9] hover:border-[#C58D98] font-decorative italic text-xs text-[#261B1D] whitespace-nowrap cursor-pointer"
+                >
+                  “{cap}”
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FRAMES WITH A FEELING SHOWCASE */}
+      <section className="max-w-[1360px] mx-auto px-4 sm:px-8 pb-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
+          <div>
+            <p className="font-decorative italic text-base sm:text-lg text-[#572632]">
+              Caption-First Frame Collection
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl text-[#261B1D]">
+              Frames with a Feeling
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              const picked = getRandomFeelingCaption(activeFeelingTheme);
+              onOpenCaptionMatcher(picked.text);
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#572632]/45 font-ui text-xs font-semibold text-[#572632] cursor-pointer self-start sm:self-auto"
+          >
+            <Dice5 className="w-3.5 h-3.5" />
+            <span>Random {activeFeelingTheme} Caption</span>
+          </button>
+        </div>
+
+        {/* 8 Feeling Theme Tabs */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3">
+          {FRAMES_WITH_FEELING.map((group) => {
+            const active = activeFeelingTheme === group.theme;
+            return (
+              <button
+                key={group.theme}
+                type="button"
+                onClick={() => setActiveFeelingTheme(group.theme)}
+                className={`px-3.5 py-2 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  active
+                    ? 'bg-[#572632] text-[#FAF4F0]'
+                    : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]/80 hover:border-[#C58D98]'
+                }`}
+              >
+                {group.theme}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Feeling Captions Bar */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4">
+          {activeFeelingGroup.sampleCaptions.map((cap) => (
+            <button
+              key={cap}
+              type="button"
+              onClick={() => onOpenCaptionMatcher(cap)}
+              className="px-3 py-1.5 rounded-xl bg-[#EBC9CD]/35 border border-[#C58D98]/40 hover:bg-[#EBC9CD]/65 font-decorative italic text-sm text-[#572632] whitespace-nowrap cursor-pointer transition-colors"
+            >
+              “{cap}”
+            </button>
+          ))}
+        </div>
+
+        {/* Curated Feeling Frames Strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {activeFeelingGroup.frames.slice(0, 6).map((tpl) => {
+            const saved = favouriteIds.includes(tpl.id);
+            return (
+              <div
+                key={tpl.id}
+                className="bg-[#FFFFFF] rounded-2xl border border-[#E8D7C9] p-2.5 flex flex-col justify-between gap-2 shadow-xs hover:shadow-md transition-shadow"
+              >
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => onPreviewFrame(tpl)}
+                    className="w-full rounded-xl overflow-hidden cursor-pointer block"
+                  >
+                    <FrameTemplateBlueprint
+                      template={tpl}
+                      compact={true}
+                      showSlotHints={false}
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onToggleFavourite(tpl.id)}
+                    aria-label="Toggle save frame"
+                    className="absolute top-2 right-2 w-7 h-7 rounded-lg bg-[#FAF4F0]/90 flex items-center justify-center cursor-pointer"
+                  >
+                    <Heart
+                      className={`w-3.5 h-3.5 ${
+                        saved ? 'fill-[#572632] text-[#572632]' : 'text-[#572632]'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <div>
+                  <p className="font-decorative italic text-xs text-[#572632] truncate">
+                    “{tpl.featuredCaption || tpl.name}”
+                  </p>
+                  <p className="font-display text-xs text-[#261B1D] truncate mt-0.5">
+                    {tpl.name}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onUseFrame(tpl)}
+                    className="mt-2 w-full py-1.5 rounded-lg bg-[#FAF4F0] hover:bg-[#572632] text-[#572632] hover:text-[#FAF4F0] border border-[#E8D7C9] font-ui text-[11px] font-semibold transition-colors cursor-pointer"
+                  >
+                    Use Frame
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       {/* EXPLORE PINTEREST-STYLE MASONRY GALLERY */}
       <section
         id="explore-gallery"
@@ -508,9 +761,9 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
         <div className="mb-7">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#572632]" />
+              <Layers className="w-4 h-4 text-[#572632]" />
               <p className="font-ui text-xs font-semibold tracking-wider uppercase text-[#572632]/85">
-                Trending Collections
+                Featured Style Collections
               </p>
             </div>
             {selectedCollectionId && (
@@ -563,17 +816,17 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             <p className="font-decorative italic text-base sm:text-lg text-[#572632]">
               {activeCollection
                 ? activeCollection.description
-                : 'Curated Frame Library · Ready to Edit'}
+                : activeCategoryMeta
+                ? activeCategoryMeta.subtitle
+                : '360 Original Editable Templates · 12 Categories'}
             </p>
             <div className="flex flex-wrap items-baseline gap-3">
               <h2 className="font-display text-3xl sm:text-4xl text-[#261B1D]">
                 {activeCollection
                   ? activeCollection.label
                   : selectedCategory === 'All'
-                  ? trendingOnly
-                    ? 'Trending Frames'
-                    : 'Explore Aesthetic Frames'
-                  : `${selectedCategory}`}
+                  ? 'Explore All Frames'
+                  : selectedCategory}
               </h2>
               <span className="font-ui text-xs text-[#261B1D]/55 tabular-nums">
                 {filteredFrames.length}{' '}
@@ -583,7 +836,6 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Search Bar */}
             <div className="relative flex-1 sm:flex-initial">
               <Search className="w-3.5 h-3.5 text-[#572632]/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -593,30 +845,12 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                   setSearchQuery(e.target.value);
                   setVisibleCount(BATCH_SIZE);
                 }}
-                placeholder="Search 348 frames..."
+                placeholder={`Search ${DISCOVER_FRAME_TEMPLATES.length} frames...`}
                 aria-label="Search frames"
                 className="h-10 pl-9 pr-3 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-xs font-body text-[#261B1D] placeholder:text-[#261B1D]/45 focus:outline-none focus:ring-2 focus:ring-[#572632]/25 w-full sm:w-52"
               />
             </div>
 
-            {/* Trending Toggle */}
-            <button
-              type="button"
-              onClick={() => {
-                setTrendingOnly((v) => !v);
-                setVisibleCount(BATCH_SIZE);
-              }}
-              className={`h-10 px-3.5 rounded-xl font-ui text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                trendingOnly
-                  ? 'bg-[#572632] text-[#FAF4F0]'
-                  : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] hover:border-[#C58D98]'
-              }`}
-            >
-              <Flame className="w-3.5 h-3.5" />
-              <span>Trending</span>
-            </button>
-
-            {/* Surprise Me */}
             <button
               type="button"
               onClick={handleSurpriseMe}
@@ -636,7 +870,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               }`}
             >
               <Grid className="w-3.5 h-3.5" />
-              <span>29 Categories</span>
+              <span>12 Categories</span>
               {showAllCategoriesDrawer ? (
                 <ChevronUp className="w-3.5 h-3.5" />
               ) : (
@@ -654,12 +888,12 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
           </div>
         </div>
 
-        {/* Expandable All-29 Categories Directory Drawer */}
+        {/* Expandable All-12 Categories Directory Drawer */}
         {showAllCategoriesDrawer && (
-          <div className="mb-5 p-4 sm:p-5 rounded-3xl bg-[#FFFFFF] border border-[#E8D7C9] shadow-sm space-y-4">
+          <div className="mb-5 p-4 sm:p-5 rounded-3xl bg-[#FFFFFF] border border-[#E8D7C9] shadow-sm space-y-3">
             <div className="flex items-center justify-between">
               <p className="font-display text-lg text-[#261B1D]">
-                Browse all 29 frame categories
+                12 Master Categories (30 frames each)
               </p>
               <button
                 type="button"
@@ -670,41 +904,71 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {categoryGroups.map((g) => (
-                <div key={g.group}>
-                  <p className="font-ui text-[10px] font-semibold tracking-wider uppercase text-[#572632]/75 mb-2">
-                    {g.group}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {g.items.map((cat) => {
-                      const active = selectedCategory === cat.id;
-                      return (
-                        <button
-                          key={cat.id}
-                          type="button"
-                          onClick={() => {
-                            handleCategoryPick(cat.id);
-                            setShowAllCategoriesDrawer(false);
-                          }}
-                          className={`px-2.5 py-1.5 rounded-lg font-ui text-[11px] font-medium transition-colors cursor-pointer ${
-                            active
-                              ? 'bg-[#572632] text-[#FAF4F0]'
-                              : 'bg-[#FAF4F0] border border-[#E8D7C9] text-[#261B1D] hover:border-[#C58D98]'
-                          }`}
-                        >
-                          {cat.title}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+              {FRAME_CATEGORY_LIST.map((cat) => {
+                const active = selectedCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      handleCategoryPick(cat.id);
+                      setShowAllCategoriesDrawer(false);
+                    }}
+                    style={
+                      active
+                        ? { backgroundColor: cat.accentHex, borderColor: cat.accentHex }
+                        : { backgroundColor: cat.surfaceHex }
+                    }
+                    className={`p-3 rounded-2xl border text-left transition-colors cursor-pointer ${
+                      active
+                        ? 'text-[#FAF4F0]'
+                        : 'border-[#E8D7C9] text-[#261B1D] hover:border-[#572632]/45'
+                    }`}
+                  >
+                    <p className="font-display text-sm leading-tight truncate">
+                      {cat.title}
+                    </p>
+                    <p
+                      className={`font-body text-[11px] truncate mt-0.5 ${
+                        active ? 'text-[#FAF4F0]/80' : 'text-[#261B1D]/65'
+                      }`}
+                    >
+                      {cat.subMoods.slice(0, 3).join(' · ')}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
 
-        {/* 29 Category Horizontal Scroll Bar */}
+        {/* Discover Feed Sort Tabs */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5">
+          {FEED_TABS.map((tab) => {
+            const active = feedTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setFeedTab(tab.id);
+                  setVisibleCount(BATCH_SIZE);
+                }}
+                className={`px-3 py-1.5 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  active
+                    ? 'bg-[#261B1D] text-[#FAF4F0]'
+                    : 'bg-[#FAF4F0] text-[#261B1D]/75 hover:bg-[#FFFFFF]'
+                }`}
+              >
+                {tab.id === 'trending' && <Flame className="w-3 h-3" />}
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 12 Category Horizontal Scroll Bar with Distinct Category Personalities */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2.5">
           <button
             type="button"
@@ -725,9 +989,14 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                 key={cat.id}
                 type="button"
                 onClick={() => handleCategoryPick(cat.id)}
+                style={
+                  active
+                    ? { backgroundColor: cat.accentHex, borderColor: cat.accentHex }
+                    : undefined
+                }
                 className={`px-3.5 py-2 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#572632] text-[#FAF4F0]'
+                    ? 'text-[#FAF4F0] shadow-xs'
                     : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]/80 hover:border-[#C58D98]'
                 }`}
               >
@@ -736,6 +1005,49 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             );
           })}
         </div>
+
+        {/* Sub-Mood Chips when a Category is selected */}
+        {activeCategoryMeta && (
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5">
+            <span className="font-ui text-[10px] font-semibold uppercase tracking-wider text-[#572632]/75 whitespace-nowrap mr-1">
+              Sub-Moods:
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedSubMood(null);
+                setVisibleCount(BATCH_SIZE);
+              }}
+              className={`px-2.5 py-1 rounded-lg font-ui text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+                !selectedSubMood
+                  ? 'bg-[#572632] text-[#FAF4F0]'
+                  : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]/75'
+              }`}
+            >
+              All {activeCategoryMeta.title}
+            </button>
+            {activeCategoryMeta.subMoods.map((sm) => {
+              const active = selectedSubMood === sm;
+              return (
+                <button
+                  key={sm}
+                  type="button"
+                  onClick={() => {
+                    setSelectedSubMood(active ? null : sm);
+                    setVisibleCount(BATCH_SIZE);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg font-ui text-[11px] font-medium whitespace-nowrap cursor-pointer ${
+                    active
+                      ? 'bg-[#EBC9CD] text-[#572632] font-semibold'
+                      : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]/75 hover:border-[#C58D98]'
+                  }`}
+                >
+                  {sm}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Layout Structure Style Filter Bar */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-5 mb-2 border-b border-[#E8D7C9]/60">

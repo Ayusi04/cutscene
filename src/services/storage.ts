@@ -1,10 +1,19 @@
-import { MusicPreferences, StudioCreation } from '../types/cutscene';
+import {
+  FrameDraft,
+  MusicPreferences,
+  PersonalCollection,
+  SavedCaptionItem,
+  StudioCreation,
+} from '../types/cutscene';
 
 const STORAGE_KEYS = {
-  FAVOURITE_FRAMES: 'cutscene_favourite_frames_v2',
+  FAVOURITE_FRAMES: 'cutscene_favourite_frames_v3',
   CREATIONS: 'cutscene_creations_v2',
   RECENT_FRAMES: 'cutscene_recent_frames_v2',
   MUSIC_PREFS: 'cutscene_music_prefs_v1',
+  COLLECTIONS: 'cutscene_personal_collections_v1',
+  DRAFTS: 'cutscene_frame_drafts_v1',
+  SAVED_CAPTIONS: 'cutscene_saved_captions_v1',
 };
 
 const DEFAULT_MUSIC_PREFS: MusicPreferences = {
@@ -14,10 +23,22 @@ const DEFAULT_MUSIC_PREFS: MusicPreferences = {
 };
 
 const DEFAULT_FAVOURITES = [
-  'df-birthday-celebration-blush-gingham-cake',
-  'df-saree-ethnic-looks-saree-heirloom-plate',
-  'df-pinterest-girl-paris-sunlit-monograph',
-  'df-korean-aesthetic-seoul-matcha-minimal',
+  'df-soft-aesthetic-coquette-silk-arch',
+  'df-ethnic-indian-aesthetic-marigold-saree-heirloom-plate',
+  'df-photo-dump-ig-photo-dump-12-wall',
+  'df-vintage-retro-retro-computer-win98',
+];
+
+const DEFAULT_COLLECTIONS: PersonalCollection[] = [
+  {
+    id: 'col-dreamy-edits',
+    name: 'Dreamy Portraits',
+    frameIds: [
+      'df-soft-aesthetic-coquette-silk-arch',
+      'df-ethnic-indian-aesthetic-marigold-saree-heirloom-plate',
+    ],
+    createdAt: '2026-12-02',
+  },
 ];
 
 function safeRead<T>(key: string, fallback: T): T {
@@ -49,6 +70,114 @@ export const storageService = {
       ? current.filter((item) => item !== id)
       : [id, ...current];
     safeWrite(STORAGE_KEYS.FAVOURITE_FRAMES, updated);
+    return updated;
+  },
+
+  getCollections(): PersonalCollection[] {
+    return safeRead<PersonalCollection[]>(
+      STORAGE_KEYS.COLLECTIONS,
+      DEFAULT_COLLECTIONS
+    );
+  },
+
+  createCollection(name: string, initialFrameId?: string): PersonalCollection[] {
+    const trimmed = name.trim();
+    if (!trimmed) return storageService.getCollections();
+    const current = storageService.getCollections();
+    const newCol: PersonalCollection = {
+      id: `col-${Date.now()}`,
+      name: trimmed,
+      frameIds: initialFrameId ? [initialFrameId] : [],
+      createdAt: new Date().toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+      }),
+    };
+    const updated = [newCol, ...current];
+    safeWrite(STORAGE_KEYS.COLLECTIONS, updated);
+    return updated;
+  },
+
+  toggleFrameInCollection(
+    collectionId: string,
+    frameId: string
+  ): PersonalCollection[] {
+    const current = storageService.getCollections();
+    const updated = current.map((col) => {
+      if (col.id !== collectionId) return col;
+      const exists = col.frameIds.includes(frameId);
+      return {
+        ...col,
+        frameIds: exists
+          ? col.frameIds.filter((id) => id !== frameId)
+          : [frameId, ...col.frameIds],
+      };
+    });
+    safeWrite(STORAGE_KEYS.COLLECTIONS, updated);
+    return updated;
+  },
+
+  deleteCollection(collectionId: string): PersonalCollection[] {
+    const current = storageService.getCollections();
+    const updated = current.filter((col) => col.id !== collectionId);
+    safeWrite(STORAGE_KEYS.COLLECTIONS, updated);
+    return updated;
+  },
+
+  getDrafts(): FrameDraft[] {
+    return safeRead<FrameDraft[]>(STORAGE_KEYS.DRAFTS, []);
+  },
+
+  saveDraft(draft: FrameDraft): FrameDraft[] {
+    const current = storageService.getDrafts();
+    const updated = [draft, ...current.filter((d) => d.id !== draft.id)].slice(
+      0,
+      16
+    );
+    safeWrite(STORAGE_KEYS.DRAFTS, updated);
+    return updated;
+  },
+
+  deleteDraft(draftId: string): FrameDraft[] {
+    const current = storageService.getDrafts();
+    const updated = current.filter((d) => d.id !== draftId);
+    safeWrite(STORAGE_KEYS.DRAFTS, updated);
+    return updated;
+  },
+
+  getSavedCaptions(): SavedCaptionItem[] {
+    return safeRead<SavedCaptionItem[]>(STORAGE_KEYS.SAVED_CAPTIONS, []);
+  },
+
+  toggleSaveCaption(text: string, theme?: string): SavedCaptionItem[] {
+    const trimmed = text.trim();
+    if (!trimmed) return storageService.getSavedCaptions();
+    const current = storageService.getSavedCaptions();
+    const exists = current.some(
+      (c) => c.text.toLowerCase() === trimmed.toLowerCase()
+    );
+    const updated = exists
+      ? current.filter((c) => c.text.toLowerCase() !== trimmed.toLowerCase())
+      : [
+          {
+            id: `cap-${Date.now()}`,
+            text: trimmed,
+            theme,
+            savedAt: new Date().toLocaleDateString('en-US', {
+              month: 'short',
+              day: 'numeric',
+            }),
+          },
+          ...current,
+        ];
+    safeWrite(STORAGE_KEYS.SAVED_CAPTIONS, updated);
+    return updated;
+  },
+
+  deleteSavedCaption(id: string): SavedCaptionItem[] {
+    const current = storageService.getSavedCaptions();
+    const updated = current.filter((c) => c.id !== id);
+    safeWrite(STORAGE_KEYS.SAVED_CAPTIONS, updated);
     return updated;
   },
 
@@ -89,4 +218,3 @@ export const storageService = {
     safeWrite(STORAGE_KEYS.MUSIC_PREFS, prefs);
   },
 };
-

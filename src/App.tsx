@@ -4,17 +4,22 @@ import { AmbientBackdrop } from './components/AmbientBackdrop';
 import { Navbar } from './components/Navbar';
 import { SearchOverlay } from './components/SearchOverlay';
 import { FramePreviewModal } from './components/FramePreviewModal';
+import { CaptionMatcherModal } from './components/CaptionMatcherModal';
 import { FabricFrameEditor } from './components/FabricFrameEditor';
 import { BackgroundMusicPlayer } from './components/BackgroundMusicPlayer';
 import { ExplorePage } from './pages/ExplorePage';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { FavouritesPage } from './pages/FavouritesPage';
 import { CreationsPage } from './pages/CreationsPage';
+import { DISCOVER_FRAME_TEMPLATES } from './data/discoverFrames';
 import { storageService } from './services/storage';
 import {
   DiscoverFrameTemplate,
   FrameCategoryId,
+  FrameDraft,
   NavPage,
+  PersonalCollection,
+  SavedCaptionItem,
   StudioCreation,
 } from './types/cutscene';
 
@@ -24,8 +29,23 @@ export default function App() {
   const [categoriesFilter, setCategoriesFilter] = useState<FrameCategoryId | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
 
+  const [captionMatcherOpen, setCaptionMatcherOpen] = useState(false);
+  const [captionMatcherInitial, setCaptionMatcherInitial] = useState('');
+
   const [favouriteIds, setFavouriteIds] = useState<string[]>(() =>
     storageService.getFavouriteFrameIds()
+  );
+  const [collections, setCollections] = useState<PersonalCollection[]>(() =>
+    storageService.getCollections()
+  );
+  const [drafts, setDrafts] = useState<FrameDraft[]>(() =>
+    storageService.getDrafts()
+  );
+  const [recentIds, setRecentIds] = useState<string[]>(() =>
+    storageService.getRecentFrameIds()
+  );
+  const [savedCaptions, setSavedCaptions] = useState<SavedCaptionItem[]>(() =>
+    storageService.getSavedCaptions()
   );
   const [creations, setCreations] = useState<StudioCreation[]>(() =>
     storageService.getCreations()
@@ -35,6 +55,7 @@ export default function App() {
   const [editorSession, setEditorSession] = useState<{
     template: DiscoverFrameTemplate;
     initialPhotoUrl?: string;
+    initialDraft?: FrameDraft;
   } | null>(null);
 
   useEffect(() => {
@@ -58,13 +79,56 @@ export default function App() {
     setFavouriteIds(storageService.toggleFavouriteFrame(id));
   };
 
+  const handleCreateCollection = (name: string, initialFrameId?: string) => {
+    setCollections(storageService.createCollection(name, initialFrameId));
+  };
+
+  const handleToggleFrameInCollection = (
+    collectionId: string,
+    frameId: string
+  ) => {
+    setCollections(
+      storageService.toggleFrameInCollection(collectionId, frameId)
+    );
+  };
+
+  const handleDeleteCollection = (collectionId: string) => {
+    setCollections(storageService.deleteCollection(collectionId));
+  };
+
+  const handleSaveDraft = (draft: FrameDraft) => {
+    setDrafts(storageService.saveDraft(draft));
+  };
+
+  const handleDeleteDraft = (draftId: string) => {
+    setDrafts(storageService.deleteDraft(draftId));
+  };
+
+  const handleToggleSaveCaption = (text: string, theme?: string) => {
+    setSavedCaptions(storageService.toggleSaveCaption(text, theme));
+  };
+
+  const handleDeleteSavedCaption = (id: string) => {
+    setSavedCaptions(storageService.deleteSavedCaption(id));
+  };
+
   const handleUseFrame = (
     template: DiscoverFrameTemplate,
-    initialPhotoUrl?: string
+    initialPhotoUrl?: string,
+    initialDraft?: FrameDraft
   ) => {
-    storageService.recordRecentFrame(template.id);
-    setEditorSession({ template, initialPhotoUrl });
+    setRecentIds(storageService.recordRecentFrame(template.id));
+    setEditorSession({ template, initialPhotoUrl, initialDraft });
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleResumeDraft = (draft: FrameDraft) => {
+    const template =
+      DISCOVER_FRAME_TEMPLATES.find((t) => t.id === draft.templateId) ||
+      DISCOVER_FRAME_TEMPLATES[0];
+    if (template) {
+      handleUseFrame(template, undefined, draft);
+    }
   };
 
   const handleSaveCreation = (creation: StudioCreation) => {
@@ -86,6 +150,11 @@ export default function App() {
     }, 120);
   };
 
+  const openCaptionMatcher = (initialCaption?: string) => {
+    setCaptionMatcherInitial(initialCaption || '');
+    setCaptionMatcherOpen(true);
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col bg-[#FAF4F0] text-[#261B1D] relative">
@@ -104,10 +173,13 @@ export default function App() {
             <div className="pt-4">
               <FabricFrameEditor
                 key={`${editorSession.template.id}-${
-                  editorSession.initialPhotoUrl ? 'photo' : 'sample'
+                  editorSession.initialDraft?.id ||
+                  (editorSession.initialPhotoUrl ? 'photo' : 'sample')
                 }`}
                 template={editorSession.template}
                 initialPhotoUrl={editorSession.initialPhotoUrl}
+                initialDraft={editorSession.initialDraft}
+                savedCaptions={savedCaptions}
                 backLabel={
                   activePage === 'categories'
                     ? 'Back to Categories'
@@ -117,6 +189,8 @@ export default function App() {
                 }
                 onBack={() => setEditorSession(null)}
                 onSaveCreation={handleSaveCreation}
+                onSaveDraft={handleSaveDraft}
+                onToggleSaveCaption={handleToggleSaveCaption}
               />
             </div>
           ) : (
@@ -137,6 +211,7 @@ export default function App() {
                     onPreviewFrame={setPreviewFrame}
                     onUseFrame={(tpl) => handleUseFrame(tpl)}
                     onNavigate={navigate}
+                    onOpenCaptionMatcher={openCaptionMatcher}
                   />
                 )}
 
@@ -148,15 +223,27 @@ export default function App() {
                     onToggleFavourite={handleToggleFavourite}
                     onPreviewFrame={setPreviewFrame}
                     onUseFrame={(tpl) => handleUseFrame(tpl)}
+                    onOpenCaptionMatcher={openCaptionMatcher}
                   />
                 )}
 
                 {activePage === 'favourites' && (
                   <FavouritesPage
                     favouriteIds={favouriteIds}
+                    collections={collections}
+                    drafts={drafts}
+                    recentIds={recentIds}
+                    savedCaptions={savedCaptions}
                     onToggleFavourite={handleToggleFavourite}
                     onPreviewFrame={setPreviewFrame}
                     onUseFrame={(tpl) => handleUseFrame(tpl)}
+                    onResumeDraft={handleResumeDraft}
+                    onDeleteDraft={handleDeleteDraft}
+                    onCreateCollection={(name) => handleCreateCollection(name)}
+                    onDeleteCollection={handleDeleteCollection}
+                    onRemoveFromCollection={handleToggleFrameInCollection}
+                    onDeleteSavedCaption={handleDeleteSavedCaption}
+                    onMatchCaption={openCaptionMatcher}
                     onNavigate={navigate}
                   />
                 )}
@@ -199,7 +286,7 @@ export default function App() {
                 onClick={() => navigate('favourites')}
                 className="hover:text-[#572632] cursor-pointer transition-colors"
               >
-                Favourites
+                Favourites & Drafts
               </button>
               <button
                 type="button"
@@ -218,16 +305,31 @@ export default function App() {
           onClose={() => setSearchOpen(false)}
           onSelectFrame={setPreviewFrame}
           onSelectCategory={handleSelectCategoryFromSearch}
+          onOpenCaptionMatcher={openCaptionMatcher}
+        />
+
+        {/* Caption-to-Frame Discovery Modal */}
+        <CaptionMatcherModal
+          isOpen={captionMatcherOpen}
+          initialCaption={captionMatcherInitial}
+          savedCaptions={savedCaptions}
+          onClose={() => setCaptionMatcherOpen(false)}
+          onPreviewFrame={setPreviewFrame}
+          onUseFrame={(tpl) => handleUseFrame(tpl)}
+          onToggleSaveCaption={handleToggleSaveCaption}
         />
 
         {/* Large Frame Preview Modal */}
         <FramePreviewModal
           template={previewFrame}
           isSaved={previewFrame ? favouriteIds.includes(previewFrame.id) : false}
+          collections={collections}
           onClose={() => setPreviewFrame(null)}
           onSelectTemplate={setPreviewFrame}
           onToggleSave={handleToggleFavourite}
           onUseFrame={handleUseFrame}
+          onToggleFrameInCollection={handleToggleFrameInCollection}
+          onCreateCollection={handleCreateCollection}
         />
 
         {/* Persistent Floating Vintage Background Music Player */}

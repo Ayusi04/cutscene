@@ -1,35 +1,18 @@
 export type NavPage = 'explore' | 'categories' | 'favourites' | 'creations';
 
 export type FrameCategoryId =
-  | 'Birthday & Celebration'
-  | 'Korean Aesthetic'
+  | 'Soft & Aesthetic'
+  | 'Scrapbook & Journal'
+  | 'Photo Dump'
   | 'Vintage & Retro'
-  | 'Pinterest Girl'
-  | 'Ethnic & Traditional'
-  | 'Saree & Ethnic Looks'
-  | 'Travel Diaries'
-  | 'Beach & Summer'
-  | 'Cafe & Coffee Dates'
-  | 'Soft Girl Aesthetic'
-  | 'Dark Academia'
-  | 'Coquette & Bows'
-  | 'Film Photography'
-  | 'Polaroid Collection'
-  | 'Scrapbook Frames'
-  | 'Magazine Covers'
-  | 'Minimal & Clean'
-  | 'Y2K Aesthetic'
-  | 'Dreamy & Romantic'
-  | 'Best Friends'
-  | 'Couple Memories'
-  | 'Mirror Selfies'
-  | 'College Diaries'
-  | 'Sunset & Golden Hour'
-  | 'Flower & Nature'
-  | 'Instagram Story Frames'
-  | 'Moodboard Frames'
-  | 'Collage Layouts'
-  | 'Music-inspired Frames';
+  | 'Flowers & Nature'
+  | 'Friendship & Memories'
+  | 'Birthday & Celebration'
+  | 'Love & Special Moments'
+  | 'Travel & Adventure'
+  | 'Ethnic & Indian Aesthetic'
+  | 'Editorial & Creative'
+  | 'Dark & Experimental';
 
 export interface FrameCategoryMeta {
   id: FrameCategoryId;
@@ -37,7 +20,8 @@ export interface FrameCategoryMeta {
   subtitle: string;
   coverImage: string;
   accentHex: string;
-  group: 'Celebrations & Style' | 'Aesthetics & Moods' | 'Formats & Storytelling';
+  surfaceHex: string;
+  subMoods: string[];
 }
 
 export type FrameLayoutType =
@@ -46,20 +30,28 @@ export type FrameLayoutType =
   | 'film-strip'
   | 'scrapbook'
   | 'magazine'
+  | 'newspaper'
   | 'collage'
+  | 'memory-wall'
   | 'postcard'
+  | 'boarding-pass'
   | 'minimal'
   | 'editorial'
   | 'grid'
   | 'story'
   | 'music-card'
   | 'camera-viewfinder'
+  | 'retro-window'
+  | 'love-letter'
+  | 'film-poster'
   | 'moodboard';
 
 export type FrameBackgroundPattern =
   | 'solid'
   | 'gingham-rose'
   | 'gingham-sage'
+  | 'gingham-lavender'
+  | 'gingham-butter'
   | 'paper-grain'
   | 'film-dark'
   | 'kraft'
@@ -67,23 +59,42 @@ export type FrameBackgroundPattern =
   | 'checker-y2k'
   | 'linen-warm'
   | 'grid-notebook'
-  | 'sunset-gradient';
+  | 'lined-diary'
+  | 'newsprint'
+  | 'sunset-gradient'
+  | 'marigold-festive'
+  | 'monochrome-grain';
 
-export type FrameSlotShape = 'rect' | 'torn' | 'arch' | 'rounded' | 'circle';
+export type FrameSlotShape =
+  | 'rect'
+  | 'torn'
+  | 'arch'
+  | 'rounded'
+  | 'circle'
+  | 'heart'
+  | 'oval';
 
 export type FrameCameraEffect =
   | 'none'
   | 'viewfinder'
   | 'camcorder'
   | 'film-leak'
-  | 'quartz-stamp';
+  | 'quartz-stamp'
+  | 'crt-scanlines';
 
 export type FrameOverlayStyle =
   | 'none'
   | 'frosted-caption'
   | 'music-player'
   | 'editorial-stripe'
-  | 'floral-border';
+  | 'floral-border'
+  | 'newspaper'
+  | 'retro-window'
+  | 'vintage-tv'
+  | 'boarding-pass'
+  | 'love-letter'
+  | 'film-poster'
+  | 'full-bleed';
 
 export type StickerId =
   | 'bow'
@@ -98,6 +109,16 @@ export type StickerId =
   | 'coffee-cup'
   | 'heart-doodle'
   | 'butterfly';
+
+export type CaptionFeelingTheme =
+  | 'Love & Romance'
+  | 'Friendship'
+  | 'Self-Love & Personal'
+  | 'Photo Dump & Random'
+  | 'Birthday'
+  | 'Travel'
+  | 'Nostalgic & Deep'
+  | 'Attitude & Confidence';
 
 export interface FrameSlotSpec {
   id: string;
@@ -137,6 +158,9 @@ export interface DiscoverFrameTemplate {
   name: string;
   previewImage: string;
   categories: FrameCategoryId[];
+  subMood: string;
+  feelingTheme?: CaptionFeelingTheme;
+  featuredCaption?: string;
   tags: string[];
   layoutType: FrameLayoutType;
   decorativeStyle: string;
@@ -164,8 +188,8 @@ export interface DiscoverFrameTemplate {
     artist: string;
     timestamp?: string;
   };
-  collectionTag?: string;
   trending: boolean;
+  recentlyAdded?: boolean;
   popularity: number;
   savedCount: number;
   createdAt: string;
@@ -209,6 +233,67 @@ export interface StudioCreation {
   createdAt: string;
   selectedCaption?: string;
   selectedSong?: string;
+}
+
+export interface PersonalCollection {
+  id: string;
+  name: string;
+  frameIds: string[];
+  createdAt: string;
+}
+
+export interface SavedCaptionItem {
+  id: string;
+  text: string;
+  theme?: CaptionFeelingTheme | string;
+  savedAt: string;
+}
+
+export interface EditorSlotDraftState {
+  imageUrl: string;
+  offsetX: number;
+  offsetY: number;
+  zoom: number;
+  angle: number;
+  flipX?: boolean;
+  filter?: 'natural' | 'warm-film' | 'soft-pastel' | 'bw-editorial' | 'vintage-sepia';
+  isEmpty?: boolean;
+}
+
+export interface EditorTextDraftItem {
+  id: string;
+  text: string;
+  x: number;
+  y: number;
+  fontFamily: string;
+  fontSize: number;
+  color: string;
+  align?: 'left' | 'center' | 'right';
+}
+
+export interface EditorStickerDraftItem {
+  id: string;
+  stickerId: StickerId;
+  x: number;
+  y: number;
+  scale: number;
+  angle: number;
+}
+
+export interface FrameDraft {
+  id: string;
+  templateId: string;
+  templateName: string;
+  category: FrameCategoryId;
+  previewThumb: string;
+  updatedAt: string;
+  snapshot: {
+    slots: Record<string, EditorSlotDraftState>;
+    texts: EditorTextDraftItem[];
+    stickers: EditorStickerDraftItem[];
+    bgColor?: string;
+    bgPattern?: FrameBackgroundPattern;
+  };
 }
 
 export interface BackgroundTrack {

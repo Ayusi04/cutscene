@@ -97,7 +97,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
             {/* Subtle hover title reveal */}
             <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#261B1D]/80 via-[#261B1D]/35 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-left pointer-events-none">
               <p className="font-ui text-[10px] tracking-wider uppercase text-[#EBC9CD]">
-                {template.categories[0]}
+                {template.subMood}
               </p>
               <p className="font-display text-sm text-[#FAF4F0] leading-snug line-clamp-1">
                 {template.name}
@@ -114,7 +114,11 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
               e.stopPropagation();
               onToggleSave(template.id);
             }}
-            aria-label={isSaved ? `Remove ${template.name} from favourites` : `Save ${template.name} to favourites`}
+            aria-label={
+              isSaved
+                ? `Remove ${template.name} from favourites`
+                : `Save ${template.name} to favourites`
+            }
             className={`absolute top-4 right-4 h-9 px-2.5 rounded-xl inline-flex items-center gap-1.5 font-ui text-[11px] font-semibold backdrop-blur-md shadow-sm transition-colors cursor-pointer ${
               isSaved
                 ? 'bg-[#EBC9CD] text-[#572632]'
@@ -141,8 +145,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="font-ui text-[11px] text-[#261B1D]/60 truncate">
-                {template.categories[0]} · {template.tags[0]}
-                {template.trending ? ' · Trending' : ''}
+                {template.categories[0]} · {template.subMood}
               </p>
               <button
                 type="button"
@@ -153,6 +156,11 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
                   {template.name}
                 </h3>
               </button>
+              {template.featuredCaption && (
+                <p className="font-decorative italic text-xs text-[#572632]/75 truncate mt-0.5">
+                  “{template.featuredCaption}”
+                </p>
+              )}
             </div>
 
             {/* More Menu */}
@@ -209,7 +217,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
                     }}
                     className="w-full text-left px-3.5 py-2 hover:bg-[#FAF4F0] cursor-pointer"
                   >
-                    Similar Style
+                    More Like This
                   </button>
                 </div>
               )}
