@@ -296,11 +296,19 @@ export interface FrameDraft {
   };
 }
 
+export type MusicMoodStation =
+  | 'All'
+  | 'Bedroom Pop'
+  | 'Ethereal & Nostalgic'
+  | 'Vintage & Romantic'
+  | 'Cozy Indian Indie';
+
 export interface BackgroundTrack {
   id: string;
   title: string;
   artist: string;
   vibe: string;
+  moodStation?: Exclude<MusicMoodStation, 'All'>;
   previewUrl: string;
   artworkUrl: string;
   appleMusicUrl: string;
@@ -310,4 +318,9 @@ export interface MusicPreferences {
   selectedTrackId: string;
   volume: number;
   isMuted: boolean;
+  selectedMood?: MusicMoodStation;
+  isShuffled?: boolean;
+  isRepeating?: boolean;
+  isMinimized?: boolean;
 }
+

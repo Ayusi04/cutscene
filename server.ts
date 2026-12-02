@@ -300,12 +300,19 @@ async function startServer() {
     }
   });
 
+  type MoodStation =
+    | 'Bedroom Pop'
+    | 'Ethereal & Nostalgic'
+    | 'Vintage & Romantic'
+    | 'Cozy Indian Indie';
+
   interface CuratedTrackSeed {
     id: string;
     query: string;
     fallbackTitle: string;
     fallbackArtist: string;
     vibe: string;
+    moodStation: MoodStation;
   }
 
   interface ResolvedBackgroundTrack {
@@ -313,18 +320,21 @@ async function startServer() {
     title: string;
     artist: string;
     vibe: string;
+    moodStation: MoodStation;
     previewUrl: string;
     artworkUrl: string;
     appleMusicUrl: string;
   }
 
   const CURATED_TRACK_SEEDS: CuratedTrackSeed[] = [
+    // Bedroom Pop
     {
       id: 'track-glue-song',
       query: 'Glue Song beabadoobee',
       fallbackTitle: 'Glue Song',
       fallbackArtist: 'beabadoobee',
-      vibe: 'Dreamy Indie Pop',
+      vibe: 'Soft Indie Pop',
+      moodStation: 'Bedroom Pop',
     },
     {
       id: 'track-sofia',
@@ -332,13 +342,65 @@ async function startServer() {
       fallbackTitle: 'Sofia',
       fallbackArtist: 'Clairo',
       vibe: 'Bedroom Pop',
+      moodStation: 'Bedroom Pop',
+    },
+    {
+      id: 'track-perfect-pair',
+      query: 'the perfect pair beabadoobee',
+      fallbackTitle: 'the perfect pair',
+      fallbackArtist: 'beabadoobee',
+      vibe: 'Mellow Indie Pop',
+      moodStation: 'Bedroom Pop',
+    },
+    {
+      id: 'track-seasons',
+      query: 'seasons wave to earth',
+      fallbackTitle: 'seasons',
+      fallbackArtist: 'wave to earth',
+      vibe: 'Dreamy Bedroom Indie',
+      moodStation: 'Bedroom Pop',
+    },
+    // Ethereal & Nostalgic
+    {
+      id: 'track-sweet',
+      query: 'Sweet Cigarettes After Sex',
+      fallbackTitle: 'Sweet',
+      fallbackArtist: 'Cigarettes After Sex',
+      vibe: 'Ethereal Dream Pop',
+      moodStation: 'Ethereal & Nostalgic',
+    },
+    {
+      id: 'track-show-me-how',
+      query: 'Show Me How Men I Trust',
+      fallbackTitle: 'Show Me How',
+      fallbackArtist: 'Men I Trust',
+      vibe: 'Dream Pop',
+      moodStation: 'Ethereal & Nostalgic',
+    },
+    {
+      id: 'track-fade-into-you',
+      query: 'Fade Into You Mazzy Star',
+      fallbackTitle: 'Fade into You',
+      fallbackArtist: 'Mazzy Star',
+      vibe: 'Nostalgic Dream Pop',
+      moodStation: 'Ethereal & Nostalgic',
     },
     {
       id: 'track-every-summertime',
       query: 'Every Summertime NIKI',
       fallbackTitle: 'Every Summertime',
       fallbackArtist: 'NIKI',
-      vibe: 'Nostalgic R&B Pop',
+      vibe: 'Nostalgic Indie Pop',
+      moodStation: 'Ethereal & Nostalgic',
+    },
+    // Vintage & Romantic
+    {
+      id: 'track-from-the-start',
+      query: 'From The Start Laufey',
+      fallbackTitle: 'From The Start',
+      fallbackArtist: 'Laufey',
+      vibe: 'Vintage Bossa Pop',
+      moodStation: 'Vintage & Romantic',
     },
     {
       id: 'track-birds-of-a-feather',
@@ -346,20 +408,32 @@ async function startServer() {
       fallbackTitle: 'BIRDS OF A FEATHER',
       fallbackArtist: 'Billie Eilish',
       vibe: 'Soft Romantic Pop',
+      moodStation: 'Vintage & Romantic',
     },
+    {
+      id: 'track-carino',
+      query: 'Carino The Marias',
+      fallbackTitle: 'Cariño',
+      fallbackArtist: 'The Marías',
+      vibe: 'Velvet Indie Romance',
+      moodStation: 'Vintage & Romantic',
+    },
+    {
+      id: 'track-until-i-found-you',
+      query: 'Until I Found You Stephen Sanchez',
+      fallbackTitle: 'Until I Found You',
+      fallbackArtist: 'Stephen Sanchez',
+      vibe: 'Retro Croon',
+      moodStation: 'Vintage & Romantic',
+    },
+    // Cozy Indian Indie
     {
       id: 'track-heeriye',
       query: 'Heeriye Jasleen Royal',
       fallbackTitle: 'Heeriye',
       fallbackArtist: 'Jasleen Royal & Arijit Singh',
       vibe: 'Indian Indie Romance',
-    },
-    {
-      id: 'track-sweet',
-      query: 'Sweet Cigarettes After Sex',
-      fallbackTitle: 'Sweet',
-      fallbackArtist: 'Cigarettes After Sex',
-      vibe: 'Dream Pop',
+      moodStation: 'Cozy Indian Indie',
     },
     {
       id: 'track-husn',
@@ -367,6 +441,7 @@ async function startServer() {
       fallbackTitle: 'Husn',
       fallbackArtist: 'Anuv Jain',
       vibe: 'Soft Indian Indie',
+      moodStation: 'Cozy Indian Indie',
     },
     {
       id: 'track-cold-mess',
@@ -374,6 +449,15 @@ async function startServer() {
       fallbackTitle: 'cold/mess',
       fallbackArtist: 'Prateek Kuhad',
       vibe: 'Acoustic Indie',
+      moodStation: 'Cozy Indian Indie',
+    },
+    {
+      id: 'track-baarishein',
+      query: 'Baarishein Anuv Jain',
+      fallbackTitle: 'Baarishein',
+      fallbackArtist: 'Anuv Jain',
+      vibe: 'Cozy Rainy Acoustic',
+      moodStation: 'Cozy Indian Indie',
     },
   ];
 
@@ -393,7 +477,7 @@ async function startServer() {
           try {
             const url = `https://itunes.apple.com/search?term=${encodeURIComponent(
               seed.query
-            )}&media=music&entity=song&limit=5&country=IN`;
+            )}&media=music&entity=song&limit=6&country=IN`;
             const response = await fetch(url);
             if (!response.ok) return null;
             const json = (await response.json()) as {
@@ -405,19 +489,38 @@ async function startServer() {
                 trackViewUrl?: string;
               }>;
             };
-            const match = (json.results || []).find(
-              (item) => Boolean(item.previewUrl) && !item.trackName?.includes('(Live')
-            ) || (json.results || []).find((item) => Boolean(item.previewUrl));
+            const artistToken = seed.fallbackArtist.toLowerCase().slice(0, 4);
+            const results = json.results || [];
+            const match =
+              results.find(
+                (item) =>
+                  Boolean(item.previewUrl) &&
+                  Boolean(item.artistName?.toLowerCase().includes(artistToken)) &&
+                  !/instrumental|karaoke|sped up|slowed|\(live/i.test(
+                    item.trackName || ''
+                  )
+              ) ||
+              results.find(
+                (item) =>
+                  Boolean(item.previewUrl) &&
+                  !/instrumental|karaoke|\(live/i.test(item.trackName || '')
+              );
 
             if (!match?.previewUrl) return null;
+
+            const crispArtwork = (match.artworkUrl100 || '').replace(
+              '100x100bb',
+              '200x200bb'
+            );
 
             return {
               id: seed.id,
               title: match.trackName || seed.fallbackTitle,
               artist: match.artistName || seed.fallbackArtist,
               vibe: seed.vibe,
+              moodStation: seed.moodStation,
               previewUrl: match.previewUrl,
-              artworkUrl: match.artworkUrl100 || '',
+              artworkUrl: crispArtwork,
               appleMusicUrl: match.trackViewUrl || '',
             };
           } catch {

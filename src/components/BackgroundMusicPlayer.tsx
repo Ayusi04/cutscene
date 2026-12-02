@@ -6,24 +6,42 @@ import {
   Disc3,
   ExternalLink,
   Loader2,
+  Minus,
   Pause,
   Play,
+  Repeat1,
+  Shuffle,
   SkipBack,
   SkipForward,
+  SlidersHorizontal,
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { BackgroundTrack, MusicPreferences } from '../types/cutscene';
+import {
+  BackgroundTrack,
+  MusicMoodStation,
+  MusicPreferences,
+} from '../types/cutscene';
 import { fetchBackgroundTracks } from '../services/sceneApi';
 import { storageService } from '../services/storage';
 
-const FADE_IN_MS = 380;
+const FADE_IN_MS = 420;
 const FADE_OUT_MS = 260;
+
+const MOOD_STATIONS: MusicMoodStation[] = [
+  'All',
+  'Bedroom Pop',
+  'Ethereal & Nostalgic',
+  'Vintage & Romantic',
+  'Cozy Indian Indie',
+];
 
 export const BackgroundMusicPlayer: React.FC = () => {
   const prefersReduced = useReducedMotion();
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const containerRef = useRef<HTMLElement | null>(null);
   const fadeRafRef = useRef<number | null>(null);
+  const endingFadeStartedRef = useRef<boolean>(false);
   const shouldAutoPlayOnTrackLoadRef = useRef<boolean>(false);
 
   const [tracks, setTracks] = useState<BackgroundTrack[]>([]);
@@ -36,10 +54,16 @@ export const BackgroundMusicPlayer: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isBuffering, setIsBuffering] = useState<boolean>(false);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
+  const [progress, setProgress] = useState<number>(0);
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
-  const [isMinimized, setIsMinimized] = useState<boolean>(false);
+  const [showQuickVolume, setShowQuickVolume] = useState<boolean>(false);
 
-  // Load curated authorized preview playlist once on mount
+  const selectedMood: MusicMoodStation = prefs.selectedMood || 'All';
+  const isShuffled = Boolean(prefs.isShuffled);
+  const isRepeating = Boolean(prefs.isRepeating);
+  const isMinimized = Boolean(prefs.isMinimized);
+
+  // Load curated authorized preview playlist once on mount (never autoplays)
   const loadPlaylist = useCallback(async () => {
     setLoadingTracks(true);
     setLoadError(null);
@@ -66,13 +90,39 @@ export const BackgroundMusicPlayer: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const currentIndex = useMemo(() => {
-    if (tracks.length === 0) return -1;
-    const idx = tracks.findIndex((t) => t.id === prefs.selectedTrackId);
-    return idx >= 0 ? idx : 0;
+  // Close drawer / quick volume popover gently when clicking outside
+  useEffect(() => {
+    if (!isExpanded && !showQuickVolume) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setIsExpanded(false);
+        setShowQuickVolume(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => document.removeEventListener('mousedown', handlePointerDown);
+  }, [isExpanded, showQuickVolume]);
+
+  const stationTracks = useMemo(() => {
+    if (selectedMood === 'All') return tracks;
+    const filtered = tracks.filter((t) => t.moodStation === selectedMood);
+    return filtered.length > 0 ? filtered : tracks;
+  }, [tracks, selectedMood]);
+
+  const currentTrack = useMemo(() => {
+    if (tracks.length === 0) return null;
+    return tracks.find((t) => t.id === prefs.selectedTrackId) || tracks[0];
   }, [tracks, prefs.selectedTrackId]);
 
-  const currentTrack = currentIndex >= 0 ? tracks[currentIndex] : null;
+  const currentStationIndex = useMemo(() => {
+    if (!currentTrack || stationTracks.length === 0) return -1;
+    const idx = stationTracks.findIndex((t) => t.id === currentTrack.id);
+    return idx >= 0 ? idx : 0;
+  }, [stationTracks, currentTrack]);
+
   const effectiveTargetVolume = prefs.isMuted ? 0 : prefs.volume;
 
   const cancelFade = useCallback(() => {
@@ -103,13 +153,13 @@ export const BackgroundMusicPlayer: React.FC = () => {
       const startTime = performance.now();
       const tick = (now: number) => {
         const elapsed = now - startTime;
-        const progress = Math.min(1, elapsed / durationMs);
-        const eased = 1 - Math.pow(1 - progress, 2);
+        const p = Math.min(1, elapsed / durationMs);
+        const eased = 1 - Math.pow(1 - p, 2);
         audio.volume = Math.max(
           0,
           Math.min(1, clampedFrom + (clampedTo - clampedFrom) * eased)
         );
-        if (progress < 1) {
+        if (p < 1) {
           fadeRafRef.current = requestAnimationFrame(tick);
         } else {
           fadeRafRef.current = null;
@@ -149,6 +199,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
     if (!audio || !currentTrack) return;
     setPlaybackError(null);
     setIsBuffering(true);
+    endingFadeStartedRef.current = false;
 
     try {
       audio.volume = 0;
@@ -178,24 +229,26 @@ export const BackgroundMusicPlayer: React.FC = () => {
     });
   }, [fadeAudioVolume]);
 
-  const handleTogglePlay = () => {
+  const handleTogglePlay = useCallback(() => {
     if (!currentTrack || loadingTracks) return;
     if (isPlaying) {
       pausePlaybackWithFade();
     } else {
       startPlaybackWithFade();
     }
-  };
+  }, [currentTrack, loadingTracks, isPlaying, pausePlaybackWithFade, startPlaybackWithFade]);
 
   const selectTrack = useCallback(
     (track: BackgroundTrack, forcePlay?: boolean) => {
       const shouldPlay = forcePlay ?? isPlaying;
       const audio = audioRef.current;
       setPlaybackError(null);
+      setProgress(0);
+      endingFadeStartedRef.current = false;
       shouldAutoPlayOnTrackLoadRef.current = shouldPlay;
 
       if (audio && isPlaying) {
-        fadeAudioVolume(audio.volume, 0, 140, () => {
+        fadeAudioVolume(audio.volume, 0, 160, () => {
           audio.pause();
           updatePrefs((prev) => ({ ...prev, selectedTrackId: track.id }));
         });
@@ -206,24 +259,38 @@ export const BackgroundMusicPlayer: React.FC = () => {
     [isPlaying, fadeAudioVolume, updatePrefs]
   );
 
-  const handlePrevTrack = () => {
-    if (tracks.length === 0) return;
-    const prevIdx = (currentIndex - 1 + tracks.length) % tracks.length;
-    selectTrack(tracks[prevIdx]);
-  };
+  const getNextTrack = useCallback((): BackgroundTrack | null => {
+    if (stationTracks.length === 0) return null;
+    if (stationTracks.length === 1) return stationTracks[0];
+    if (isShuffled) {
+      const candidates = stationTracks.filter((t) => t.id !== currentTrack?.id);
+      const pool = candidates.length > 0 ? candidates : stationTracks;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+    const nextIdx = (currentStationIndex + 1) % stationTracks.length;
+    return stationTracks[nextIdx];
+  }, [stationTracks, isShuffled, currentTrack?.id, currentStationIndex]);
+
+  const handlePrevTrack = useCallback(() => {
+    if (stationTracks.length === 0) return;
+    const prevIdx =
+      (currentStationIndex - 1 + stationTracks.length) % stationTracks.length;
+    selectTrack(stationTracks[prevIdx]);
+  }, [stationTracks, currentStationIndex, selectTrack]);
 
   const handleNextTrack = useCallback(() => {
-    if (tracks.length === 0) return;
-    const nextIdx = (currentIndex + 1) % tracks.length;
-    selectTrack(tracks[nextIdx]);
-  }, [tracks, currentIndex, selectTrack]);
+    const next = getNextTrack();
+    if (next) selectTrack(next);
+  }, [getNextTrack, selectTrack]);
 
-  // Trigger playback cleanly once the new track source loads if user was already playing
+  // Trigger playback cleanly once the new track source loads if user triggered play
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || !currentTrack) return;
 
     audio.load();
+    setProgress(0);
+    endingFadeStartedRef.current = false;
     if (shouldAutoPlayOnTrackLoadRef.current) {
       shouldAutoPlayOnTrackLoadRef.current = false;
       startPlaybackWithFade();
@@ -231,18 +298,93 @@ export const BackgroundMusicPlayer: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentTrack?.previewUrl]);
 
+  // OS Media Session API integration when track updates
+  useEffect(() => {
+    if (!currentTrack || typeof navigator === 'undefined' || !('mediaSession' in navigator)) {
+      return;
+    }
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: currentTrack.title,
+        artist: currentTrack.artist,
+        album: 'Cutscene Radio',
+        artwork: currentTrack.artworkUrl
+          ? [{ src: currentTrack.artworkUrl, sizes: '200x200', type: 'image/jpeg' }]
+          : [],
+      });
+      navigator.mediaSession.setActionHandler('play', handleTogglePlay);
+      navigator.mediaSession.setActionHandler('pause', handleTogglePlay);
+      navigator.mediaSession.setActionHandler('previoustrack', handlePrevTrack);
+      navigator.mediaSession.setActionHandler('nexttrack', handleNextTrack);
+    } catch {
+      // Ignore environments without full MediaSession support
+    }
+  }, [currentTrack, handleTogglePlay, handlePrevTrack, handleNextTrack]);
+
+  const handleTimeUpdate = () => {
+    const audio = audioRef.current;
+    if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+    const ratio = Math.max(0, Math.min(1, audio.currentTime / audio.duration));
+    setProgress(ratio);
+
+    const remaining = audio.duration - audio.currentTime;
+    if (
+      isPlaying &&
+      remaining <= 1.15 &&
+      remaining > 0.05 &&
+      !endingFadeStartedRef.current
+    ) {
+      endingFadeStartedRef.current = true;
+      fadeAudioVolume(audio.volume, 0.04, Math.min(950, remaining * 850));
+    }
+  };
+
   const handleTrackEnded = () => {
-    if (tracks.length > 1) {
+    setProgress(0);
+    endingFadeStartedRef.current = false;
+
+    if (isRepeating && currentTrack) {
+      const audio = audioRef.current;
+      if (audio) {
+        audio.currentTime = 0;
+        startPlaybackWithFade();
+        return;
+      }
+    }
+
+    const next = getNextTrack();
+    if (next && stationTracks.length > 1) {
       shouldAutoPlayOnTrackLoadRef.current = true;
-      const nextIdx = (currentIndex + 1) % tracks.length;
       updatePrefs((prev) => ({
         ...prev,
-        selectedTrackId: tracks[nextIdx].id,
+        selectedTrackId: next.id,
       }));
+    } else if (next) {
+      const audio = audioRef.current;
+      if (audio) {
+        audio.currentTime = 0;
+        startPlaybackWithFade();
+      }
     } else {
       setIsPlaying(false);
     }
   };
+
+  const handleSelectMood = (mood: MusicMoodStation) => {
+    updatePrefs((prev) => ({ ...prev, selectedMood: mood }));
+    if (mood !== 'All') {
+      const matching = tracks.filter((t) => t.moodStation === mood);
+      if (
+        matching.length > 0 &&
+        currentTrack &&
+        currentTrack.moodStation !== mood
+      ) {
+        selectTrack(matching[0], isPlaying);
+      }
+    }
+  };
+
+  const effectivePercent = Math.round((prefs.isMuted ? 0 : prefs.volume) * 100);
 
   return (
     <>
@@ -252,6 +394,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
         preload="none"
         onWaiting={() => setIsBuffering(true)}
         onCanPlay={() => setIsBuffering(false)}
+        onTimeUpdate={handleTimeUpdate}
         onEnded={handleTrackEnded}
         onError={() => {
           setIsPlaying(false);
@@ -262,39 +405,90 @@ export const BackgroundMusicPlayer: React.FC = () => {
 
       {/* Floating Vintage Vinyl Music Widget */}
       <aside
+        ref={containerRef}
         aria-label="Background music player"
         className="fixed bottom-[4.6rem] right-3 md:bottom-5 md:left-5 md:right-auto z-30 flex flex-col items-end md:items-start gap-2 max-w-[calc(100vw-1.5rem)]"
       >
-        {/* Expandable Volume & Playlist Drawer */}
+        {/* Expandable Volume, Mood Stations & Playlist Drawer */}
         <AnimatePresence>
           {isExpanded && !isMinimized && (
             <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.96 }}
+              initial={{ opacity: 0, y: 12, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="w-[292px] sm:w-[310px] rounded-2xl bg-[#FAF4F0]/95 backdrop-blur-xl border border-[#EBC9CD] shadow-[0_18px_46px_rgba(87,38,50,0.18)] p-3.5 text-[#261B1D]"
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="w-[304px] sm:w-[332px] rounded-2xl bg-[#FAF4F0]/95 backdrop-blur-xl border border-[#EBC9CD] shadow-[0_20px_50px_rgba(87,38,50,0.18)] p-4 text-[#261B1D]"
             >
-              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#E8D7C9]">
-                <div>
-                  <p className="font-decorative italic text-sm text-[#572632]">
-                    Cutscene Vinyl Radio
-                  </p>
-                  <p className="font-ui text-[10px] text-[#261B1D]/60">
-                    Dreamy Indie & Soft Romantic Previews
+              {/* Drawer Header */}
+              <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-[#E8D7C9]">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="font-decorative italic text-base text-[#572632] leading-tight">
+                      Cutscene Vinyl Radio
+                    </p>
+                    <SoundWaveIndicator
+                      isPlaying={isPlaying}
+                      prefersReduced={Boolean(prefersReduced)}
+                    />
+                  </div>
+                  <p className="font-ui text-[10px] text-[#261B1D]/60 mt-0.5">
+                    Soft indie, bedroom pop &amp; cozy vocals
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setIsExpanded(false)}
-                  aria-label="Collapse music playlist"
-                  className="w-7 h-7 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] flex items-center justify-center text-[#572632] hover:bg-[#EBC9CD]/35 cursor-pointer"
-                >
-                  <ChevronDown className="w-3.5 h-3.5" />
-                </button>
+
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updatePrefs((prev) => ({
+                        ...prev,
+                        isShuffled: !prev.isShuffled,
+                      }))
+                    }
+                    aria-label={isShuffled ? 'Disable shuffle' : 'Shuffle playlist'}
+                    title={isShuffled ? 'Shuffle on' : 'Shuffle off'}
+                    className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
+                      isShuffled
+                        ? 'bg-[#572632] border-[#572632] text-[#FAF4F0]'
+                        : 'bg-[#FFFFFF] border-[#E8D7C9] text-[#572632]/75 hover:bg-[#EBC9CD]/35'
+                    }`}
+                  >
+                    <Shuffle className="w-3.5 h-3.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updatePrefs((prev) => ({
+                        ...prev,
+                        isRepeating: !prev.isRepeating,
+                      }))
+                    }
+                    aria-label={
+                      isRepeating ? 'Disable repeat song' : 'Repeat current song'
+                    }
+                    title={isRepeating ? 'Repeating current song' : 'Repeat song'}
+                    className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
+                      isRepeating
+                        ? 'bg-[#572632] border-[#572632] text-[#FAF4F0]'
+                        : 'bg-[#FFFFFF] border-[#E8D7C9] text-[#572632]/75 hover:bg-[#EBC9CD]/35'
+                    }`}
+                  >
+                    <Repeat1 className="w-3.5 h-3.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsExpanded(false)}
+                    aria-label="Collapse music playlist"
+                    className="w-7 h-7 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] flex items-center justify-center text-[#572632] hover:bg-[#EBC9CD]/35 cursor-pointer"
+                  >
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
 
-              {/* Volume Control */}
+              {/* Volume Slider & Mute */}
               <div className="py-2.5 flex items-center gap-2.5 border-b border-[#E8D7C9]/70">
                 <button
                   type="button"
@@ -325,16 +519,43 @@ export const BackgroundMusicPlayer: React.FC = () => {
                     }));
                   }}
                   aria-label="Music volume"
-                  className="flex-1 accent-[#572632] cursor-pointer"
+                  className="flex-1 accent-[#572632] cursor-pointer h-1.5"
                 />
-                <span className="font-ui text-[10px] text-[#261B1D]/65 tabular-nums w-7 text-right">
-                  {Math.round((prefs.isMuted ? 0 : prefs.volume) * 100)}%
+                <span className="font-ui text-[10px] text-[#261B1D]/65 tabular-nums w-8 text-right">
+                  {effectivePercent}%
                 </span>
+              </div>
+
+              {/* Mood Station Filter Tabs */}
+              <div
+                role="tablist"
+                aria-label="Music mood stations"
+                className="flex items-center gap-1.5 py-2.5 overflow-x-auto no-scrollbar border-b border-[#E8D7C9]/70"
+              >
+                {MOOD_STATIONS.map((mood) => {
+                  const active = selectedMood === mood;
+                  return (
+                    <button
+                      key={mood}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => handleSelectMood(mood)}
+                      className={`px-2.5 py-1 rounded-lg font-ui text-[10px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#572632] text-[#FAF4F0]'
+                          : 'bg-[#FFFFFF]/80 text-[#261B1D]/70 hover:text-[#572632] border border-[#E8D7C9]/80'
+                      }`}
+                    >
+                      {mood}
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Track List */}
               {loadError ? (
-                <div className="py-4 text-center space-y-2">
+                <div className="py-5 text-center space-y-2">
                   <p className="font-body text-xs text-[#572632]">{loadError}</p>
                   <button
                     type="button"
@@ -345,16 +566,16 @@ export const BackgroundMusicPlayer: React.FC = () => {
                   </button>
                 </div>
               ) : (
-                <div className="pt-2 space-y-1 max-h-[220px] overflow-y-auto pr-0.5">
-                  {tracks.map((track) => {
+                <div className="pt-2 space-y-1 max-h-[228px] overflow-y-auto pr-0.5">
+                  {stationTracks.map((track) => {
                     const active = currentTrack?.id === track.id;
                     return (
                       <div
                         key={track.id}
                         className={`flex items-center gap-2.5 p-1.5 rounded-xl transition-colors ${
                           active
-                            ? 'bg-[#EBC9CD]/50 border border-[#C58D98]/60'
-                            : 'hover:bg-[#FFFFFF]/80 border border-transparent'
+                            ? 'bg-[#EBC9CD]/48 border border-[#C58D98]/60'
+                            : 'hover:bg-[#FFFFFF]/85 border border-transparent'
                         }`}
                       >
                         <button
@@ -362,22 +583,32 @@ export const BackgroundMusicPlayer: React.FC = () => {
                           onClick={() => selectTrack(track, true)}
                           className="flex items-center gap-2.5 flex-1 min-w-0 text-left cursor-pointer"
                         >
-                          {track.artworkUrl ? (
-                            <img
-                              src={track.artworkUrl}
-                              alt={track.title}
-                              referrerPolicy="no-referrer"
-                              className="w-8 h-8 rounded-lg object-cover shrink-0 border border-[#E8D7C9]"
-                            />
-                          ) : (
-                            <div className="w-8 h-8 rounded-lg bg-[#EBC9CD] flex items-center justify-center shrink-0">
-                              <Disc3 className="w-4 h-4 text-[#572632]" />
-                            </div>
-                          )}
+                          <div className="relative shrink-0">
+                            {track.artworkUrl ? (
+                              <img
+                                src={track.artworkUrl}
+                                alt={track.title}
+                                referrerPolicy="no-referrer"
+                                className="w-8 h-8 rounded-lg object-cover border border-[#E8D7C9]"
+                              />
+                            ) : (
+                              <div className="w-8 h-8 rounded-lg bg-[#EBC9CD] flex items-center justify-center">
+                                <Disc3 className="w-4 h-4 text-[#572632]" />
+                              </div>
+                            )}
+                          </div>
                           <div className="min-w-0 flex-1">
-                            <p className="font-ui text-xs font-semibold text-[#261B1D] truncate">
-                              {track.title}
-                            </p>
+                            <div className="flex items-center gap-1.5">
+                              <p className="font-ui text-xs font-semibold text-[#261B1D] truncate">
+                                {track.title}
+                              </p>
+                              {active && isPlaying && (
+                                <SoundWaveIndicator
+                                  isPlaying={true}
+                                  prefersReduced={Boolean(prefersReduced)}
+                                />
+                              )}
+                            </div>
                             <p className="font-body text-[10px] text-[#261B1D]/65 truncate">
                               {track.artist} · {track.vibe}
                             </p>
@@ -410,14 +641,62 @@ export const BackgroundMusicPlayer: React.FC = () => {
           )}
         </AnimatePresence>
 
+        {/* Quick Inline Volume Popover (for adjusting volume without opening full drawer) */}
+        <AnimatePresence>
+          {showQuickVolume && !isExpanded && !isMinimized && (
+            <motion.div
+              initial={{ opacity: 0, y: 6, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 4, scale: 0.96 }}
+              transition={{ duration: 0.16 }}
+              className="w-[228px] rounded-xl bg-[#FAF4F0]/95 backdrop-blur-xl border border-[#EBC9CD] shadow-[0_12px_30px_rgba(87,38,50,0.16)] px-3 py-2 flex items-center gap-2"
+            >
+              <button
+                type="button"
+                onClick={() =>
+                  updatePrefs((prev) => ({ ...prev, isMuted: !prev.isMuted }))
+                }
+                aria-label={prefs.isMuted ? 'Unmute music' : 'Mute music'}
+                className="w-6 h-6 rounded-md hover:bg-[#EBC9CD]/40 text-[#572632] flex items-center justify-center cursor-pointer shrink-0"
+              >
+                {prefs.isMuted || prefs.volume === 0 ? (
+                  <VolumeX className="w-3.5 h-3.5" />
+                ) : (
+                  <Volume2 className="w-3.5 h-3.5" />
+                )}
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.02}
+                value={prefs.isMuted ? 0 : prefs.volume}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  updatePrefs((prev) => ({
+                    ...prev,
+                    volume: v,
+                    isMuted: v === 0,
+                  }));
+                }}
+                aria-label="Quick music volume"
+                className="flex-1 accent-[#572632] cursor-pointer h-1.5"
+              />
+              <span className="font-ui text-[10px] text-[#261B1D]/70 tabular-nums w-7 text-right">
+                {effectivePercent}%
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Compact Floating Vintage Widget */}
         {isMinimized ? (
           <motion.div
             initial={{ scale: 0.92, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className={`flex items-center gap-1.5 p-1.5 rounded-full bg-[#FAF4F0]/92 backdrop-blur-xl border transition-shadow duration-300 ${
+            className={`relative flex items-center gap-1.5 p-1.5 rounded-full bg-[#FAF4F0]/92 backdrop-blur-xl border transition-shadow duration-300 ${
               isPlaying
-                ? 'border-[#C58D98] shadow-[0_0_24px_rgba(235,201,205,0.9),0_8px_24px_rgba(87,38,50,0.18)]'
+                ? 'border-[#C58D98] shadow-[0_0_26px_rgba(235,201,205,0.92),0_8px_24px_rgba(87,38,50,0.18)]'
                 : 'border-[#E8D7C9] shadow-[0_8px_22px_rgba(38,27,29,0.1)]'
             }`}
           >
@@ -447,10 +726,21 @@ export const BackgroundMusicPlayer: React.FC = () => {
               </span>
             </button>
 
+            {isPlaying && (
+              <div className="px-0.5">
+                <SoundWaveIndicator
+                  isPlaying={isPlaying}
+                  prefersReduced={Boolean(prefersReduced)}
+                />
+              </div>
+            )}
+
             <button
               type="button"
-              onClick={() => setIsMinimized(false)}
-              aria-label="Show music player details"
+              onClick={() =>
+                updatePrefs((prev) => ({ ...prev, isMinimized: false }))
+              }
+              aria-label="Expand music player"
               className="w-7 h-7 rounded-full hover:bg-[#EBC9CD]/40 text-[#572632] flex items-center justify-center cursor-pointer"
             >
               <ChevronUp className="w-3.5 h-3.5" />
@@ -459,19 +749,30 @@ export const BackgroundMusicPlayer: React.FC = () => {
         ) : (
           <motion.div
             layout
-            className={`rounded-2xl bg-[#FAF4F0]/92 backdrop-blur-xl border px-2.5 py-2 flex items-center gap-2.5 transition-all duration-300 ${
+            className={`relative overflow-hidden rounded-2xl bg-[#FAF4F0]/92 backdrop-blur-xl border px-2.5 py-2 flex items-center gap-2 sm:gap-2.5 transition-all duration-300 ${
               isPlaying
-                ? 'border-[#C58D98] shadow-[0_0_26px_rgba(235,201,205,0.88),0_10px_28px_rgba(87,38,50,0.16)]'
+                ? 'border-[#C58D98] shadow-[0_0_28px_rgba(235,201,205,0.9),0_10px_28px_rgba(87,38,50,0.16)]'
                 : 'border-[#E8D7C9] shadow-[0_10px_28px_rgba(38,27,29,0.1)]'
             }`}
           >
             {/* Circular Rotating Vinyl Record */}
             <button
               type="button"
-              onClick={() => setIsExpanded((v) => !v)}
-              aria-label="Toggle track list"
-              className="shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#572632]"
+              onClick={() => {
+                setShowQuickVolume(false);
+                setIsExpanded((v) => !v);
+              }}
+              aria-label="Toggle music playlist"
+              className="relative shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#572632]"
             >
+              {isPlaying && !prefersReduced && (
+                <motion.span
+                  aria-hidden="true"
+                  className="absolute -inset-1 rounded-full bg-[#EBC9CD]/55 blur-[4px]"
+                  animate={{ opacity: [0.45, 0.85, 0.45], scale: [0.98, 1.05, 0.98] }}
+                  transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+                />
+              )}
               <VinylDisc
                 artworkUrl={currentTrack?.artworkUrl}
                 isPlaying={isPlaying}
@@ -480,11 +781,14 @@ export const BackgroundMusicPlayer: React.FC = () => {
               />
             </button>
 
-            {/* Song Title, Artist & Sound Wave Indicator */}
+            {/* Song Title, Artist & Animated Sound Wave Indicator */}
             <button
               type="button"
-              onClick={() => setIsExpanded((v) => !v)}
-              className="min-w-0 max-w-[118px] sm:max-w-[148px] text-left cursor-pointer"
+              onClick={() => {
+                setShowQuickVolume(false);
+                setIsExpanded((v) => !v);
+              }}
+              className="min-w-0 max-w-[106px] sm:max-w-[144px] text-left cursor-pointer"
             >
               <div className="flex items-center gap-1.5">
                 <p className="font-display text-xs sm:text-[13px] font-semibold text-[#261B1D] truncate">
@@ -505,13 +809,13 @@ export const BackgroundMusicPlayer: React.FC = () => {
             </button>
 
             {/* Prev / Play-Pause / Next */}
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
               <button
                 type="button"
                 onClick={handlePrevTrack}
-                disabled={tracks.length < 2}
+                disabled={stationTracks.length < 2}
                 aria-label="Previous song"
-                className="hidden sm:flex w-7 h-7 rounded-lg hover:bg-[#EBC9CD]/45 text-[#261B1D]/75 hover:text-[#572632] items-center justify-center cursor-pointer disabled:opacity-35"
+                className="w-7 h-7 rounded-lg hover:bg-[#EBC9CD]/45 text-[#261B1D]/75 hover:text-[#572632] flex items-center justify-center cursor-pointer disabled:opacity-35"
               >
                 <SkipBack className="w-3.5 h-3.5" />
               </button>
@@ -536,7 +840,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
               <button
                 type="button"
                 onClick={handleNextTrack}
-                disabled={tracks.length < 2}
+                disabled={stationTracks.length < 2}
                 aria-label="Next song"
                 className="w-7 h-7 rounded-lg hover:bg-[#EBC9CD]/45 text-[#261B1D]/75 hover:text-[#572632] flex items-center justify-center cursor-pointer disabled:opacity-35"
               >
@@ -544,7 +848,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
               </button>
             </div>
 
-            {/* Mute + Expand/Minimize */}
+            {/* Mute, Quick Volume, Drawer & Minimize */}
             <div className="flex items-center gap-0.5 pl-1 border-l border-[#E8D7C9] shrink-0">
               <button
                 type="button"
@@ -552,6 +856,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
                   updatePrefs((prev) => ({ ...prev, isMuted: !prev.isMuted }))
                 }
                 aria-label={prefs.isMuted ? 'Unmute music' : 'Mute music'}
+                title={prefs.isMuted ? 'Unmute' : 'Mute'}
                 className="w-7 h-7 rounded-lg hover:bg-[#EBC9CD]/40 text-[#572632] flex items-center justify-center cursor-pointer"
               >
                 {prefs.isMuted || prefs.volume === 0 ? (
@@ -561,10 +866,34 @@ export const BackgroundMusicPlayer: React.FC = () => {
                 )}
               </button>
 
+              {!isExpanded && (
+                <button
+                  type="button"
+                  onClick={() => setShowQuickVolume((v) => !v)}
+                  aria-label="Adjust volume"
+                  title="Volume slider"
+                  className={`hidden sm:flex w-7 h-7 rounded-lg items-center justify-center cursor-pointer transition-colors ${
+                    showQuickVolume
+                      ? 'bg-[#EBC9CD]/55 text-[#572632]'
+                      : 'hover:bg-[#EBC9CD]/40 text-[#261B1D]/65 hover:text-[#572632]'
+                  }`}
+                >
+                  <SlidersHorizontal className="w-3 h-3" />
+                </button>
+              )}
+
               <button
                 type="button"
-                onClick={() => setIsExpanded((v) => !v)}
-                aria-label={isExpanded ? 'Hide tracklist and volume' : 'Show tracklist and volume'}
+                onClick={() => {
+                  setShowQuickVolume(false);
+                  setIsExpanded((v) => !v);
+                }}
+                aria-label={
+                  isExpanded
+                    ? 'Hide tracklist and volume'
+                    : 'Show tracklist and volume'
+                }
+                title="Playlist & mood stations"
                 className="w-7 h-7 rounded-lg hover:bg-[#EBC9CD]/40 text-[#261B1D]/70 flex items-center justify-center cursor-pointer"
               >
                 {isExpanded ? (
@@ -578,14 +907,26 @@ export const BackgroundMusicPlayer: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setIsExpanded(false);
-                  setIsMinimized(true);
+                  setShowQuickVolume(false);
+                  updatePrefs((prev) => ({ ...prev, isMinimized: true }));
                 }}
                 aria-label="Minimize music widget"
-                className="hidden sm:flex w-6 h-7 rounded-lg hover:bg-[#EBC9CD]/40 text-[#261B1D]/55 hover:text-[#261B1D] items-center justify-center cursor-pointer text-xs font-ui"
+                className="hidden sm:flex w-6 h-7 rounded-lg hover:bg-[#EBC9CD]/40 text-[#261B1D]/55 hover:text-[#261B1D] items-center justify-center cursor-pointer"
                 title="Minimize player"
               >
-                –
+                <Minus className="w-3 h-3" />
               </button>
+            </div>
+
+            {/* Delicate Bottom Progress Hairline */}
+            <div
+              aria-hidden="true"
+              className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#E8D7C9]/45"
+            >
+              <div
+                className="h-full bg-gradient-to-r from-[#C58D98] to-[#572632] transition-[width] duration-200"
+                style={{ width: `${Math.round(progress * 100)}%` }}
+              />
             </div>
           </motion.div>
         )}
@@ -636,16 +977,17 @@ const SoundWaveIndicator: React.FC<{
   prefersReduced: boolean;
 }> = ({ isPlaying, prefersReduced }) => {
   const bars = [
-    { heights: ['4px', '11px', '5px'], duration: 0.65, delay: 0 },
-    { heights: ['6px', '13px', '4px'], duration: 0.78, delay: 0.14 },
+    { heights: ['4px', '12px', '5px'], duration: 0.65, delay: 0 },
+    { heights: ['6px', '14px', '4px'], duration: 0.78, delay: 0.14 },
     { heights: ['4px', '10px', '6px'], duration: 0.6, delay: 0.25 },
+    { heights: ['5px', '11px', '4px'], duration: 0.72, delay: 0.08 },
   ];
 
   return (
     <span
       aria-hidden="true"
       className={`inline-flex items-end gap-[2px] h-3.5 shrink-0 transition-opacity duration-200 ${
-        isPlaying ? 'opacity-100' : 'opacity-0 w-0 overflow-hidden'
+        isPlaying ? 'opacity-100' : 'opacity-30'
       }`}
     >
       {bars.map((b, i) => (
@@ -655,7 +997,7 @@ const SoundWaveIndicator: React.FC<{
           animate={
             isPlaying && !prefersReduced
               ? { height: b.heights }
-              : { height: '5px' }
+              : { height: i % 2 === 0 ? '5px' : '8px' }
           }
           transition={
             isPlaying && !prefersReduced

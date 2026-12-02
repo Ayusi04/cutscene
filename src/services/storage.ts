@@ -18,8 +18,12 @@ const STORAGE_KEYS = {
 
 const DEFAULT_MUSIC_PREFS: MusicPreferences = {
   selectedTrackId: 'track-glue-song',
-  volume: 0.55,
+  volume: 0.48,
   isMuted: false,
+  selectedMood: 'All',
+  isShuffled: false,
+  isRepeating: false,
+  isMinimized: false,
 };
 
 const DEFAULT_FAVOURITES = [
@@ -211,7 +215,11 @@ export const storageService = {
   },
 
   getMusicPreferences(): MusicPreferences {
-    return safeRead<MusicPreferences>(STORAGE_KEYS.MUSIC_PREFS, DEFAULT_MUSIC_PREFS);
+    const stored = safeRead<Partial<MusicPreferences>>(
+      STORAGE_KEYS.MUSIC_PREFS,
+      DEFAULT_MUSIC_PREFS
+    );
+    return { ...DEFAULT_MUSIC_PREFS, ...stored };
   },
 
   saveMusicPreferences(prefs: MusicPreferences): void {
