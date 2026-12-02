@@ -157,7 +157,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#FAF4F0] text-[#261B1D] relative">
+      <div className="min-h-screen flex flex-col bg-[var(--color-ivory)] text-[var(--color-espresso)] relative">
         <AmbientBackdrop />
 
         <Navbar
@@ -200,7 +200,7 @@ export default function App() {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
               >
                 {activePage === 'explore' && (
                   <ExplorePage

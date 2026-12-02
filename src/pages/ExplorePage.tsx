@@ -42,7 +42,7 @@ import {
 } from '../types/cutscene';
 import { DiscoverFrameCard } from '../components/DiscoverFrameCard';
 import { FrameTemplateBlueprint } from '../components/FrameTemplateBlueprint';
-import { EditorialPhoto, StickerGraphic } from '../components/EditorialArtwork';
+import { EditorialPhoto } from '../components/EditorialArtwork';
 
 interface ExplorePageProps {
   selectedCategory: FrameCategoryId | 'All';
@@ -83,9 +83,9 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     posClass: 'top-6 left-2 lg:left-6 xl:left-10',
     rotate: -7,
     depth: 1.1,
-    floatY: 10,
-    floatX: 5,
-    duration: 6.4,
+    floatY: 5,
+    floatX: 2,
+    duration: 22,
     delay: 0,
     frameId: 'df-soft-aesthetic-coquette-silk-arch',
   },
@@ -99,9 +99,9 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     posClass: 'top-8 right-2 lg:right-8 xl:right-12',
     rotate: 6,
     depth: -1.05,
-    floatY: -11,
-    floatX: -5,
-    duration: 7.2,
+    floatY: -5,
+    floatX: -2,
+    duration: 25,
     delay: 0.4,
     frameId: 'df-ethnic-indian-aesthetic-marigold-saree-heirloom-plate',
   },
@@ -115,9 +115,9 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     posClass: 'bottom-10 left-4 lg:left-12 xl:left-16',
     rotate: 5,
     depth: 0.85,
-    floatY: -9,
-    floatX: 5,
-    duration: 6.8,
+    floatY: -4,
+    floatX: 2,
+    duration: 23,
     delay: 0.8,
     frameId: 'df-birthday-celebration-cake-candles-gingham-polaroid',
   },
@@ -131,9 +131,9 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     posClass: 'bottom-6 right-4 lg:right-10 xl:right-16',
     rotate: -5,
     depth: -0.9,
-    floatY: 10,
-    floatX: -5,
-    duration: 7.5,
+    floatY: 5,
+    floatX: -2,
+    duration: 27,
     delay: 0.3,
     frameId: 'df-travel-adventure-riviera-airmail-postcard',
   },
@@ -147,9 +147,9 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     posClass: 'top-[42%] left-2',
     rotate: -4,
     depth: 0.6,
-    floatY: 8,
-    floatX: 4,
-    duration: 8.1,
+    floatY: 4,
+    floatX: 2,
+    duration: 30,
     delay: 1.1,
     frameId: 'df-soft-aesthetic-korean-matcha-minimal',
   },
@@ -163,9 +163,9 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     posClass: 'top-[44%] right-2',
     rotate: 4,
     depth: -0.65,
-    floatY: -8,
-    floatX: -4,
-    duration: 7.9,
+    floatY: -4,
+    floatX: -2,
+    duration: 24,
     delay: 0.6,
     frameId: 'df-love-special-moments-couple-polaroid-duo-golden',
   },
@@ -249,14 +249,14 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const heroScrollLift = useTransform(scrollYProgress, [0, 1], [0, -65]);
-  const heroScrollFade = useTransform(scrollYProgress, [0, 0.85], [1, 0.3]);
+  const heroScrollLift = useTransform(scrollYProgress, [0, 1], [0, -20]);
+  const heroScrollFade = useTransform(scrollYProgress, [0, 0.85], [1, 0.72]);
 
   const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (prefersReduced || e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
-    mouseX.set(((e.clientX - rect.left) / rect.width - 0.5) * 24);
-    mouseY.set(((e.clientY - rect.top) / rect.height - 0.5) * 16);
+    mouseX.set(((e.clientX - rect.left) / rect.width - 0.5) * 8);
+    mouseY.set(((e.clientY - rect.top) / rect.height - 0.5) * 5);
   };
 
   const resetHeroPointer = () => {
@@ -427,10 +427,10 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
           className="absolute inset-0 pointer-events-none flex items-center justify-center"
         >
           <div
-            className="w-[580px] h-[580px] rounded-full blur-3xl opacity-55"
+            className="ambient-wash w-[580px] h-[580px] rounded-full blur-3xl opacity-45"
             style={{
               background:
-                'radial-gradient(circle, rgba(235,201,205,0.6) 0%, rgba(232,215,201,0.35) 45%, rgba(250,244,240,0) 75%)',
+                'radial-gradient(circle, rgba(168,185,171,0.36) 0%, rgba(170,187,197,0.25) 45%, rgba(248,246,240,0) 75%)',
             }}
           />
         </div>
@@ -456,44 +456,29 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                 />
               );
             })}
-
-            {!prefersReduced && (
-              <>
-                <motion.div
-                  animate={{ y: [0, -10, 0], rotate: [0, 12, 0] }}
-                  transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute top-[22%] left-[25%]"
-                >
-                  <StickerGraphic id="starlight" className="w-7 h-7 opacity-85" />
-                </motion.div>
-                <motion.div
-                  animate={{ y: [0, 9, 0], rotate: [0, -10, 0] }}
-                  transition={{ duration: 6.2, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
-                  className="absolute bottom-[22%] right-[24%]"
-                >
-                  <StickerGraphic id="bow" className="w-11 h-8 opacity-85" />
-                </motion.div>
-              </>
-            )}
           </motion.div>
 
           {/* Center Editorial Headline & CTAs */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            initial={prefersReduced ? false : { opacity: 0, y: 12, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-20 max-w-xl mx-auto text-center px-3 sm:px-6 py-8 rounded-3xl bg-[#FAF4F0]/68 backdrop-blur-[3px]"
           >
             <p className="font-decorative italic text-lg sm:text-xl text-[#572632] mb-3">
               Cutscene · {DISCOVER_FRAME_TEMPLATES.length} Original Frames · 12 Mood Worlds
             </p>
 
-            <h1 className="font-display text-4xl sm:text-6xl lg:text-[4rem] leading-[1.06] tracking-tight text-[#261B1D] [text-wrap:balance]">
+            <motion.h1
+              initial={prefersReduced ? false : { opacity: 0, y: 8, filter: 'blur(5px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              transition={{ duration: 1.05, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+              className="font-display text-4xl sm:text-6xl lg:text-[4rem] leading-[1.06] tracking-tight text-[#261B1D] [text-wrap:balance]">
               A little space for{' '}
               <span className="font-decorative italic font-normal text-[#572632]">
                 pretty pictures.
               </span>
-            </h1>
+            </motion.h1>
 
             <p className="font-body text-sm sm:text-base text-[#261B1D]/75 mt-5 max-w-md mx-auto leading-relaxed">
               Discover newspapers, retro OS windows, 12-photo walls, marigold keepsakes & coquette frames. Add your photos, caption, and song.
@@ -1183,9 +1168,9 @@ const HeroParallaxCard: React.FC<HeroParallaxCardProps> = ({
   return (
     <motion.div
       style={prefersReduced ? undefined : { x, y }}
-      initial={{ opacity: 0, scale: 0.9, rotate: photo.rotate - 4 }}
-      animate={{ opacity: 1, scale: 1, rotate: photo.rotate }}
-      transition={{ duration: 0.7, delay: 0.12 + photo.delay * 0.2, ease: [0.16, 1, 0.3, 1] }}
+      initial={prefersReduced ? false : { opacity: 0, scale: 0.97, rotate: photo.rotate - 1.5, filter: 'blur(7px)' }}
+      animate={{ opacity: 1, scale: 1, rotate: photo.rotate, filter: 'blur(0px)' }}
+      transition={{ duration: 1.15, delay: 0.16 + photo.delay * 0.18, ease: [0.16, 1, 0.3, 1] }}
       className={`absolute ${photo.posClass} ${photo.widthClass} pointer-events-auto z-10`}
     >
       <motion.button
@@ -1197,7 +1182,7 @@ const HeroParallaxCard: React.FC<HeroParallaxCardProps> = ({
             : {
                 y: [0, photo.floatY, 0],
                 x: [0, photo.floatX, 0],
-                rotate: [0, photo.depth > 0 ? 1.5 : -1.5, 0],
+                rotate: [0, photo.depth > 0 ? 0.55 : -0.55, 0],
               }
         }
         transition={{

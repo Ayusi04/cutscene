@@ -45,8 +45,8 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
     setTilt({
-      rotateX: Number((-py * 4).toFixed(2)),
-      rotateY: Number((px * 4).toFixed(2)),
+      rotateX: Number((-py * 1.5).toFixed(2)),
+      rotateY: Number((px * 1.5).toFixed(2)),
     });
   };
 
@@ -58,8 +58,8 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={prefersReduced ? false : { opacity: 0, y: 14, filter: 'blur(5px)' }}
+      whileInView={prefersReduced ? undefined : { opacity: 1, y: 0, filter: 'blur(0px)' }}
       viewport={{ once: true, amount: 0.08 }}
       transition={{
         duration: 0.36,
@@ -75,7 +75,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
           rotateX: tilt.rotateX,
           rotateY: tilt.rotateY,
         }}
-        whileHover={prefersReduced ? undefined : { y: -3 }}
+        whileHover={prefersReduced ? undefined : { y: -1.5 }}
         transition={{ type: 'spring', stiffness: 260, damping: 22 }}
         className="bg-[#FFFFFF] rounded-2xl overflow-hidden border border-[#E8D7C9]/90 shadow-[0_4px_18px_rgba(38,27,29,0.05)] hover:shadow-[0_16px_38px_rgba(87,38,50,0.12)] transition-shadow duration-300"
       >
