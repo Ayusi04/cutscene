@@ -42,14 +42,9 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
     if (!template) return [];
     return DISCOVER_FRAME_TEMPLATES.filter((t) => {
       if (t.id === template.id) return false;
-      const sharedCollection = t.collectionCategories.some((c) =>
-        template.collectionCategories.includes(c)
-      );
-      const sameOccasion = t.occasionGroup === template.occasionGroup;
-      const sharedAesthetic = t.aestheticTags.some((a) =>
-        template.aestheticTags.includes(a)
-      );
-      return sharedCollection || sameOccasion || sharedAesthetic;
+      const sharedCat = t.categories.some((c) => template.categories.includes(c));
+      const sharedTag = t.tags.some((tag) => template.tags.includes(tag));
+      return sharedCat || sharedTag;
     }).slice(0, 4);
   }, [template]);
 
@@ -89,7 +84,7 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
             />
 
             <div className="grid grid-cols-1 lg:grid-cols-12">
-              {/* Left: Large Frame Preview (with instant uploaded photo preview if selected) */}
+              {/* Left: Large Frame Preview */}
               <div className="lg:col-span-6 bg-[#FFFFFF] p-5 sm:p-8 flex flex-col items-center justify-center border-b lg:border-b-0 lg:border-r border-[#E8D7C9]">
                 <div className="w-full max-w-[380px] rounded-2xl overflow-hidden shadow-[0_18px_42px_rgba(38,27,29,0.13)] border border-[#E8D7C9]/70">
                   <FrameTemplateBlueprint
@@ -103,7 +98,7 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
                 {uploadedPhotoPreview && (
                   <div className="mt-3 flex items-center gap-3 text-xs font-ui">
                     <span className="text-[#572632] font-semibold">
-                      Your photo is previewed in Slot 1
+                      Your photo preview is ready
                     </span>
                     <button
                       type="button"
@@ -116,16 +111,14 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
                 )}
               </div>
 
-              {/* Right: Template Metadata, Upload & Actions */}
+              {/* Right: Frame Metadata, Actions & Related Frames */}
               <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6">
                 <div>
                   <div className="flex items-start justify-between gap-4 mb-3">
                     <div className="text-xs font-ui text-[#261B1D]/65 flex flex-wrap items-center gap-1.5">
                       <span className="font-semibold text-[#572632]">
-                        {template.collectionCategories[0] || template.occasionTags[0]}
+                        {template.categories.join(' · ')}
                       </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{template.aestheticTags.join(' / ')}</span>
                     </div>
                     <button
                       type="button"
@@ -145,7 +138,7 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
                     {template.description}
                   </p>
 
-                  {/* Template Specifications (clean unboxed text) */}
+                  {/* Specifications */}
                   <div className="grid grid-cols-2 gap-4 py-4 my-5 border-y border-[#E8D7C9] text-xs font-ui">
                     <div className="flex items-center gap-2 text-[#261B1D]/80">
                       <Camera className="w-4 h-4 text-[#572632]" />
@@ -159,16 +152,12 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
                       <span className="capitalize">{template.layoutType.replace('-', ' ')}</span>
                     </div>
                     <div className="col-span-2 text-[#261B1D]/75">
-                      <span className="font-semibold text-[#261B1D]">Moments: </span>
-                      {template.occasionTags.join(' · ')}
-                    </div>
-                    <div className="col-span-2 text-[#261B1D]/75">
                       <span className="font-semibold text-[#261B1D]">Finish: </span>
                       {template.decorativeStyle}
                     </div>
                   </div>
 
-                  {/* Direct Photo Upload + Use Frame + Favourite Actions */}
+                  {/* Primary Actions */}
                   <div className="space-y-2.5">
                     <div className="flex flex-col sm:flex-row gap-2.5">
                       <button
@@ -214,11 +203,11 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
                   </div>
                 </div>
 
-                {/* Related Designs */}
+                {/* Similar Frame Recommendations */}
                 {similarTemplates.length > 0 && (
                   <div className="pt-4 border-t border-[#E8D7C9]">
                     <h3 className="font-ui text-xs font-semibold text-[#572632]/80 mb-3">
-                      Related Frame Designs
+                      Similar Frames
                     </h3>
                     <div className="grid grid-cols-4 gap-2.5">
                       {similarTemplates.map((sim) => (

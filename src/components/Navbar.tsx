@@ -1,26 +1,21 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import {
-  Compass,
-  FolderHeart,
-  Grid,
-  Layers,
-  Search,
-  User,
-} from 'lucide-react';
+import { Compass, FolderHeart, Grid, Heart, Search } from 'lucide-react';
 import { NavPage } from '../types/cutscene';
 
 interface NavbarProps {
   activePage: NavPage;
   onNavigate: (page: NavPage) => void;
   onOpenSearch: () => void;
+  favouritesCount: number;
+  creationsCount: number;
 }
 
 const DESKTOP_LINKS: { id: NavPage; label: string }[] = [
-  { id: 'home', label: 'Discover' },
-  { id: 'discover', label: 'Categories' },
-  { id: 'frame-lab', label: 'Collections' },
-  { id: 'my-studio', label: 'My Creations' },
+  { id: 'explore', label: 'Explore' },
+  { id: 'categories', label: 'Categories' },
+  { id: 'favourites', label: 'Favourites' },
+  { id: 'creations', label: 'My Creations' },
 ];
 
 const MOBILE_LINKS: {
@@ -28,21 +23,22 @@ const MOBILE_LINKS: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: 'home', label: 'Discover', icon: Compass },
-  { id: 'discover', label: 'Categories', icon: Grid },
-  { id: 'frame-lab', label: 'Collections', icon: Layers },
-  { id: 'my-studio', label: 'Creations', icon: FolderHeart },
-  { id: 'profile', label: 'Profile', icon: User },
+  { id: 'explore', label: 'Explore', icon: Compass },
+  { id: 'categories', label: 'Categories', icon: Grid },
+  { id: 'favourites', label: 'Favourites', icon: Heart },
+  { id: 'creations', label: 'Creations', icon: FolderHeart },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
   activePage,
   onNavigate,
   onOpenSearch,
+  favouritesCount,
+  creationsCount,
 }) => {
   const handleNavClick = (id: NavPage) => {
-    if (id === 'home' && activePage === 'home') {
-      const el = document.getElementById('discover-gallery');
+    if (id === 'explore' && activePage === 'explore') {
+      const el = document.getElementById('explore-gallery');
       if (el) {
         el.scrollIntoView({ behavior: 'smooth' });
         return;
@@ -53,38 +49,45 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      {/* Desktop Minimal Floating Translucent Ivory Navigation */}
+      {/* Desktop Minimal Translucent Ivory Navigation */}
       <header className="sticky top-3 z-40 hidden md:block px-6 pointer-events-none">
-        <div className="max-w-[1280px] mx-auto h-14 px-5 rounded-2xl bg-[#FAF4F0]/80 backdrop-blur-xl border border-[#E8D7C9]/90 shadow-[0_10px_34px_rgba(38,27,29,0.06)] flex items-center justify-between gap-6 pointer-events-auto">
-          {/* Zone 1: Cutscene Brand Wordmark */}
+        <div className="max-w-[1280px] mx-auto h-14 px-5 rounded-2xl bg-[#FAF4F0]/85 backdrop-blur-xl border border-[#E8D7C9]/90 shadow-[0_10px_34px_rgba(38,27,29,0.06)] flex items-center justify-between gap-6 pointer-events-auto">
+          {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
-            onClick={() => onNavigate('home')}
-            className="font-display text-2xl font-semibold tracking-[0.04em] text-[#261B1D] whitespace-nowrap shrink-0 cursor-pointer flex items-baseline gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#572632]/40 rounded"
+            onClick={() => onNavigate('explore')}
+            className="font-display text-2xl font-semibold tracking-[0.04em] text-[#261B1D] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#572632]/40 rounded"
           >
-            <span>Cutscene</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#572632] mb-0.5" />
+            Cutscene
           </button>
 
-          {/* Zone 2: Minimal Editorial Links */}
-          <nav aria-label="Main navigation" className="flex items-center gap-7 lg:gap-9">
+          {/* Zone 2: Minimal 4-Link Navigation */}
+          <nav aria-label="Main navigation" className="flex items-center gap-7 lg:gap-10">
             {DESKTOP_LINKS.map((link) => {
-              const isActive =
-                activePage === link.id ||
-                (link.id === 'frame-lab' &&
-                  (activePage === 'create' || activePage === 'scene-assistant'));
+              const isActive = activePage === link.id;
+              const badgeCount =
+                link.id === 'favourites'
+                  ? favouritesCount
+                  : link.id === 'creations'
+                  ? creationsCount
+                  : 0;
               return (
                 <button
                   key={link.id}
                   type="button"
                   onClick={() => handleNavClick(link.id)}
-                  className={`relative font-ui text-[13px] tracking-wide whitespace-nowrap shrink-0 py-1.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#572632]/35 rounded ${
+                  className={`relative font-ui text-[13px] tracking-wide whitespace-nowrap shrink-0 py-1.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#572632]/35 rounded inline-flex items-center gap-1.5 ${
                     isActive
                       ? 'text-[#572632] font-semibold'
                       : 'text-[#261B1D]/70 hover:text-[#261B1D] font-medium'
                   }`}
                 >
-                  {link.label}
+                  <span>{link.label}</span>
+                  {badgeCount > 0 && (
+                    <span className="text-[11px] opacity-65 tabular-nums">
+                      ({badgeCount})
+                    </span>
+                  )}
                   {isActive && (
                     <motion.span
                       layoutId="nav-active-underline"
@@ -97,29 +100,16 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </nav>
 
-          {/* Zone 3: Search & Profile */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Zone 3: Search Action */}
+          <div className="flex items-center shrink-0">
             <button
               type="button"
               onClick={onOpenSearch}
-              aria-label="Search frames and inspiration"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FFFFFF]/85 border border-[#E8D7C9] text-[#261B1D]/80 hover:text-[#261B1D] hover:border-[#C58D98] font-ui text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              aria-label="Search frames"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FFFFFF]/90 border border-[#E8D7C9] text-[#261B1D]/85 hover:text-[#261B1D] hover:border-[#C58D98] font-ui text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <Search className="w-3.5 h-3.5 text-[#572632]" />
               <span>Search</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate('profile')}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#572632]/40 ${
-                activePage === 'profile'
-                  ? 'bg-[#572632] text-[#FAF4F0]'
-                  : 'bg-[#FFFFFF]/85 text-[#261B1D] border border-[#E8D7C9] hover:bg-[#EBC9CD]/35'
-              }`}
-            >
-              <User className="w-3.5 h-3.5" />
-              <span>Profile</span>
             </button>
           </div>
         </div>
@@ -129,43 +119,37 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="md:hidden flex items-center justify-between px-4 py-3 bg-[#FAF4F0]/90 backdrop-blur-md border-b border-[#E8D7C9]">
         <button
           type="button"
-          onClick={() => onNavigate('home')}
-          className="font-display text-xl font-semibold tracking-[0.04em] text-[#261B1D] whitespace-nowrap flex items-baseline gap-1"
+          onClick={() => onNavigate('explore')}
+          className="font-display text-xl font-semibold tracking-[0.04em] text-[#261B1D] whitespace-nowrap"
         >
-          <span>Cutscene</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-[#572632]" />
+          Cutscene
         </button>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            aria-label="Search frames"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] font-ui text-xs font-medium cursor-pointer"
-          >
-            <Search className="w-3.5 h-3.5 text-[#572632]" />
-            <span>Search</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onOpenSearch}
+          aria-label="Search frames"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] font-ui text-xs font-medium cursor-pointer min-h-[36px]"
+        >
+          <Search className="w-3.5 h-3.5 text-[#572632]" />
+          <span>Search</span>
+        </button>
       </div>
 
-      {/* Mobile Compact Floating Bottom Navigation Bar (56px height, <15% viewport) */}
+      {/* Mobile Compact Bottom Navigation Bar (56px height) */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-2.5 left-3 right-3 z-50 h-14 rounded-2xl bg-[#FAF4F0]/92 backdrop-blur-xl border border-[#E8D7C9] shadow-[0_10px_30px_rgba(38,27,29,0.14)] px-1 flex items-center justify-around"
+        className="md:hidden fixed bottom-2.5 left-3 right-3 z-50 h-14 rounded-2xl bg-[#FAF4F0]/95 backdrop-blur-xl border border-[#E8D7C9] shadow-[0_10px_30px_rgba(38,27,29,0.14)] px-2 flex items-center justify-around"
       >
         {MOBILE_LINKS.map((item) => {
           const Icon = item.icon;
-          const isActive =
-            activePage === item.id ||
-            (item.id === 'frame-lab' &&
-              (activePage === 'create' || activePage === 'scene-assistant'));
+          const isActive = activePage === item.id;
           return (
             <button
               key={item.id}
               type="button"
               onClick={() => handleNavClick(item.id)}
-              className={`flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1.5 rounded-xl transition-colors ${
+              className={`flex flex-col items-center justify-center min-w-[48px] min-h-[44px] px-2 rounded-xl transition-colors ${
                 isActive ? 'text-[#572632]' : 'text-[#261B1D]/55'
               }`}
             >

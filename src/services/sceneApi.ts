@@ -1,30 +1,10 @@
-import { SceneAnalysisResult, StoryAssistResult } from '../types/cutscene';
-
-export async function analyzeSceneWithAI(params: {
-  imageBase64?: string;
-  mimeType?: string;
-  moodNotes?: string;
-}): Promise<SceneAnalysisResult> {
-  const response = await fetch('/api/analyze-scene', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(params),
-  });
-
-  const payload = await response.json();
-  if (!response.ok) {
-    throw new Error(payload?.error || 'Unable to analyze this scene right now.');
-  }
-  return payload as SceneAnalysisResult;
-}
+import { StoryAssistResult } from '../types/cutscene';
 
 export async function fetchFrameStoryAssist(params: {
   frameName: string;
-  occasion: string;
+  category: string;
   aesthetic: string;
-  customNotes?: string;
+  description?: string;
 }): Promise<StoryAssistResult> {
   const response = await fetch('/api/frame-story-assist', {
     method: 'POST',
@@ -36,7 +16,9 @@ export async function fetchFrameStoryAssist(params: {
 
   const payload = await response.json();
   if (!response.ok) {
-    throw new Error(payload?.error || 'Unable to generate story suggestions right now.');
+    throw new Error(
+      payload?.error || 'Unable to generate captions and song pairings right now.'
+    );
   }
   return payload as StoryAssistResult;
 }

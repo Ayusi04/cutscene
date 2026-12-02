@@ -1,13 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, Camera, Search, Sparkles, X } from 'lucide-react';
-import { DISCOVER_FRAME_TEMPLATES, EDITORIAL_COLLECTIONS } from '../data/discoverFrames';
-import { INSPIRATION_ITEMS } from '../data/inspirations';
-import {
-  DiscoverFrameTemplate,
-  EditorialCollectionId,
-  InspirationItem,
-} from '../types/cutscene';
+import { ArrowRight, Camera, Search, X } from 'lucide-react';
+import { DISCOVER_FRAME_TEMPLATES, FRAME_CATEGORY_LIST } from '../data/discoverFrames';
+import { DiscoverFrameTemplate, FrameCategoryId } from '../types/cutscene';
 import { FrameTemplateBlueprint } from './FrameTemplateBlueprint';
 import { EditorialPhoto } from './EditorialArtwork';
 
@@ -15,18 +10,17 @@ interface SearchOverlayProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectFrame: (template: DiscoverFrameTemplate) => void;
-  onSelectCollection: (collectionId: EditorialCollectionId) => void;
-  onSelectInspiration: (item: InspirationItem) => void;
+  onSelectCategory: (categoryId: FrameCategoryId) => void;
 }
 
-const QUICK_PROMPTS = [
+const QUICK_SEARCH_TERMS = [
   'Birthday',
-  'Saree Diaries',
+  'Ethnic',
+  'Film Camera',
   'Polaroid',
-  'Coquette',
-  'Travel',
-  'Vintage',
+  'Photo Dump',
   'Best Friends',
+  'Travel',
   'Minimal',
 ];
 
@@ -34,8 +28,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
   isOpen,
   onClose,
   onSelectFrame,
-  onSelectCollection,
-  onSelectInspiration,
+  onSelectCategory,
 }) => {
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -63,33 +56,22 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
         tpl.description,
         tpl.layoutType,
         tpl.decorativeStyle,
-        ...tpl.occasionTags,
-        ...tpl.aestheticTags,
-        ...tpl.collectionCategories,
+        ...tpl.categories,
+        ...tpl.tags,
       ]
         .join(' ')
         .toLowerCase();
       return text.includes(trimmed);
-    }).slice(0, 8);
+    }).slice(0, 9);
   }, [trimmed]);
 
-  const matchingCollections = useMemo(() => {
-    if (!trimmed) return EDITORIAL_COLLECTIONS.slice(0, 5);
-    return EDITORIAL_COLLECTIONS.filter(
+  const matchingCategories = useMemo(() => {
+    if (!trimmed) return FRAME_CATEGORY_LIST.slice(0, 4);
+    return FRAME_CATEGORY_LIST.filter(
       (c) =>
         c.title.toLowerCase().includes(trimmed) ||
-        c.description.toLowerCase().includes(trimmed)
+        c.subtitle.toLowerCase().includes(trimmed)
     );
-  }, [trimmed]);
-
-  const matchingScenes = useMemo(() => {
-    if (!trimmed) return [];
-    return INSPIRATION_ITEMS.filter((item) =>
-      [item.title, item.aesthetic, item.secondaryTag, item.captionPrompt]
-        .join(' ')
-        .toLowerCase()
-        .includes(trimmed)
-    ).slice(0, 4);
   }, [trimmed]);
 
   return (
@@ -112,15 +94,15 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
             className="w-full max-w-3xl bg-[#FAF4F0] text-[#261B1D] rounded-3xl border border-[#E8D7C9] shadow-[0_24px_64px_rgba(38,27,29,0.22)] overflow-hidden"
           >
             {/* Search Input Header */}
-            <div className="p-4 sm:p-5 bg-[#FFFFFF]/80 border-b border-[#E8D7C9] flex items-center gap-3">
+            <div className="p-4 sm:p-5 bg-[#FFFFFF]/85 border-b border-[#E8D7C9] flex items-center gap-3">
               <Search className="w-4 h-4 text-[#572632] shrink-0" />
               <input
                 ref={inputRef}
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search frames, birthday polaroids, saree aesthetics, film rolls..."
-                aria-label="Search Cutscene frames and inspirations"
+                placeholder="Search birthday, ethnic, polaroid, travel, photo dump..."
+                aria-label="Search Cutscene frames"
                 className="flex-1 bg-transparent font-body text-sm sm:text-base text-[#261B1D] placeholder:text-[#261B1D]/45 focus:outline-none"
               />
               {query && (
@@ -145,9 +127,9 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
             {/* Quick Prompt Suggestions */}
             <div className="px-5 py-3 border-b border-[#E8D7C9]/70 flex items-center gap-2 overflow-x-auto no-scrollbar">
               <span className="font-ui text-[11px] text-[#261B1D]/55 whitespace-nowrap">
-                Trending:
+                Popular:
               </span>
-              {QUICK_PROMPTS.map((term) => (
+              {QUICK_SEARCH_TERMS.map((term) => (
                 <button
                   key={term}
                   type="button"
@@ -159,36 +141,35 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
               ))}
             </div>
 
-            {/* Live Search Results */}
+            {/* Results */}
             <div className="p-5 sm:p-6 max-h-[66vh] overflow-y-auto space-y-6">
-              {/* Curated Collections */}
-              {matchingCollections.length > 0 && (
+              {matchingCategories.length > 0 && (
                 <div>
                   <p className="font-ui text-[11px] font-semibold tracking-wider uppercase text-[#572632]/75 mb-3">
-                    Curated Collections
+                    Categories
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {matchingCollections.map((col) => (
+                    {matchingCategories.map((cat) => (
                       <button
-                        key={col.id}
+                        key={cat.id}
                         type="button"
                         onClick={() => {
-                          onSelectCollection(col.id);
+                          onSelectCategory(cat.id);
                           onClose();
                         }}
                         className="flex items-center gap-3 p-2.5 rounded-2xl bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#C58D98] text-left group cursor-pointer transition-colors"
                       >
                         <EditorialPhoto
-                          src={col.coverImage}
-                          alt={col.title}
+                          src={cat.coverImage}
+                          alt={cat.title}
                           className="w-11 h-11 rounded-xl object-cover shrink-0"
                         />
                         <div className="min-w-0 flex-1">
                           <p className="font-display text-sm text-[#261B1D] truncate">
-                            {col.title}
+                            {cat.title}
                           </p>
                           <p className="font-body text-[11px] text-[#261B1D]/60 truncate">
-                            {col.description}
+                            {cat.subtitle}
                           </p>
                         </div>
                         <ArrowRight className="w-3.5 h-3.5 text-[#572632] opacity-60 group-hover:translate-x-0.5 transition-transform shrink-0" />
@@ -198,11 +179,10 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                 </div>
               )}
 
-              {/* Frame Templates */}
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <p className="font-ui text-[11px] font-semibold tracking-wider uppercase text-[#572632]/75">
-                    {trimmed ? 'Matching Frames' : 'Featured Frame Templates'}
+                    {trimmed ? 'Matching Frames' : 'Featured Frames'}
                   </p>
                   <span className="font-ui text-[11px] text-[#261B1D]/50 tabular-nums">
                     {matchingFrames.length} shown
@@ -216,7 +196,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                       No frames matched “{query}”
                     </p>
                     <p className="font-body text-xs text-[#261B1D]/60 mt-1">
-                      Try searching “Polaroid”, “Saree”, “Birthday”, or “Film”.
+                      Try “Birthday”, “Saree”, “Polaroid”, or “Film”.
                     </p>
                   </div>
                 ) : (
@@ -239,7 +219,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                           />
                         </div>
                         <p className="font-ui text-[10px] text-[#572632]/75 truncate">
-                          {tpl.occasionTags[0]} · {tpl.aestheticTags[0]}
+                          {tpl.categories[0]} · {tpl.tags[0]}
                         </p>
                         <p className="font-display text-sm text-[#261B1D] truncate mt-0.5">
                           {tpl.name}
@@ -249,43 +229,6 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                   </div>
                 )}
               </div>
-
-              {/* Matching Editorial Scenes */}
-              {matchingScenes.length > 0 && (
-                <div>
-                  <p className="font-ui text-[11px] font-semibold tracking-wider uppercase text-[#572632]/75 mb-3">
-                    Editorial Visual Notes
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {matchingScenes.map((scene) => (
-                      <button
-                        key={scene.id}
-                        type="button"
-                        onClick={() => {
-                          onSelectInspiration(scene);
-                          onClose();
-                        }}
-                        className="flex items-center gap-3 p-2.5 rounded-2xl bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#C58D98] text-left cursor-pointer"
-                      >
-                        <EditorialPhoto
-                          src={scene.imageUrl}
-                          alt={scene.title}
-                          className="w-12 h-12 rounded-xl object-cover shrink-0"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="font-ui text-[10px] text-[#572632]/75">
-                            {scene.aesthetic}
-                          </p>
-                          <p className="font-display text-sm text-[#261B1D] truncate">
-                            {scene.title}
-                          </p>
-                        </div>
-                        <Sparkles className="w-3.5 h-3.5 text-[#C58D98] shrink-0" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           </motion.div>
         </motion.div>

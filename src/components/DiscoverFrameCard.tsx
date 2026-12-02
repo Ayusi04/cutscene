@@ -45,8 +45,8 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
     setTilt({
-      rotateX: Number((-py * 5).toFixed(2)),
-      rotateY: Number((px * 5).toFixed(2)),
+      rotateX: Number((-py * 4).toFixed(2)),
+      rotateY: Number((px * 4).toFixed(2)),
     });
   };
 
@@ -58,12 +58,12 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.08 }}
       transition={{
-        duration: 0.4,
-        delay: Math.min((index % 10) * 0.04, 0.32),
+        duration: 0.36,
+        delay: Math.min((index % 10) * 0.035, 0.28),
         ease: [0.16, 1, 0.3, 1],
       }}
       className="break-inside-avoid mb-4 sm:mb-5 group [perspective:900px]"
@@ -75,7 +75,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
           rotateX: tilt.rotateX,
           rotateY: tilt.rotateY,
         }}
-        whileHover={prefersReduced ? undefined : { y: -4 }}
+        whileHover={prefersReduced ? undefined : { y: -3 }}
         transition={{ type: 'spring', stiffness: 260, damping: 22 }}
         className="bg-[#FFFFFF] rounded-2xl overflow-hidden border border-[#E8D7C9]/90 shadow-[0_4px_18px_rgba(38,27,29,0.05)] hover:shadow-[0_16px_38px_rgba(87,38,50,0.12)] transition-shadow duration-300"
       >
@@ -86,7 +86,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
             onClick={() => onPreview(template)}
             className="relative w-full block rounded-xl overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#572632]/50"
           >
-            <div className="transition-transform duration-500 ease-out group-hover:scale-[1.035]">
+            <div className="transition-transform duration-500 ease-out group-hover:scale-[1.03]">
               <FrameTemplateBlueprint
                 template={template}
                 compact={true}
@@ -94,10 +94,10 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
               />
             </div>
 
-            {/* Subtle hover reveal scrim with frame title */}
-            <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#261B1D]/80 via-[#261B1D]/35 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-250 text-left pointer-events-none">
+            {/* Subtle hover title reveal */}
+            <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#261B1D]/80 via-[#261B1D]/35 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-left pointer-events-none">
               <p className="font-ui text-[10px] tracking-wider uppercase text-[#EBC9CD]">
-                {template.collectionCategories[0] || template.occasionTags[0]}
+                {template.categories[0]}
               </p>
               <p className="font-display text-sm text-[#FAF4F0] leading-snug line-clamp-1">
                 {template.name}
@@ -105,16 +105,16 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
             </div>
           </button>
 
-          {/* Animated Floating Favourite / Save Button */}
+          {/* Favourite Heart Button */}
           <motion.button
             type="button"
             whileTap={{ scale: 0.82 }}
-            whileHover={{ scale: 1.07 }}
+            whileHover={{ scale: 1.06 }}
             onClick={(e) => {
               e.stopPropagation();
               onToggleSave(template.id);
             }}
-            aria-label={isSaved ? `Unsave ${template.name}` : `Save ${template.name}`}
+            aria-label={isSaved ? `Remove ${template.name} from favourites` : `Save ${template.name} to favourites`}
             className={`absolute top-4 right-4 h-9 px-2.5 rounded-xl inline-flex items-center gap-1.5 font-ui text-[11px] font-semibold backdrop-blur-md shadow-sm transition-colors cursor-pointer ${
               isSaved
                 ? 'bg-[#EBC9CD] text-[#572632]'
@@ -122,7 +122,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
             }`}
           >
             <motion.span
-              animate={isSaved ? { scale: [1, 1.28, 1] } : { scale: 1 }}
+              animate={isSaved ? { scale: [1, 1.25, 1] } : { scale: 1 }}
               transition={{ duration: 0.25 }}
               className="inline-flex"
             >
@@ -136,13 +136,13 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
           </motion.button>
         </div>
 
-        {/* Clean Metadata + Use Frame Action */}
+        {/* Clean Unboxed Metadata + Use Frame Action */}
         <div className="p-3 sm:p-3.5">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="font-ui text-[11px] text-[#261B1D]/60 truncate">
-                {template.collectionCategories[0] || template.occasionTags[0]} ·{' '}
-                {template.aestheticTags[0]}
+                {template.categories[0]} · {template.tags[0]}
+                {template.trending ? ' · Trending' : ''}
               </p>
               <button
                 type="button"
@@ -155,7 +155,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
               </button>
             </div>
 
-            {/* Three-dot Menu */}
+            {/* More Menu */}
             <div className="relative shrink-0" ref={menuRef}>
               <button
                 type="button"
@@ -177,7 +177,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
                     className="w-full text-left px-3.5 py-2 hover:bg-[#FAF4F0] flex items-center gap-2 cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5 text-[#572632]" />
-                    <span>Open Preview</span>
+                    <span>Preview Frame</span>
                   </button>
                   <button
                     type="button"
@@ -199,7 +199,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
                     className="w-full text-left px-3.5 py-2 hover:bg-[#FAF4F0] flex items-center gap-2 cursor-pointer"
                   >
                     <Heart className="w-3.5 h-3.5 text-[#572632]" />
-                    <span>{isSaved ? 'Remove Favourite' : 'Save to Favourites'}</span>
+                    <span>{isSaved ? 'Remove Favourite' : 'Save Favourite'}</span>
                   </button>
                   <button
                     type="button"
@@ -218,7 +218,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
 
           <div className="mt-2.5 pt-2.5 border-t border-[#E8D7C9]/70 flex items-center justify-between gap-2">
             <span className="font-ui text-[11px] text-[#261B1D]/55 tabular-nums whitespace-nowrap">
-              {template.photoSlotsCount} {template.photoSlotsCount === 1 ? 'slot' : 'slots'}
+              {template.photoSlotsCount} {template.photoSlotsCount === 1 ? 'photo' : 'photos'}
             </span>
             <button
               type="button"

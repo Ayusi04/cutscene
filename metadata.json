@@ -1,6 +1,6 @@
 {
   "name": "CUTSCENE",
-  "description": "Make Every Moment a Scene — an AI-powered visual discovery and creative storytelling studio.",
+  "description": "A little space for pretty pictures. Discover pretty frames, add your photo, find your caption, and match your song.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
