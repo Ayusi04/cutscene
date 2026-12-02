@@ -107,8 +107,8 @@ export const StickerGraphic: React.FC<{ id: StickerId; className?: string }> = (
       );
     case 'film-date':
       return (
-        <span className="inline-block font-mono text-[11px] tracking-widest text-[#E8D7C9] bg-[#261B1D]/85 px-2 py-0.5 rounded">
-          ’26 12 01
+        <span className="inline-block font-mono text-[10px] tracking-widest text-[#E8D7C9] bg-[#261B1D]/85 px-2 py-0.5 rounded">
+          ’98 08 14
         </span>
       );
     case 'wax-seal':
@@ -134,6 +134,89 @@ export const StickerGraphic: React.FC<{ id: StickerId; className?: string }> = (
             strokeWidth="1.3"
             strokeLinejoin="round"
           />
+        </svg>
+      );
+    case 'tape-pink':
+      return (
+        <svg viewBox="0 0 72 24" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M4 3L68 2L65 21L2 20L4 3Z"
+            fill="#EBC9CD"
+            fillOpacity="0.82"
+            stroke="#C58D98"
+            strokeWidth="1"
+          />
+          <path d="M12 7H60M10 13H58" stroke="#FAF4F0" strokeOpacity="0.5" strokeWidth="1" />
+        </svg>
+      );
+    case 'music-note':
+      return (
+        <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M19 34V12L38 8V30"
+            stroke="#572632"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="14.5" cy="35.5" r="4.5" fill="#EBC9CD" stroke="#572632" strokeWidth="1.6" />
+          <circle cx="33.5" cy="31.5" r="4.5" fill="#EBC9CD" stroke="#572632" strokeWidth="1.6" />
+        </svg>
+      );
+    case 'shell':
+      return (
+        <svg viewBox="0 0 56 48" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M28 10C15 10 7 20 11 32L20 39H36L45 32C49 20 41 10 28 10Z"
+            fill="#FAF4F0"
+            stroke="#572632"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <path d="M28 10V39M20 13L24 39M36 13L32 39" stroke="#C58D98" strokeWidth="1.3" />
+        </svg>
+      );
+    case 'coffee-cup':
+      return (
+        <svg viewBox="0 0 56 48" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M12 18H38V28C38 34 33 38 25 38C17 38 12 34 12 28V18Z"
+            fill="#FAF4F0"
+            stroke="#572632"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M38 20H43C45.5 20 47 22 47 24.5C47 27 45.5 29 43 29H38"
+            stroke="#572632"
+            strokeWidth="1.5"
+          />
+          <path d="M9 41H41" stroke="#572632" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M21 9C20 12 22 13 21 15M29 9C28 12 30 13 29 15" stroke="#C58D98" strokeWidth="1.3" strokeLinecap="round" />
+        </svg>
+      );
+    case 'heart-doodle':
+      return (
+        <svg viewBox="0 0 48 44" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M24 39C24 39 7 28 7 16.5C7 11.5 11 8 15.5 8C19 8 22 10 24 13C26 10 29 8 32.5 8C37 8 41 11.5 41 16.5C41 28 24 39 24 39Z"
+            fill="#EBC9CD"
+            stroke="#572632"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case 'butterfly':
+      return (
+        <svg viewBox="0 0 56 48" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M28 22C21 10 8 9 9 19C10 26 20 27 28 24C21 28 14 34 18 39C22 43 27 36 28 29C29 36 34 43 38 39C42 34 35 28 28 24C36 27 46 26 47 19C48 9 35 10 28 22Z"
+            fill="#EBC9CD"
+            stroke="#572632"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path d="M28 16V35" stroke="#572632" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
       );
   }

@@ -14,14 +14,18 @@ interface SearchOverlayProps {
 }
 
 const QUICK_SEARCH_TERMS = [
-  'Birthday',
-  'Ethnic',
-  'Film Camera',
+  'Korean Aesthetic',
+  'Coquette',
+  'Saree',
+  'Torn Paper',
   'Polaroid',
-  'Photo Dump',
-  'Best Friends',
-  'Travel',
-  'Minimal',
+  'Film Strip',
+  'Magazine',
+  'Y2K',
+  'Instagram Story',
+  'Music Card',
+  'Moodboard',
+  'Beach',
 ];
 
 export const SearchOverlay: React.FC<SearchOverlayProps> = ({
@@ -48,30 +52,35 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
 
   const trimmed = query.trim().toLowerCase();
 
-  const matchingFrames = useMemo(() => {
-    if (!trimmed) return DISCOVER_FRAME_TEMPLATES.slice(0, 6);
+  const allMatchingFrames = useMemo(() => {
+    if (!trimmed) return DISCOVER_FRAME_TEMPLATES.slice(0, 9);
     return DISCOVER_FRAME_TEMPLATES.filter((tpl) => {
       const text = [
         tpl.name,
         tpl.description,
         tpl.layoutType,
         tpl.decorativeStyle,
+        tpl.musicMeta?.songTitle || '',
+        tpl.musicMeta?.artist || '',
         ...tpl.categories,
         ...tpl.tags,
       ]
         .join(' ')
         .toLowerCase();
       return text.includes(trimmed);
-    }).slice(0, 9);
+    });
   }, [trimmed]);
 
+  const matchingFrames = allMatchingFrames.slice(0, 12);
+
   const matchingCategories = useMemo(() => {
-    if (!trimmed) return FRAME_CATEGORY_LIST.slice(0, 4);
+    if (!trimmed) return FRAME_CATEGORY_LIST.slice(0, 6);
     return FRAME_CATEGORY_LIST.filter(
       (c) =>
         c.title.toLowerCase().includes(trimmed) ||
-        c.subtitle.toLowerCase().includes(trimmed)
-    );
+        c.subtitle.toLowerCase().includes(trimmed) ||
+        c.group.toLowerCase().includes(trimmed)
+    ).slice(0, 6);
   }, [trimmed]);
 
   return (
@@ -101,7 +110,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search birthday, ethnic, polaroid, travel, photo dump..."
+                placeholder="Search Korean aesthetic, coquette, saree, torn paper, polaroid, vinyl..."
                 aria-label="Search Cutscene frames"
                 className="flex-1 bg-transparent font-body text-sm sm:text-base text-[#261B1D] placeholder:text-[#261B1D]/45 focus:outline-none"
               />
@@ -185,7 +194,11 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                     {trimmed ? 'Matching Frames' : 'Featured Frames'}
                   </p>
                   <span className="font-ui text-[11px] text-[#261B1D]/50 tabular-nums">
-                    {matchingFrames.length} shown
+                    {trimmed
+                      ? `${allMatchingFrames.length} matches${
+                          allMatchingFrames.length > 12 ? ' (top 12 shown)' : ''
+                        }`
+                      : `${DISCOVER_FRAME_TEMPLATES.length} total`}
                   </span>
                 </div>
 
@@ -196,7 +209,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                       No frames matched “{query}”
                     </p>
                     <p className="font-body text-xs text-[#261B1D]/60 mt-1">
-                      Try “Birthday”, “Saree”, “Polaroid”, or “Film”.
+                      Try “Korean Aesthetic”, “Coquette”, “Torn Paper”, “Saree”, or “Vinyl”.
                     </p>
                   </div>
                 ) : (

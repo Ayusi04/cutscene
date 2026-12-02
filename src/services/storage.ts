@@ -14,10 +14,10 @@ const DEFAULT_MUSIC_PREFS: MusicPreferences = {
 };
 
 const DEFAULT_FAVOURITES = [
-  'df-bday-coquette-scrapbook',
-  'df-ethnic-vintage-saree',
-  'df-dreamy-paris-monograph',
-  'df-travel-35mm-frame',
+  'df-birthday-celebration-blush-gingham-cake',
+  'df-saree-ethnic-looks-saree-heirloom-plate',
+  'df-pinterest-girl-paris-sunlit-monograph',
+  'df-korean-aesthetic-seoul-matcha-minimal',
 ];
 
 function safeRead<T>(key: string, fallback: T): T {

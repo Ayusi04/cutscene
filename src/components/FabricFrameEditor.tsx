@@ -1,11 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Canvas,
+  Circle,
   FabricImage,
   FabricObject,
   IText,
+  Line,
+  Path,
   Pattern,
+  Polygon,
   Rect,
+  filters,
   loadSVGFromString,
   util,
 } from 'fabric';
@@ -17,14 +22,19 @@ import {
   Download,
   ExternalLink,
   Eye,
+  FlipHorizontal,
   ImagePlus,
   Loader2,
   Music,
+  Plus,
   Redo2,
   RefreshCw,
   RotateCw,
   Save,
+  Sliders,
   Sparkles,
+  Trash2,
+  Type,
   Undo2,
   Upload,
   X,
@@ -32,10 +42,12 @@ import {
 import {
   DiscoverFrameTemplate,
   FrameBackgroundPattern,
+  FrameSlotShape,
   StickerId,
   StoryAssistResult,
   StudioCreation,
 } from '../types/cutscene';
+import { STICKER_OPTIONS } from '../data/discoverFrames';
 import { fetchFrameStoryAssist } from '../services/sceneApi';
 import { fileToDataUrl, triggerDownload } from '../utils/canvasExport';
 
@@ -48,6 +60,7 @@ interface FabricFrameEditorProps {
 }
 
 type EditorTab = 'photo' | 'captions' | 'songs';
+type PhotoFilterId = 'natural' | 'warm-film' | 'soft-pastel' | 'bw-editorial' | 'vintage-sepia';
 
 interface SlotTransformState {
   imageUrl: string;
@@ -55,6 +68,8 @@ interface SlotTransformState {
   offsetY: number;
   zoom: number;
   angle: number;
+  flipX?: boolean;
+  filter?: PhotoFilterId;
 }
 
 interface OverlayTextItem {
@@ -82,14 +97,46 @@ interface EditorSnapshot {
   stickers: OverlayStickerItem[];
 }
 
+const FONT_STYLE_OPTIONS = [
+  { label: 'Editorial Serif', value: 'Playfair Display' },
+  { label: 'Handwritten Italic', value: 'Cormorant Garamond' },
+  { label: 'Clean Body', value: 'DM Sans' },
+  { label: 'Tracking Sans', value: 'Manrope' },
+];
+
+const TEXT_COLOR_SWATCHES = [
+  '#261B1D',
+  '#572632',
+  '#C58D98',
+  '#FAF4F0',
+  '#E8D7C9',
+  '#FFFFFF',
+];
+
+const FILTER_OPTIONS: { id: PhotoFilterId; label: string }[] = [
+  { id: 'natural', label: 'Natural' },
+  { id: 'warm-film', label: 'Warm Film' },
+  { id: 'soft-pastel', label: 'Soft Pastel' },
+  { id: 'bw-editorial', label: 'Editorial B&W' },
+  { id: 'vintage-sepia', label: 'Vintage Sepia' },
+];
+
 const STICKER_SVGS: Record<StickerId, string> = {
   bow: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48"><path d="M32 24C22 10 8 10 8 20C8 29 22 28 32 24ZM32 24C42 10 56 10 56 20C56 29 42 28 32 24Z" fill="#EBC9CD" stroke="#572632" stroke-width="2"/><path d="M29 26L20 43M35 26L44 43" stroke="#572632" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="24" r="4" fill="#FAF4F0" stroke="#572632" stroke-width="2"/></svg>`,
   flower: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><circle cx="28" cy="14" r="7" fill="#EBC9CD" stroke="#261B1D" stroke-width="1.6"/><circle cx="40" cy="24" r="7" fill="#E8D7C9" stroke="#261B1D" stroke-width="1.6"/><circle cx="35" cy="38" r="7" fill="#EBC9CD" stroke="#261B1D" stroke-width="1.6"/><circle cx="21" cy="38" r="7" fill="#E8D7C9" stroke="#261B1D" stroke-width="1.6"/><circle cx="16" cy="24" r="7" fill="#EBC9CD" stroke="#261B1D" stroke-width="1.6"/><circle cx="28" cy="27" r="5" fill="#C58D98" stroke="#261B1D" stroke-width="1.6"/></svg>`,
   stamp: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 52"><rect x="4" y="4" width="56" height="44" rx="2" fill="#FAF4F0" stroke="#572632" stroke-width="1.6" stroke-dasharray="4 2"/><rect x="9" y="9" width="46" height="34" fill="#E8D7C9"/><path d="M14 33C20 26 26 26 32 33C38 24 44 24 50 31" stroke="#572632" stroke-width="1.5" stroke-linecap="round"/><circle cx="43" cy="18" r="3.5" fill="#EBC9CD" stroke="#572632" stroke-width="1.3"/></svg>`,
-  'film-date': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 28"><rect x="1" y="1" width="108" height="26" rx="4" fill="#261B1D" fill-opacity="0.88"/><text x="55" y="18" text-anchor="middle" font-family="monospace" font-size="13" fill="#E8D7C9">’26 12 02</text></svg>`,
+  'film-date': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 28"><rect x="1" y="1" width="108" height="26" rx="4" fill="#261B1D" fill-opacity="0.88"/><text x="55" y="18" text-anchor="middle" font-family="monospace" font-size="13" fill="#E8D7C9">’98 08 14</text></svg>`,
   'wax-seal': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><circle cx="28" cy="28" r="20" fill="#C58D98" stroke="#572632" stroke-width="1.6"/><circle cx="28" cy="28" r="12" fill="none" stroke="#FAF4F0" stroke-width="1.3"/><path d="M28 21V35M23 28H33" stroke="#FAF4F0" stroke-width="1.4" stroke-linecap="round"/></svg>`,
   starlight: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M24 4L27.5 20.5L44 24L27.5 27.5L24 44L20.5 27.5L4 24L20.5 20.5L24 4Z" fill="#E8D7C9" stroke="#572632" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+  'tape-pink': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 24"><path d="M4 3L68 2L65 21L2 20L4 3Z" fill="#EBC9CD" fill-opacity="0.85" stroke="#C58D98" stroke-width="1.2"/></svg>`,
+  'music-note': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M19 34V12L38 8V30" stroke="#572632" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14.5" cy="35.5" r="4.5" fill="#EBC9CD" stroke="#572632" stroke-width="1.6"/><circle cx="33.5" cy="31.5" r="4.5" fill="#EBC9CD" stroke="#572632" stroke-width="1.6"/></svg>`,
+  shell: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 48"><path d="M28 10C15 10 7 20 11 32L20 39H36L45 32C49 20 41 10 28 10Z" fill="#FAF4F0" stroke="#572632" stroke-width="1.6" stroke-linejoin="round"/><path d="M28 10V39M20 13L24 39M36 13L32 39" stroke="#C58D98" stroke-width="1.3"/></svg>`,
+  'coffee-cup': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 48"><path d="M12 18H38V28C38 34 33 38 25 38C17 38 12 34 12 28V18Z" fill="#FAF4F0" stroke="#572632" stroke-width="1.6"/><path d="M38 20H43C45.5 20 47 22 47 24.5C47 27 45.5 29 43 29H38" stroke="#572632" stroke-width="1.6"/><path d="M9 41H41" stroke="#572632" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  'heart-doodle': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 44"><path d="M24 39C24 39 7 28 7 16.5C7 11.5 11 8 15.5 8C19 8 22 10 24 13C26 10 29 8 32.5 8C37 8 41 11.5 41 16.5C41 28 24 39 24 39Z" fill="#EBC9CD" stroke="#572632" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+  butterfly: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 48"><path d="M28 22C21 10 8 9 9 19C10 26 20 27 28 24C21 28 14 34 18 39C22 43 27 36 28 29C29 36 34 43 38 39C42 34 35 28 28 24C36 27 46 26 47 19C48 9 35 10 28 22Z" fill="#EBC9CD" stroke="#572632" stroke-width="1.5" stroke-linejoin="round"/><path d="M28 16V35" stroke="#572632" stroke-width="1.6" stroke-linecap="round"/></svg>`,
 };
+
+const VALID_STICKER_IDS = new Set<string>(Object.keys(STICKER_SVGS));
 
 function createInitialSnapshot(
   template: DiscoverFrameTemplate,
@@ -106,6 +153,8 @@ function createInitialSnapshot(
       offsetY: 0,
       zoom: 1,
       angle: s.rotation || 0,
+      flipX: false,
+      filter: 'natural',
     };
   });
 
@@ -128,9 +177,7 @@ function createInitialSnapshot(
 
   const stickers: OverlayStickerItem[] = template.decorations
     .filter((d): d is typeof d & { type: StickerId } =>
-      ['bow', 'flower', 'stamp', 'film-date', 'wax-seal', 'starlight'].includes(
-        d.type
-      )
+      VALID_STICKER_IDS.has(d.type)
     )
     .map((d, idx) => ({
       id: `st-${idx}`,
@@ -150,6 +197,21 @@ function createPatternTile(
 ): Pattern | string {
   if (pattern === 'solid' || pattern === 'film-dark') {
     return pattern === 'film-dark' ? '#261B1D' : baseColor;
+  }
+
+  if (pattern === 'sunset-gradient') {
+    const gradTile = document.createElement('canvas');
+    gradTile.width = 400;
+    gradTile.height = 500;
+    const gctx = gradTile.getContext('2d');
+    if (!gctx) return baseColor;
+    const grad = gctx.createLinearGradient(0, 0, 400, 500);
+    grad.addColorStop(0, '#F4EAD0');
+    grad.addColorStop(0.55, '#F2D8DA');
+    grad.addColorStop(1, '#DDB7BF');
+    gctx.fillStyle = grad;
+    gctx.fillRect(0, 0, 400, 500);
+    return new Pattern({ source: gradTile, repeat: 'repeat' });
   }
 
   const tile = document.createElement('canvas');
@@ -180,6 +242,19 @@ function createPatternTile(
         ctx.fillRect(x, y, 1.5, 1.5);
       }
     }
+  } else if (pattern === 'linen-warm') {
+    ctx.fillStyle = 'rgba(38, 27, 29, 0.03)';
+    ctx.fillRect(0, 0, 40, 1);
+    ctx.fillRect(0, 0, 1, 40);
+  } else if (pattern === 'grid-notebook') {
+    ctx.strokeStyle = 'rgba(87, 38, 50, 0.09)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(40, 0);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 40);
+    ctx.stroke();
   } else if (pattern === 'floral-wash') {
     ctx.fillStyle = 'rgba(235, 201, 205, 0.25)';
     ctx.beginPath();
@@ -188,6 +263,138 @@ function createPatternTile(
   }
 
   return new Pattern({ source: tile, repeat: 'repeat' });
+}
+
+function buildTornPolygonPoints(
+  cx: number,
+  cy: number,
+  w: number,
+  h: number
+): { x: number; y: number }[] {
+  const left = cx - w / 2;
+  const top = cy - h / 2;
+  const pts: { x: number; y: number }[] = [];
+  const stepsX = 12;
+  const stepsY = 14;
+  const jitter = Math.min(w, h) * 0.018;
+
+  for (let i = 0; i <= stepsX; i++) {
+    pts.push({
+      x: left + (w * i) / stepsX,
+      y: top + (i % 2 === 0 ? jitter : 0),
+    });
+  }
+  for (let i = 1; i <= stepsY; i++) {
+    pts.push({
+      x: left + w - (i % 2 === 0 ? jitter : 0),
+      y: top + (h * i) / stepsY,
+    });
+  }
+  for (let i = stepsX - 1; i >= 0; i--) {
+    pts.push({
+      x: left + (w * i) / stepsX,
+      y: top + h - (i % 2 === 0 ? jitter : 0),
+    });
+  }
+  for (let i = stepsY - 1; i >= 1; i--) {
+    pts.push({
+      x: left + (i % 2 === 0 ? jitter : 0),
+      y: top + (h * i) / stepsY,
+    });
+  }
+  return pts;
+}
+
+function buildArchPathString(cx: number, cy: number, w: number, h: number): string {
+  const left = cx - w / 2;
+  const right = cx + w / 2;
+  const top = cy - h / 2;
+  const bottom = cy + h / 2;
+  const archR = w / 2;
+  const archStartY = top + archR * 0.9;
+  return `M ${left} ${bottom} L ${left} ${archStartY} Q ${left} ${top} ${cx} ${top} Q ${right} ${top} ${right} ${archStartY} L ${right} ${bottom} Z`;
+}
+
+function createShapeObject(
+  shape: FrameSlotShape | undefined,
+  cx: number,
+  cy: number,
+  w: number,
+  h: number,
+  angle: number,
+  fill: string,
+  stroke?: string,
+  strokeWidth = 0,
+  absolutePositioned = false
+): FabricObject {
+  const common = {
+    originX: 'center' as const,
+    originY: 'center' as const,
+    angle,
+    fill,
+    stroke,
+    strokeWidth,
+    selectable: false,
+    evented: false,
+    ...(absolutePositioned ? { absolutePositioned: true } : {}),
+  };
+
+  if (shape === 'circle') {
+    return new Circle({
+      ...common,
+      left: cx,
+      top: cy,
+      radius: Math.min(w, h) / 2,
+    });
+  }
+
+  if (shape === 'arch') {
+    return new Path(buildArchPathString(cx, cy, w, h), {
+      ...common,
+      left: cx,
+      top: cy,
+    });
+  }
+
+  if (shape === 'torn') {
+    return new Polygon(buildTornPolygonPoints(cx, cy, w, h), {
+      ...common,
+      left: cx,
+      top: cy,
+    });
+  }
+
+  const radius = shape === 'rounded' ? 22 : 4;
+  return new Rect({
+    ...common,
+    left: cx,
+    top: cy,
+    width: w,
+    height: h,
+    rx: radius,
+    ry: radius,
+  });
+}
+
+function applyPhotoFilter(img: FabricImage, filterId?: PhotoFilterId) {
+  if (!filterId || filterId === 'natural') return;
+  const nextFilters = [];
+  if (filterId === 'warm-film') {
+    nextFilters.push(new filters.Kodachrome());
+    nextFilters.push(new filters.Brightness({ brightness: 0.03 }));
+  } else if (filterId === 'soft-pastel') {
+    nextFilters.push(new filters.Brightness({ brightness: 0.06 }));
+    nextFilters.push(new filters.Contrast({ contrast: -0.06 }));
+    nextFilters.push(new filters.Saturation({ saturation: -0.14 }));
+  } else if (filterId === 'bw-editorial') {
+    nextFilters.push(new filters.Grayscale());
+    nextFilters.push(new filters.Contrast({ contrast: 0.1 }));
+  } else if (filterId === 'vintage-sepia') {
+    nextFilters.push(new filters.Sepia());
+    nextFilters.push(new filters.Contrast({ contrast: -0.04 }));
+  }
+  img.filters = nextFilters;
+  img.applyFilters();
 }
 
 export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
@@ -204,7 +411,6 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
   const logicalW = template.canvasDimensions.width;
   const logicalH = template.canvasDimensions.height;
 
-  // Responsive display scale so mobile and desktop stay crisp without overflow
   const [viewportWidth, setViewportWidth] = useState<number>(() =>
     typeof window !== 'undefined' ? window.innerWidth : 1024
   );
@@ -217,7 +423,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
 
   const displayScale = useMemo(() => {
     const maxW = viewportWidth < 640 ? Math.min(320, viewportWidth - 72) : 410;
-    const maxH = viewportWidth < 640 ? 440 : 530;
+    const maxH = viewportWidth < 640 ? 440 : 540;
     return Math.min(maxW / logicalW, maxH / logicalH);
   }, [logicalW, logicalH, viewportWidth]);
 
@@ -231,15 +437,21 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
   const [selectedSlotId, setSelectedSlotId] = useState<string>(
     template.slots[0]?.id || ''
   );
+  const [selectedTextIdx, setSelectedTextIdx] = useState<number>(0);
+  const [showTextStyleTools, setShowTextStyleTools] = useState<boolean>(false);
+  const [isDraggingFile, setIsDraggingFile] = useState<boolean>(false);
 
-  // Auto-fetched AI Captions & Songs
   const [storyAssist, setStoryAssist] = useState<StoryAssistResult | null>(null);
   const [assistLoading, setAssistLoading] = useState<boolean>(false);
   const [assistError, setAssistError] = useState<string | null>(null);
   const [selectedSong, setSelectedSong] = useState<{
     title: string;
     artist: string;
-  } | null>(null);
+  } | null>(
+    template.musicMeta
+      ? { title: template.musicMeta.songTitle, artist: template.musicMeta.artist }
+      : null
+  );
   const [selectedCaption, setSelectedCaption] = useState<string>('');
   const [copiedCaption, setCopiedCaption] = useState<string | null>(null);
 
@@ -255,7 +467,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
         const base = prevHist[historyIdx] || prevHist[0];
         const next = updater(base);
         const sliced = prevHist.slice(0, historyIdx + 1);
-        const updated = [...sliced, next].slice(-20);
+        const updated = [...sliced, next].slice(-24);
         setHistoryIdx(updated.length - 1);
         return updated;
       });
@@ -266,7 +478,6 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
   const canUndo = historyIdx > 0;
   const canRedo = historyIdx < history.length - 1;
 
-  // Automatically fetch AI captions & songs from the selected frame aesthetic
   const loadCaptionsAndSongs = useCallback(async () => {
     setAssistLoading(true);
     setAssistError(null);
@@ -278,7 +489,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
         description: template.description,
       });
       setStoryAssist(data);
-      if (data.songs[0]) {
+      if (data.songs[0] && !template.musicMeta) {
         setSelectedSong({
           title: data.songs[0].title,
           artist: data.songs[0].artist,
@@ -302,7 +513,6 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
     loadCaptionsAndSongs();
   }, [loadCaptionsAndSongs]);
 
-  // Initialize Fabric.js Canvas
   useEffect(() => {
     if (!canvasDomRef.current) return;
     const canvas = new Canvas(canvasDomRef.current, {
@@ -318,7 +528,6 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
     };
   }, [logicalW, logicalH]);
 
-  // Sync EditorSnapshot -> Fabric.js Canvas
   useEffect(() => {
     const canvas = fabricRef.current;
     if (!canvas) return;
@@ -350,10 +559,10 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
         );
       }
 
-      if (
+      const isFilm =
         template.layoutType === 'film-strip' ||
-        template.background.pattern === 'film-dark'
-      ) {
+        template.background.pattern === 'film-dark';
+      if (isFilm) {
         for (let i = 0; i < 12; i++) {
           const y = 32 + i * ((logicalH - 64) / 11);
           canvas.add(
@@ -385,6 +594,45 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
         }
       }
 
+      if (template.overlayStyle === 'floral-border') {
+        canvas.add(
+          new Rect({
+            left: 22,
+            top: 22,
+            width: logicalW - 44,
+            height: logicalH - 44,
+            rx: 14,
+            ry: 14,
+            fill: 'transparent',
+            stroke: 'rgba(197, 141, 152, 0.55)',
+            strokeWidth: 2,
+            selectable: false,
+            evented: false,
+          })
+        );
+      }
+
+      if (template.overlayStyle === 'editorial-stripe') {
+        canvas.add(
+          new Line([36, logicalH * 0.135, logicalW - 36, logicalH * 0.135], {
+            stroke: template.background.borderColor,
+            strokeWidth: 1.5,
+            opacity: 0.4,
+            selectable: false,
+            evented: false,
+          })
+        );
+        canvas.add(
+          new Line([36, logicalH * 0.875, logicalW - 36, logicalH * 0.875], {
+            stroke: template.background.borderColor,
+            strokeWidth: 1.5,
+            opacity: 0.4,
+            selectable: false,
+            evented: false,
+          })
+        );
+      }
+
       for (const slot of template.slots) {
         if (cancelled) return;
         const slotState = currentState.slots[slot.id];
@@ -397,35 +645,35 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
         const matPad = template.background.innerSpacing;
 
         canvas.add(
-          new Rect({
-            left: cx,
-            top: cy,
-            width: sw,
-            height: sh,
-            originX: 'center',
-            originY: 'center',
-            angle: slot.rotation || 0,
-            fill: '#FFFFFF',
-            stroke: 'rgba(38, 27, 29, 0.12)',
-            strokeWidth: 1,
-            selectable: false,
-            evented: false,
-          })
+          createShapeObject(
+            slot.shape,
+            cx,
+            cy,
+            sw,
+            sh,
+            slot.rotation || 0,
+            '#FFFFFF',
+            'rgba(38, 27, 29, 0.14)',
+            1.5,
+            false
+          )
         );
 
         const innerW = Math.max(20, sw - matPad * 2);
         const innerH = Math.max(20, sh - matPad * 2);
 
-        const clipRect = new Rect({
-          left: cx,
-          top: cy,
-          width: innerW,
-          height: innerH,
-          originX: 'center',
-          originY: 'center',
-          angle: slot.rotation || 0,
-          absolutePositioned: true,
-        });
+        const clipShape = createShapeObject(
+          slot.shape,
+          cx,
+          cy,
+          innerW,
+          innerH,
+          slot.rotation || 0,
+          '#000000',
+          undefined,
+          0,
+          true
+        );
 
         try {
           const img = await FabricImage.fromURL(slotState.imageUrl, {
@@ -438,6 +686,8 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             innerH / (img.height || 1)
           );
 
+          applyPhotoFilter(img, slotState.filter);
+
           img.set({
             left: cx + slotState.offsetX,
             top: cy + slotState.offsetY,
@@ -446,7 +696,8 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             scaleX: baseScale * slotState.zoom,
             scaleY: baseScale * slotState.zoom,
             angle: slotState.angle,
-            clipPath: clipRect,
+            flipX: Boolean(slotState.flipX),
+            clipPath: clipShape,
             hasRotatingPoint: true,
             cornerColor: '#572632',
             cornerStrokeColor: '#FAF4F0',
@@ -462,25 +713,143 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
           };
 
           canvas.add(img);
+
+          if (slot.shape === 'circle' && template.layoutType === 'music-card') {
+            canvas.add(
+              new Circle({
+                left: cx,
+                top: cy,
+                radius: 12,
+                originX: 'center',
+                originY: 'center',
+                fill: '#FAF4F0',
+                stroke: '#572632',
+                strokeWidth: 3,
+                selectable: false,
+                evented: false,
+              })
+            );
+          }
         } catch {
           canvas.add(
-            new Rect({
-              left: cx,
-              top: cy,
-              width: innerW,
-              height: innerH,
-              originX: 'center',
-              originY: 'center',
-              fill: '#EBC9CD',
-              selectable: false,
-            })
+            createShapeObject(
+              slot.shape,
+              cx,
+              cy,
+              innerW,
+              innerH,
+              slot.rotation || 0,
+              '#EBC9CD',
+              undefined,
+              0,
+              false
+            )
           );
         }
+      }
+
+      if (template.overlayStyle === 'frosted-caption') {
+        const isDark = template.background.pattern === 'film-dark';
+        canvas.add(
+          new Rect({
+            left: logicalW / 2,
+            top: logicalH * 0.885,
+            width: logicalW * 0.88,
+            height: logicalH * 0.165,
+            rx: 22,
+            ry: 22,
+            originX: 'center',
+            originY: 'center',
+            fill: isDark ? 'rgba(38, 27, 29, 0.72)' : 'rgba(255, 255, 255, 0.78)',
+            stroke: isDark ? 'rgba(250, 244, 240, 0.2)' : 'rgba(232, 215, 201, 0.9)',
+            strokeWidth: 2,
+            selectable: false,
+            evented: false,
+          })
+        );
+      }
+
+      if (template.overlayStyle === 'music-player') {
+        const barW = logicalW * 0.74;
+        const barY = logicalH * 0.895;
+        canvas.add(
+          new Rect({
+            left: logicalW / 2,
+            top: barY,
+            width: barW,
+            height: 6,
+            rx: 3,
+            ry: 3,
+            originX: 'center',
+            originY: 'center',
+            fill: 'rgba(197, 141, 152, 0.35)',
+            selectable: false,
+            evented: false,
+          })
+        );
+        canvas.add(
+          new Rect({
+            left: logicalW / 2 - barW * 0.28,
+            top: barY,
+            width: barW * 0.44,
+            height: 6,
+            rx: 3,
+            ry: 3,
+            originX: 'center',
+            originY: 'center',
+            fill: '#572632',
+            selectable: false,
+            evented: false,
+          })
+        );
+        canvas.add(
+          new Circle({
+            left: logicalW / 2,
+            top: logicalH * 0.938,
+            radius: 17,
+            originX: 'center',
+            originY: 'center',
+            fill: '#572632',
+            selectable: false,
+            evented: false,
+          })
+        );
+      }
+
+      if (
+        template.cameraEffect === 'viewfinder' ||
+        template.cameraEffect === 'camcorder'
+      ) {
+        const pad = 28;
+        const len = 28;
+        const bottomPad = 110;
+        const strokeColor = 'rgba(250, 244, 240, 0.85)';
+        const lines: [number, number, number, number][] = [
+          [pad, pad, pad + len, pad],
+          [pad, pad, pad, pad + len],
+          [logicalW - pad, pad, logicalW - pad - len, pad],
+          [logicalW - pad, pad, logicalW - pad, pad + len],
+          [pad, logicalH - bottomPad, pad + len, logicalH - bottomPad],
+          [pad, logicalH - bottomPad, pad, logicalH - bottomPad - len],
+          [logicalW - pad, logicalH - bottomPad, logicalW - pad - len, logicalH - bottomPad],
+          [logicalW - pad, logicalH - bottomPad, logicalW - pad, logicalH - bottomPad - len],
+        ];
+        lines.forEach((pts) =>
+          canvas.add(
+            new Line(pts, {
+              stroke: strokeColor,
+              strokeWidth: 3,
+              selectable: false,
+              evented: false,
+            })
+          )
+        );
       }
 
       for (const st of currentState.stickers) {
         if (cancelled) return;
         const svgStr = STICKER_SVGS[st.stickerId];
+        if (!svgStr) continue;
         try {
           const parsed = await loadSVGFromString(svgStr);
           if (cancelled) return;
@@ -493,15 +862,20 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             top: st.y * logicalH,
             originX: 'center',
             originY: 'center',
-            scaleX: (st.scale || 1) * 1.45,
-            scaleY: (st.scale || 1) * 1.45,
+            scaleX: (st.scale || 1) * 1.4,
+            scaleY: (st.scale || 1) * 1.4,
             angle: st.angle || 0,
-            selectable: false,
-            evented: false,
+            cornerColor: '#572632',
+            borderColor: '#572632',
+            transparentCorners: false,
           });
+          (group as FabricObject & { data?: Record<string, unknown> }).data = {
+            kind: 'sticker',
+            stickerItemId: st.id,
+          };
           canvas.add(group);
         } catch {
-          // Ignore SVG load failure
+          // Ignore SVG load issue
         }
       }
 
@@ -536,7 +910,6 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
     };
   }, [currentState, logicalW, logicalH, template]);
 
-  // Listen to direct interactive Fabric drag / zoom / text edit
   useEffect(() => {
     const canvas = fabricRef.current;
     if (!canvas) return;
@@ -583,6 +956,22 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
               : t
           ),
         }));
+      } else if (data.kind === 'sticker' && typeof data.stickerItemId === 'string') {
+        const stickerId = data.stickerItemId;
+        commitState((prev) => ({
+          ...prev,
+          stickers: prev.stickers.map((s) =>
+            s.id === stickerId
+              ? {
+                  ...s,
+                  x: (target.left || 0) / logicalW,
+                  y: (target.top || 0) / logicalH,
+                  scale: Number(((target.scaleX || 1.4) / 1.4).toFixed(2)),
+                  angle: Math.round(target.angle || 0),
+                }
+              : s
+          ),
+        }));
       }
     };
 
@@ -612,17 +1001,16 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
   }, [commitState, logicalW, logicalH]);
 
   const activeSlotState = currentState.slots[selectedSlotId];
+  const activeTextItem = currentState.texts[selectedTextIdx] || currentState.texts[0];
 
-  const handleUploadSingleSlot = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !selectedSlotId) return;
+  const applyUploadedFileToSlot = async (file: File, targetSlotId: string) => {
     const dataUrl = await fileToDataUrl(file);
     commitState((prev) => ({
       ...prev,
       slots: {
         ...prev.slots,
-        [selectedSlotId]: {
-          ...prev.slots[selectedSlotId],
+        [targetSlotId]: {
+          ...prev.slots[targetSlotId],
           imageUrl: dataUrl,
           offsetX: 0,
           offsetY: 0,
@@ -630,6 +1018,12 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
         },
       },
     }));
+  };
+
+  const handleUploadSingleSlot = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !selectedSlotId) return;
+    await applyUploadedFileToSlot(file, selectedSlotId);
     e.target.value = '';
   };
 
@@ -658,23 +1052,78 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
     e.target.value = '';
   };
 
-  const exportCanvasDataUrl = (): string => {
+  const handleCanvasDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDraggingFile(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file && file.type.startsWith('image/') && selectedSlotId) {
+      await applyUploadedFileToSlot(file, selectedSlotId);
+    }
+  };
+
+  const handleAddSticker = (stickerId: StickerId) => {
+    commitState((prev) => ({
+      ...prev,
+      stickers: [
+        ...prev.stickers,
+        {
+          id: `st-${Date.now()}`,
+          stickerId,
+          x: 0.2 + Math.random() * 0.6,
+          y: 0.2 + Math.random() * 0.55,
+          scale: 0.95,
+          angle: Math.round((Math.random() - 0.5) * 20),
+        },
+      ],
+    }));
+  };
+
+  const handleAddCaptionLine = () => {
+    commitState((prev) => {
+      const nextIdx = prev.texts.length;
+      setSelectedTextIdx(nextIdx);
+      return {
+        ...prev,
+        texts: [
+          ...prev.texts,
+          {
+            id: `txt-${Date.now()}`,
+            text: 'my little memory',
+            x: 0.5,
+            y: 0.82,
+            fontFamily: 'Cormorant Garamond',
+            fontSize: 34,
+            color: '#261B1D',
+          },
+        ],
+      };
+    });
+  };
+
+  const exportCanvasDataUrl = (format: 'png' | 'jpeg' = 'png'): string => {
     const canvas = fabricRef.current;
     if (!canvas) return '';
     canvas.discardActiveObject();
     canvas.renderAll();
-    return canvas.toDataURL({ format: 'png', multiplier: 2 });
+    return canvas.toDataURL({
+      format,
+      quality: format === 'jpeg' ? 0.96 : 1,
+      multiplier: 2,
+    });
   };
 
-  const handleExportPng = () => {
-    const dataUrl = exportCanvasDataUrl();
+  const handleExport = (format: 'png' | 'jpeg') => {
+    const dataUrl = exportCanvasDataUrl(format);
     if (dataUrl) {
-      triggerDownload(dataUrl, `cutscene-${template.id}.png`);
+      triggerDownload(
+        dataUrl,
+        `cutscene-${template.id}.${format === 'jpeg' ? 'jpg' : 'png'}`
+      );
     }
   };
 
   const handleSaveCreation = () => {
-    const dataUrl = exportCanvasDataUrl();
+    const dataUrl = exportCanvasDataUrl('png');
     if (!dataUrl) return;
     onSaveCreation({
       id: `creation-${Date.now()}`,
@@ -698,7 +1147,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
   };
 
   const handleOpenLivePreview = () => {
-    const dataUrl = exportCanvasDataUrl();
+    const dataUrl = exportCanvasDataUrl('png');
     if (dataUrl) {
       setPreviewUrl(dataUrl);
     }
@@ -769,7 +1218,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E8D7C9]/75 text-[#261B1D] font-ui text-xs font-semibold hover:bg-[#E8D7C9] cursor-pointer"
           >
             <Eye className="w-3.5 h-3.5 text-[#572632]" />
-            <span>Live Preview</span>
+            <span>Preview</span>
           </button>
           <button
             type="button"
@@ -785,19 +1234,38 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
           </button>
           <button
             type="button"
-            onClick={handleExportPng}
+            onClick={() => handleExport('png')}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold hover:bg-[#572632]/90 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download PNG</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleExport('jpeg')}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] font-ui text-xs font-semibold hover:border-[#572632]/40 cursor-pointer"
+          >
+            <span>JPG</span>
           </button>
         </div>
       </div>
 
       {/* Main Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 pt-6 items-start">
-        {/* Left: Live Frame Canvas */}
-        <div className="lg:col-span-6 bg-[#FFFFFF] rounded-3xl border border-[#E8D7C9] p-4 sm:p-6 flex flex-col items-center shadow-[0_8px_28px_rgba(38,27,29,0.05)]">
+        {/* Left: Live Frame Canvas + Drag & Drop Zone */}
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDraggingFile(true);
+          }}
+          onDragLeave={() => setIsDraggingFile(false)}
+          onDrop={handleCanvasDrop}
+          className={`lg:col-span-6 bg-[#FFFFFF] rounded-3xl border p-4 sm:p-6 flex flex-col items-center shadow-[0_8px_28px_rgba(38,27,29,0.05)] transition-colors ${
+            isDraggingFile
+              ? 'border-[#572632] ring-2 ring-[#EBC9CD] bg-[#FAF4F0]'
+              : 'border-[#E8D7C9]'
+          }`}
+        >
           <div
             className="overflow-hidden rounded-xl shadow-[0_14px_34px_rgba(38,27,29,0.14)] border border-[#E8D7C9]/80"
             style={{
@@ -818,15 +1286,15 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
           </div>
 
           <p className="font-ui text-[11px] text-[#261B1D]/60 mt-3 text-center">
-            Drag your photo directly inside the frame to reposition it, or double-click any label to edit.
+            Drag & drop a photo onto the frame, drag inside to crop, or double-click any caption to edit.
           </p>
         </div>
 
-        {/* Right: Focused 3-Tab Studio (Your Photo · AI Captions · Song Matches) */}
+        {/* Right: Focused 3-Tab Studio */}
         <div className="lg:col-span-6 bg-[#FFFFFF] rounded-3xl border border-[#E8D7C9] p-5 sm:p-6 space-y-5 shadow-[0_8px_28px_rgba(38,27,29,0.04)]">
           <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9]">
             {[
-              { id: 'photo' as const, label: '1. Your Photo' },
+              { id: 'photo' as const, label: '1. Photo & Text' },
               { id: 'captions' as const, label: '2. AI Captions' },
               { id: 'songs' as const, label: '3. Song Matches' },
             ].map((t) => (
@@ -845,7 +1313,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             ))}
           </div>
 
-          {/* TAB 1: UPLOAD, REPOSITION, RESIZE & REPLACE PHOTO */}
+          {/* TAB 1: PHOTO UPLOAD, CROP/ZOOM/FILTER & TEXT/STICKER STYLING */}
           {activeTab === 'photo' && (
             <div className="space-y-5">
               <div className="flex flex-wrap gap-2.5">
@@ -918,9 +1386,48 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
 
               {activeSlotState && (
                 <div className="space-y-4 pt-3 border-t border-[#E8D7C9]">
+                  {/* Photo Mood Filter */}
+                  <div>
+                    <p className="font-ui text-xs font-semibold text-[#261B1D]/75 mb-2 flex items-center gap-1.5">
+                      <Sliders className="w-3.5 h-3.5 text-[#572632]" />
+                      <span>Photo Tone</span>
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {FILTER_OPTIONS.map((f) => {
+                        const active = (activeSlotState.filter || 'natural') === f.id;
+                        return (
+                          <button
+                            key={f.id}
+                            type="button"
+                            onClick={() =>
+                              commitState((prev) => ({
+                                ...prev,
+                                slots: {
+                                  ...prev.slots,
+                                  [selectedSlotId]: {
+                                    ...prev.slots[selectedSlotId],
+                                    filter: f.id,
+                                  },
+                                },
+                              }))
+                            }
+                            className={`px-2.5 py-1.5 rounded-lg font-ui text-[11px] font-semibold cursor-pointer transition-colors ${
+                              active
+                                ? 'bg-[#572632] text-[#FAF4F0]'
+                                : 'bg-[#FAF4F0] border border-[#E8D7C9] text-[#261B1D]/80 hover:border-[#C58D98]'
+                            }`}
+                          >
+                            {f.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Zoom / Crop */}
                   <label className="block">
                     <div className="flex justify-between text-xs font-ui text-[#261B1D]/75 mb-1">
-                      <span>Resize / Zoom</span>
+                      <span>Zoom & Crop</span>
                       <span className="tabular-nums">
                         {activeSlotState.zoom.toFixed(2)}x
                       </span>
@@ -928,7 +1435,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                     <input
                       type="range"
                       min={0.65}
-                      max={2.4}
+                      max={2.6}
                       step={0.05}
                       value={activeSlotState.zoom}
                       onChange={(e) => {
@@ -948,6 +1455,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                     />
                   </label>
 
+                  {/* Pan X / Pan Y */}
                   <div className="grid grid-cols-2 gap-4">
                     <label className="block">
                       <div className="flex justify-between text-xs font-ui text-[#261B1D]/75 mb-1">
@@ -956,8 +1464,8 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                       </div>
                       <input
                         type="range"
-                        min={-220}
-                        max={220}
+                        min={-240}
+                        max={240}
                         step={4}
                         value={activeSlotState.offsetX}
                         onChange={(e) => {
@@ -984,8 +1492,8 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                       </div>
                       <input
                         type="range"
-                        min={-220}
-                        max={220}
+                        min={-240}
+                        max={240}
                         step={4}
                         value={activeSlotState.offsetY}
                         onChange={(e) => {
@@ -1006,6 +1514,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                     </label>
                   </div>
 
+                  {/* Rotate, Flip, Reset */}
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
@@ -1036,10 +1545,36 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                             ...prev.slots,
                             [selectedSlotId]: {
                               ...prev.slots[selectedSlotId],
+                              flipX: !prev.slots[selectedSlotId].flipX,
+                            },
+                          },
+                        }))
+                      }
+                      className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border font-ui text-xs font-medium cursor-pointer ${
+                        activeSlotState.flipX
+                          ? 'bg-[#EBC9CD] border-[#C58D98] text-[#572632]'
+                          : 'bg-[#FAF4F0] border-[#E8D7C9] text-[#261B1D]'
+                      }`}
+                    >
+                      <FlipHorizontal className="w-3.5 h-3.5" />
+                      <span>Flip Mirror</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        commitState((prev) => ({
+                          ...prev,
+                          slots: {
+                            ...prev.slots,
+                            [selectedSlotId]: {
+                              ...prev.slots[selectedSlotId],
                               offsetX: 0,
                               offsetY: 0,
                               zoom: 1,
                               angle: 0,
+                              flipX: false,
+                              filter: 'natural',
                             },
                           },
                         }))
@@ -1048,29 +1583,42 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                     >
                       Center & Reset
                     </button>
-
-                    <button
-                      type="button"
-                      onClick={() => singleFileInputRef.current?.click()}
-                      className="px-3 py-2 rounded-xl bg-[#EBC9CD]/65 font-ui text-xs font-semibold text-[#572632] cursor-pointer"
-                    >
-                      Replace Photo
-                    </button>
                   </div>
                 </div>
               )}
 
-              {/* Quick Edit for Frame Margin Text */}
-              {currentState.texts.length > 0 && (
-                <div className="space-y-2.5 pt-4 border-t border-[#E8D7C9]">
-                  <p className="font-ui text-xs font-semibold text-[#261B1D]/75">
-                    Frame Label Text
+              {/* Frame Caption & Typography Controls */}
+              <div className="space-y-3 pt-4 border-t border-[#E8D7C9]">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-ui text-xs font-semibold text-[#261B1D]/75 flex items-center gap-1.5">
+                    <Type className="w-3.5 h-3.5 text-[#572632]" />
+                    <span>Frame Captions & Typography</span>
                   </p>
-                  {currentState.texts.map((txt, idx) => (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowTextStyleTools((s) => !s)}
+                      className="font-ui text-[11px] font-semibold text-[#572632] hover:underline cursor-pointer"
+                    >
+                      {showTextStyleTools ? 'Hide Styles' : 'Text Style'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleAddCaptionLine}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#FAF4F0] border border-[#E8D7C9] font-ui text-[11px] font-semibold text-[#261B1D] cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>Add Text</span>
+                    </button>
+                  </div>
+                </div>
+
+                {currentState.texts.map((txt, idx) => (
+                  <div key={txt.id} className="flex items-center gap-2">
                     <input
-                      key={txt.id}
                       type="text"
                       value={txt.text}
+                      onFocus={() => setSelectedTextIdx(idx)}
                       onChange={(e) => {
                         const val = e.target.value;
                         commitState((prev) => ({
@@ -1081,15 +1629,140 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                         }));
                       }}
                       aria-label={`Frame label ${idx + 1}`}
-                      className="w-full px-3.5 py-2 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] font-body text-sm text-[#261B1D] focus:outline-none focus:ring-2 focus:ring-[#572632]/25"
+                      className={`flex-1 px-3.5 py-2 rounded-xl bg-[#FAF4F0] border font-body text-sm text-[#261B1D] focus:outline-none focus:ring-2 focus:ring-[#572632]/25 ${
+                        selectedTextIdx === idx
+                          ? 'border-[#572632]'
+                          : 'border-[#E8D7C9]'
+                      }`}
                     />
-                  ))}
-                </div>
-              )}
+                    {currentState.texts.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedTextIdx(0);
+                          commitState((prev) => ({
+                            ...prev,
+                            texts: prev.texts.filter((_, i) => i !== idx),
+                          }));
+                        }}
+                        aria-label="Remove caption line"
+                        className="p-2 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] text-[#572632] hover:bg-[#EBC9CD]/40 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+
+                {showTextStyleTools && activeTextItem && (
+                  <div className="p-3.5 rounded-2xl bg-[#FAF4F0] border border-[#E8D7C9] space-y-3">
+                    <div>
+                      <p className="font-ui text-[11px] font-semibold text-[#261B1D]/70 mb-1.5">
+                        Font Family
+                      </p>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {FONT_STYLE_OPTIONS.map((font) => (
+                          <button
+                            key={font.value}
+                            type="button"
+                            onClick={() =>
+                              commitState((prev) => ({
+                                ...prev,
+                                texts: prev.texts.map((t, i) =>
+                                  i === selectedTextIdx
+                                    ? { ...t, fontFamily: font.value }
+                                    : t
+                                ),
+                              }))
+                            }
+                            className={`px-2.5 py-1.5 rounded-lg text-xs cursor-pointer transition-colors ${
+                              activeTextItem.fontFamily === font.value
+                                ? 'bg-[#572632] text-[#FAF4F0] font-semibold'
+                                : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]'
+                            }`}
+                          >
+                            {font.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-ui text-[11px] text-[#261B1D]/70 mr-1">
+                          Color:
+                        </span>
+                        {TEXT_COLOR_SWATCHES.map((hex) => (
+                          <button
+                            key={hex}
+                            type="button"
+                            onClick={() =>
+                              commitState((prev) => ({
+                                ...prev,
+                                texts: prev.texts.map((t, i) =>
+                                  i === selectedTextIdx ? { ...t, color: hex } : t
+                                ),
+                              }))
+                            }
+                            aria-label={`Set text color ${hex}`}
+                            className={`w-5 h-5 rounded-full border cursor-pointer ${
+                              activeTextItem.color === hex
+                                ? 'ring-2 ring-[#572632] ring-offset-1 border-[#261B1D]'
+                                : 'border-[#261B1D]/25'
+                            }`}
+                            style={{ backgroundColor: hex }}
+                          />
+                        ))}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span className="font-ui text-[11px] text-[#261B1D]/70">
+                          Size:
+                        </span>
+                        <input
+                          type="range"
+                          min={14}
+                          max={64}
+                          value={activeTextItem.fontSize}
+                          onChange={(e) => {
+                            const sz = Number(e.target.value);
+                            commitState((prev) => ({
+                              ...prev,
+                              texts: prev.texts.map((t, i) =>
+                                i === selectedTextIdx ? { ...t, fontSize: sz } : t
+                              ),
+                            }));
+                          }}
+                          className="w-24 accent-[#572632]"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Add Decorative Stickers */}
+                    <div className="pt-2 border-t border-[#E8D7C9]/70">
+                      <p className="font-ui text-[11px] font-semibold text-[#261B1D]/70 mb-1.5">
+                        Add Sticker (drag on canvas to place)
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {STICKER_OPTIONS.map((st) => (
+                          <button
+                            key={st.id}
+                            type="button"
+                            onClick={() => handleAddSticker(st.id)}
+                            className="px-2 py-1 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#C58D98] font-ui text-[10px] font-semibold text-[#261B1D] cursor-pointer"
+                          >
+                            + {st.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
-          {/* TAB 2: AUTO-GENERATED AI CAPTIONS (7 STYLES, ZERO PROMPT NEEDED) */}
+          {/* TAB 2: AUTO-GENERATED AI CAPTIONS (7 STYLES) */}
           {activeTab === 'captions' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
@@ -1098,7 +1771,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                     Captions for this frame
                   </h2>
                   <p className="font-body text-xs text-[#261B1D]/65">
-                    Auto-written from the {template.categories[0]} aesthetic—no prompt needed.
+                    Auto-written from the {template.categories[0]} aesthetic—apply to frame or copy.
                   </p>
                 </div>
                 <button
@@ -1165,28 +1838,45 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                             “{cap.text}”
                           </p>
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            navigator.clipboard?.writeText(cap.text);
-                            setCopiedCaption(cap.text);
-                            setTimeout(() => setCopiedCaption(null), 1500);
-                          }}
-                          aria-label={`Copy ${cap.style} caption`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#572632]/40 font-ui text-[11px] font-semibold text-[#261B1D] cursor-pointer shrink-0"
-                        >
-                          {isCopied ? (
-                            <>
-                              <Check className="w-3 h-3 text-[#572632]" />
-                              <span>Copied</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3 h-3" />
-                              <span>Copy</span>
-                            </>
-                          )}
-                        </button>
+                        <div className="flex flex-col gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedCaption(cap.text);
+                              commitState((prev) => ({
+                                ...prev,
+                                texts: prev.texts.map((t, i) =>
+                                  i === 0 ? { ...t, text: cap.text } : t
+                                ),
+                              }));
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-[#572632] text-[#FAF4F0] font-ui text-[10px] font-semibold cursor-pointer"
+                          >
+                            Use on Frame
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(cap.text);
+                              setCopiedCaption(cap.text);
+                              setTimeout(() => setCopiedCaption(null), 1500);
+                            }}
+                            aria-label={`Copy ${cap.style} caption`}
+                            className="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#572632]/40 font-ui text-[10px] font-semibold text-[#261B1D] cursor-pointer"
+                          >
+                            {isCopied ? (
+                              <>
+                                <Check className="w-3 h-3 text-[#572632]" />
+                                <span>Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" />
+                                <span>Copy</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
                       </div>
                     );
                   })}
@@ -1261,12 +1951,24 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                         <div className="flex items-start justify-between gap-3">
                           <button
                             type="button"
-                            onClick={() =>
+                            onClick={() => {
                               setSelectedSong({
                                 title: song.title,
                                 artist: song.artist,
-                              })
-                            }
+                              });
+                              if (template.layoutType === 'music-card') {
+                                commitState((prev) => ({
+                                  ...prev,
+                                  texts: prev.texts.map((t, i) =>
+                                    i === 0
+                                      ? { ...t, text: song.title }
+                                      : i === 1
+                                      ? { ...t, text: song.artist.toUpperCase() }
+                                      : t
+                                  ),
+                                }));
+                              }
+                            }}
                             className="text-left flex-1 cursor-pointer min-w-0"
                           >
                             <p className="font-ui text-[10px] font-semibold tracking-wider uppercase text-[#572632]">
@@ -1336,7 +2038,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
               </button>
             </div>
 
-            <div className="mx-auto w-full max-w-[290px] rounded-2xl bg-[#EBC9CD]/35 p-4 flex flex-col gap-3 border border-[#E8D7C9]">
+            <div className="mx-auto w-full max-w-[300px] rounded-2xl bg-[#EBC9CD]/35 p-4 flex flex-col gap-3 border border-[#E8D7C9]">
               {selectedSong && (
                 <div className="bg-[#FFFFFF]/90 rounded-xl px-3 py-2 flex items-center gap-2 text-[#261B1D] shadow-xs">
                   <Music className="w-3.5 h-3.5 text-[#572632] shrink-0" />
@@ -1349,7 +2051,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
               <img
                 src={previewUrl}
                 alt="Final framed picture preview"
-                className="w-full max-h-[400px] object-contain rounded-lg shadow-md"
+                className="w-full max-h-[410px] object-contain rounded-lg shadow-md"
               />
 
               {selectedCaption && (
@@ -1366,18 +2068,25 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                   handleSaveCreation();
                   setPreviewUrl(null);
                 }}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#EBC9CD] text-[#572632] font-ui text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#EBC9CD] text-[#572632] font-ui text-xs font-semibold cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Save Creation</span>
+                <span>Save</span>
               </button>
               <button
                 type="button"
-                onClick={() => triggerDownload(previewUrl, `cutscene-${template.id}.png`)}
+                onClick={() => handleExport('png')}
                 className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Download PNG</span>
+                <span>PNG</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleExport('jpeg')}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] font-ui text-xs font-semibold cursor-pointer"
+              >
+                <span>JPG</span>
               </button>
             </div>
           </div>

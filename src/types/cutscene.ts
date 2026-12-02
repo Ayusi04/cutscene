@@ -1,18 +1,35 @@
 export type NavPage = 'explore' | 'categories' | 'favourites' | 'creations';
 
 export type FrameCategoryId =
-  | 'Birthday'
-  | 'Ethnic'
-  | 'Pinterest Aesthetic'
-  | 'Soft & Romantic'
-  | 'Travel'
-  | 'Vintage'
-  | 'Film Camera'
-  | 'Photo Dump'
+  | 'Birthday & Celebration'
+  | 'Korean Aesthetic'
+  | 'Vintage & Retro'
+  | 'Pinterest Girl'
+  | 'Ethnic & Traditional'
+  | 'Saree & Ethnic Looks'
+  | 'Travel Diaries'
+  | 'Beach & Summer'
+  | 'Cafe & Coffee Dates'
+  | 'Soft Girl Aesthetic'
+  | 'Dark Academia'
+  | 'Coquette & Bows'
+  | 'Film Photography'
+  | 'Polaroid Collection'
+  | 'Scrapbook Frames'
+  | 'Magazine Covers'
+  | 'Minimal & Clean'
+  | 'Y2K Aesthetic'
+  | 'Dreamy & Romantic'
   | 'Best Friends'
-  | 'Minimal'
-  | 'Cute & Playful'
-  | 'Festive';
+  | 'Couple Memories'
+  | 'Mirror Selfies'
+  | 'College Diaries'
+  | 'Sunset & Golden Hour'
+  | 'Flower & Nature'
+  | 'Instagram Story Frames'
+  | 'Moodboard Frames'
+  | 'Collage Layouts'
+  | 'Music-inspired Frames';
 
 export interface FrameCategoryMeta {
   id: FrameCategoryId;
@@ -20,10 +37,12 @@ export interface FrameCategoryMeta {
   subtitle: string;
   coverImage: string;
   accentHex: string;
+  group: 'Celebrations & Style' | 'Aesthetics & Moods' | 'Formats & Storytelling';
 }
 
 export type FrameLayoutType =
   | 'polaroid'
+  | 'torn-paper'
   | 'film-strip'
   | 'scrapbook'
   | 'magazine'
@@ -31,7 +50,11 @@ export type FrameLayoutType =
   | 'postcard'
   | 'minimal'
   | 'editorial'
-  | 'grid';
+  | 'grid'
+  | 'story'
+  | 'music-card'
+  | 'camera-viewfinder'
+  | 'moodboard';
 
 export type FrameBackgroundPattern =
   | 'solid'
@@ -41,7 +64,26 @@ export type FrameBackgroundPattern =
   | 'film-dark'
   | 'kraft'
   | 'floral-wash'
-  | 'checker-y2k';
+  | 'checker-y2k'
+  | 'linen-warm'
+  | 'grid-notebook'
+  | 'sunset-gradient';
+
+export type FrameSlotShape = 'rect' | 'torn' | 'arch' | 'rounded' | 'circle';
+
+export type FrameCameraEffect =
+  | 'none'
+  | 'viewfinder'
+  | 'camcorder'
+  | 'film-leak'
+  | 'quartz-stamp';
+
+export type FrameOverlayStyle =
+  | 'none'
+  | 'frosted-caption'
+  | 'music-player'
+  | 'editorial-stripe'
+  | 'floral-border';
 
 export type StickerId =
   | 'bow'
@@ -49,7 +91,13 @@ export type StickerId =
   | 'stamp'
   | 'film-date'
   | 'wax-seal'
-  | 'starlight';
+  | 'starlight'
+  | 'tape-pink'
+  | 'music-note'
+  | 'shell'
+  | 'coffee-cup'
+  | 'heart-doodle'
+  | 'butterfly';
 
 export interface FrameSlotSpec {
   id: string;
@@ -60,6 +108,7 @@ export interface FrameSlotSpec {
   width: number;
   height: number;
   rotation?: number;
+  shape?: FrameSlotShape;
   sampleImage?: string;
 }
 
@@ -80,6 +129,7 @@ export interface FrameTextPlaceholder {
   fontSize: number;
   color: string;
   align?: 'left' | 'center' | 'right';
+  rotation?: number;
 }
 
 export interface DiscoverFrameTemplate {
@@ -107,6 +157,14 @@ export interface DiscoverFrameTemplate {
   };
   decorations: FrameDecorationSpec[];
   textPlaceholders: FrameTextPlaceholder[];
+  cameraEffect?: FrameCameraEffect;
+  overlayStyle?: FrameOverlayStyle;
+  musicMeta?: {
+    songTitle: string;
+    artist: string;
+    timestamp?: string;
+  };
+  collectionTag?: string;
   trending: boolean;
   popularity: number;
   savedCount: number;
@@ -168,4 +226,3 @@ export interface MusicPreferences {
   volume: number;
   isMuted: boolean;
 }
-

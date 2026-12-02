@@ -9,17 +9,27 @@ import {
 } from 'motion/react';
 import {
   ArrowRight,
+  ChevronDown,
+  ChevronUp,
   Flame,
+  Grid,
   Search,
   Shuffle,
+  Sparkles,
   X,
 } from 'lucide-react';
 import {
   DISCOVER_FRAME_TEMPLATES,
   FRAME_CATEGORY_LIST,
   SCENE_IMAGES,
+  TRENDING_COLLECTIONS,
 } from '../data/discoverFrames';
-import { DiscoverFrameTemplate, FrameCategoryId, NavPage } from '../types/cutscene';
+import {
+  DiscoverFrameTemplate,
+  FrameCategoryId,
+  FrameLayoutType,
+  NavPage,
+} from '../types/cutscene';
 import { DiscoverFrameCard } from '../components/DiscoverFrameCard';
 import { EditorialPhoto, StickerGraphic } from '../components/EditorialArtwork';
 
@@ -65,7 +75,7 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     floatX: 5,
     duration: 6.4,
     delay: 0,
-    frameId: 'df-dreamy-paris-monograph',
+    frameId: 'df-pinterest-girl-paris-sunlit-monograph',
   },
   {
     id: 'h-saree',
@@ -81,7 +91,7 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     floatX: -5,
     duration: 7.2,
     delay: 0.4,
-    frameId: 'df-ethnic-vintage-saree',
+    frameId: 'df-saree-ethnic-looks-saree-heirloom-plate',
   },
   {
     id: 'h-birthday',
@@ -97,7 +107,7 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     floatX: 5,
     duration: 6.8,
     delay: 0.8,
-    frameId: 'df-bday-coquette-scrapbook',
+    frameId: 'df-birthday-celebration-blush-gingham-cake',
   },
   {
     id: 'h-amalfi',
@@ -113,13 +123,13 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     floatX: -5,
     duration: 7.5,
     delay: 0.3,
-    frameId: 'df-travel-airmail-postcard',
+    frameId: 'df-travel-diaries-airmail-riviera-postcard',
   },
   {
-    id: 'h-tea',
-    src: SCENE_IMAGES.coquetteTea,
-    alt: 'Coquette pastel tea table with silk ribbons',
-    caption: 'Silk Ribbons',
+    id: 'h-korean',
+    src: SCENE_IMAGES.koreanCafe,
+    alt: 'Korean cafe matcha table with afternoon light',
+    caption: 'Seoul · Matcha',
     aspect: 'aspect-[4/3]',
     widthClass: 'hidden xl:block w-44',
     posClass: 'top-[42%] left-2',
@@ -129,7 +139,7 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     floatX: 4,
     duration: 8.1,
     delay: 1.1,
-    frameId: 'df-coquette-porcelain-journal',
+    frameId: 'df-korean-aesthetic-seoul-matcha-minimal',
   },
   {
     id: 'h-couple',
@@ -145,9 +155,31 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
     floatX: -4,
     duration: 7.9,
     delay: 0.6,
-    frameId: 'df-love-dreamy-story',
+    frameId: 'df-dreamy-romantic-golden-love-story-arch',
   },
 ];
+
+interface LayoutFilterOption {
+  id: string;
+  label: string;
+  types: FrameLayoutType[];
+}
+
+const LAYOUT_STYLE_FILTERS: LayoutFilterOption[] = [
+  { id: 'all', label: 'All Styles', types: [] },
+  { id: 'polaroid', label: 'Polaroid', types: ['polaroid'] },
+  { id: 'torn-paper', label: 'Torn Paper', types: ['torn-paper'] },
+  { id: 'film-camera', label: 'Film & Camera', types: ['film-strip', 'camera-viewfinder'] },
+  { id: 'magazine', label: 'Magazine & Arch', types: ['magazine', 'editorial'] },
+  { id: 'scrapbook', label: 'Scrapbook', types: ['scrapbook'] },
+  { id: 'moodboard', label: 'Moodboard & Collage', types: ['moodboard', 'collage', 'grid'] },
+  { id: 'story', label: 'Story 9:16', types: ['story'] },
+  { id: 'music-card', label: 'Music Card', types: ['music-card'] },
+  { id: 'postcard', label: 'Postcard', types: ['postcard'] },
+  { id: 'minimal', label: 'Minimal Mat', types: ['minimal'] },
+];
+
+const BATCH_SIZE = 24;
 
 export const ExplorePage: React.FC<ExplorePageProps> = ({
   selectedCategory,
@@ -165,7 +197,10 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
 
   const [searchQuery, setSearchQuery] = useState('');
   const [trendingOnly, setTrendingOnly] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(12);
+  const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null);
+  const [selectedLayoutFilter, setSelectedLayoutFilter] = useState<string>('all');
+  const [showAllCategoriesDrawer, setShowAllCategoriesDrawer] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
 
   const mouseX = useMotionValue(0);
@@ -192,6 +227,16 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     mouseY.set(0);
   };
 
+  const activeCollection = useMemo(
+    () => TRENDING_COLLECTIONS.find((c) => c.id === selectedCollectionId) || null,
+    [selectedCollectionId]
+  );
+
+  const activeLayoutOption = useMemo(
+    () => LAYOUT_STYLE_FILTERS.find((l) => l.id === selectedLayoutFilter) || LAYOUT_STYLE_FILTERS[0],
+    [selectedLayoutFilter]
+  );
+
   const filteredFrames = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return DISCOVER_FRAME_TEMPLATES.filter((tpl) => {
@@ -202,11 +247,26 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
       ) {
         return false;
       }
+      if (
+        activeCollection &&
+        !tpl.categories.some((cat) => activeCollection.categories.includes(cat))
+      ) {
+        return false;
+      }
+      if (
+        activeLayoutOption.types.length > 0 &&
+        !activeLayoutOption.types.includes(tpl.layoutType)
+      ) {
+        return false;
+      }
       if (!q) return true;
       const haystack = [
         tpl.name,
         tpl.description,
         tpl.decorativeStyle,
+        tpl.layoutType,
+        tpl.musicMeta?.songTitle || '',
+        tpl.musicMeta?.artist || '',
         ...tpl.categories,
         ...tpl.tags,
       ]
@@ -214,7 +274,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [selectedCategory, trendingOnly, searchQuery]);
+  }, [selectedCategory, activeCollection, activeLayoutOption, trendingOnly, searchQuery]);
 
   const visibleFrames = filteredFrames.slice(0, visibleCount);
   const hasMoreFrames = visibleCount < filteredFrames.length;
@@ -223,9 +283,9 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     if (isLoadingMore || !hasMoreFrames) return;
     setIsLoadingMore(true);
     setTimeout(() => {
-      setVisibleCount((prev) => Math.min(prev + 8, filteredFrames.length));
+      setVisibleCount((prev) => Math.min(prev + BATCH_SIZE, filteredFrames.length));
       setIsLoadingMore(false);
-    }, 260);
+    }, 220);
   };
 
   useEffect(() => {
@@ -237,7 +297,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
           loadMoreFrames();
         }
       },
-      { rootMargin: '200px' }
+      { rootMargin: '320px' }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -252,9 +312,44 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   };
 
   const handleCategoryPick = (cat: FrameCategoryId | 'All') => {
+    setSelectedCollectionId(null);
     onSelectCategory(cat === selectedCategory ? 'All' : cat);
-    setVisibleCount(12);
+    setVisibleCount(BATCH_SIZE);
   };
+
+  const handleCollectionPick = (colId: string) => {
+    onSelectCategory('All');
+    setSelectedCollectionId((prev) => (prev === colId ? null : colId));
+    setVisibleCount(BATCH_SIZE);
+  };
+
+  const handleResetAllFilters = () => {
+    onSelectCategory('All');
+    setSelectedCollectionId(null);
+    setSelectedLayoutFilter('all');
+    setTrendingOnly(false);
+    setSearchQuery('');
+    setVisibleCount(BATCH_SIZE);
+  };
+
+  const hasActiveFilter =
+    selectedCategory !== 'All' ||
+    selectedCollectionId !== null ||
+    selectedLayoutFilter !== 'all' ||
+    trendingOnly ||
+    Boolean(searchQuery.trim());
+
+  const categoryGroups = useMemo(() => {
+    const groups: ('Celebrations & Style' | 'Aesthetics & Moods' | 'Formats & Storytelling')[] = [
+      'Celebrations & Style',
+      'Aesthetics & Moods',
+      'Formats & Storytelling',
+    ];
+    return groups.map((group) => ({
+      group,
+      items: FRAME_CATEGORY_LIST.filter((c) => c.group === group),
+    }));
+  }, []);
 
   return (
     <div className="relative z-10 pb-24 md:pb-16">
@@ -328,7 +423,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             className="relative z-20 max-w-xl mx-auto text-center px-3 sm:px-6 py-8 rounded-3xl bg-[#FAF4F0]/65 backdrop-blur-[3px]"
           >
             <p className="font-decorative italic text-lg sm:text-xl text-[#572632] mb-3">
-              Cutscene · Photo Frames, Captions & Soundtracks
+              Cutscene · {DISCOVER_FRAME_TEMPLATES.length} Aesthetic Frames · 29 Moods
             </p>
 
             <h1 className="font-display text-4xl sm:text-6xl lg:text-[4rem] leading-[1.06] tracking-tight text-[#261B1D] [text-wrap:balance]">
@@ -339,7 +434,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             </h1>
 
             <p className="font-body text-sm sm:text-base text-[#261B1D]/75 mt-5 max-w-md mx-auto leading-relaxed">
-              Discover pretty frames. Add your photo. Find your caption. Match your song.
+              Discover Pinterest-ready photo frames. Drop in your photos, style your text, and pair a matching caption and song.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -352,7 +447,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                 }
                 className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-[#572632] hover:bg-[#572632]/92 text-[#FAF4F0] font-ui text-sm font-semibold shadow-[0_12px_30px_rgba(87,38,50,0.24)] transition-all cursor-pointer"
               >
-                <span>Explore frames</span>
+                <span>Explore {DISCOVER_FRAME_TEMPLATES.length} frames</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </motion.button>
 
@@ -409,22 +504,85 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
         ref={galleryRef}
         className="max-w-[1360px] mx-auto px-4 sm:px-8 pt-8 border-t border-[#E8D7C9]"
       >
-        {/* Header & Controls */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5">
-          <div>
-            <p className="font-decorative italic text-base sm:text-lg text-[#572632]">
-              Curated Frame Collection
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl text-[#261B1D]">
-              {selectedCategory === 'All'
-                ? trendingOnly
-                  ? 'Trending Frames'
-                  : 'Explore Aesthetic Frames'
-                : `${selectedCategory} Frames`}
-            </h2>
+        {/* Trending Collections Strip */}
+        <div className="mb-7">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#572632]" />
+              <p className="font-ui text-xs font-semibold tracking-wider uppercase text-[#572632]/85">
+                Trending Collections
+              </p>
+            </div>
+            {selectedCollectionId && (
+              <button
+                type="button"
+                onClick={() => setSelectedCollectionId(null)}
+                className="font-ui text-xs font-semibold text-[#572632] hover:underline cursor-pointer"
+              >
+                Clear collection
+              </button>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+            {TRENDING_COLLECTIONS.map((col) => {
+              const active = selectedCollectionId === col.id;
+              return (
+                <button
+                  key={col.id}
+                  type="button"
+                  onClick={() => handleCollectionPick(col.id)}
+                  className={`group relative rounded-2xl overflow-hidden text-left aspect-[16/10] border transition-all cursor-pointer ${
+                    active
+                      ? 'border-[#572632] ring-2 ring-[#572632] ring-offset-2 ring-offset-[#FAF4F0] shadow-md'
+                      : 'border-[#E8D7C9] hover:border-[#C58D98]'
+                  }`}
+                >
+                  <EditorialPhoto
+                    src={col.coverImage}
+                    alt={col.label}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#261B1D]/88 via-[#261B1D]/35 to-transparent p-2.5 flex flex-col justify-end text-[#FAF4F0]">
+                    <p className="font-display text-xs sm:text-sm leading-tight truncate">
+                      {col.label}
+                    </p>
+                    <p className="font-body text-[10px] text-[#FAF4F0]/75 truncate mt-0.5">
+                      {col.description}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Header & Controls */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-4">
+          <div>
+            <p className="font-decorative italic text-base sm:text-lg text-[#572632]">
+              {activeCollection
+                ? activeCollection.description
+                : 'Curated Frame Library · Ready to Edit'}
+            </p>
+            <div className="flex flex-wrap items-baseline gap-3">
+              <h2 className="font-display text-3xl sm:text-4xl text-[#261B1D]">
+                {activeCollection
+                  ? activeCollection.label
+                  : selectedCategory === 'All'
+                  ? trendingOnly
+                    ? 'Trending Frames'
+                    : 'Explore Aesthetic Frames'
+                  : `${selectedCategory}`}
+              </h2>
+              <span className="font-ui text-xs text-[#261B1D]/55 tabular-nums">
+                {filteredFrames.length}{' '}
+                {filteredFrames.length === 1 ? 'frame' : 'frames'}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
             {/* Search Bar */}
             <div className="relative flex-1 sm:flex-initial">
               <Search className="w-3.5 h-3.5 text-[#572632]/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -433,11 +591,11 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
-                  setVisibleCount(12);
+                  setVisibleCount(BATCH_SIZE);
                 }}
-                placeholder="Search frames..."
+                placeholder="Search 348 frames..."
                 aria-label="Search frames"
-                className="h-10 pl-9 pr-3 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-xs font-body text-[#261B1D] placeholder:text-[#261B1D]/45 focus:outline-none focus:ring-2 focus:ring-[#572632]/25 w-full sm:w-56"
+                className="h-10 pl-9 pr-3 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-xs font-body text-[#261B1D] placeholder:text-[#261B1D]/45 focus:outline-none focus:ring-2 focus:ring-[#572632]/25 w-full sm:w-52"
               />
             </div>
 
@@ -446,7 +604,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               type="button"
               onClick={() => {
                 setTrendingOnly((v) => !v);
-                setVisibleCount(12);
+                setVisibleCount(BATCH_SIZE);
               }}
               className={`h-10 px-3.5 rounded-xl font-ui text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                 trendingOnly
@@ -470,26 +628,94 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
 
             <button
               type="button"
+              onClick={() => setShowAllCategoriesDrawer((v) => !v)}
+              className={`h-10 px-3.5 rounded-xl border font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
+                showAllCategoriesDrawer
+                  ? 'bg-[#572632] text-[#FAF4F0] border-[#572632]'
+                  : 'bg-[#FFFFFF] border-[#E8D7C9] hover:border-[#C58D98] text-[#261B1D]'
+              }`}
+            >
+              <Grid className="w-3.5 h-3.5" />
+              <span>29 Categories</span>
+              {showAllCategoriesDrawer ? (
+                <ChevronUp className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" />
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={() => onNavigate('categories')}
               className="h-10 px-3.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#C58D98] font-ui text-xs font-semibold text-[#261B1D] cursor-pointer whitespace-nowrap"
             >
-              All 12 Categories →
+              Visual Index →
             </button>
           </div>
         </div>
 
-        {/* 12 Category Filter Bar */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-5 mb-2">
+        {/* Expandable All-29 Categories Directory Drawer */}
+        {showAllCategoriesDrawer && (
+          <div className="mb-5 p-4 sm:p-5 rounded-3xl bg-[#FFFFFF] border border-[#E8D7C9] shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <p className="font-display text-lg text-[#261B1D]">
+                Browse all 29 frame categories
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowAllCategoriesDrawer(false)}
+                aria-label="Close category directory"
+                className="w-7 h-7 rounded-full bg-[#FAF4F0] border border-[#E8D7C9] flex items-center justify-center text-[#261B1D] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {categoryGroups.map((g) => (
+                <div key={g.group}>
+                  <p className="font-ui text-[10px] font-semibold tracking-wider uppercase text-[#572632]/75 mb-2">
+                    {g.group}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {g.items.map((cat) => {
+                      const active = selectedCategory === cat.id;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => {
+                            handleCategoryPick(cat.id);
+                            setShowAllCategoriesDrawer(false);
+                          }}
+                          className={`px-2.5 py-1.5 rounded-lg font-ui text-[11px] font-medium transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[#572632] text-[#FAF4F0]'
+                              : 'bg-[#FAF4F0] border border-[#E8D7C9] text-[#261B1D] hover:border-[#C58D98]'
+                          }`}
+                        >
+                          {cat.title}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 29 Category Horizontal Scroll Bar */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2.5">
           <button
             type="button"
             onClick={() => handleCategoryPick('All')}
             className={`px-3.5 py-2 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-              selectedCategory === 'All'
+              selectedCategory === 'All' && !selectedCollectionId
                 ? 'bg-[#572632] text-[#FAF4F0]'
                 : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]/80 hover:border-[#C58D98]'
             }`}
           >
-            All Frames
+            All Frames ({DISCOVER_FRAME_TEMPLATES.length})
           </button>
 
           {FRAME_CATEGORY_LIST.map((cat) => {
@@ -509,47 +735,66 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               </button>
             );
           })}
+        </div>
 
-          {(selectedCategory !== 'All' || trendingOnly || searchQuery.trim()) && (
+        {/* Layout Structure Style Filter Bar */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-5 mb-2 border-b border-[#E8D7C9]/60">
+          <span className="font-ui text-[10px] font-semibold uppercase tracking-wider text-[#572632]/70 whitespace-nowrap mr-1">
+            Layout:
+          </span>
+          {LAYOUT_STYLE_FILTERS.map((opt) => {
+            const active = selectedLayoutFilter === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => {
+                  setSelectedLayoutFilter(opt.id);
+                  setVisibleCount(BATCH_SIZE);
+                }}
+                className={`px-2.5 py-1.5 rounded-lg font-ui text-[11px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#EBC9CD] text-[#572632] font-semibold'
+                    : 'bg-transparent text-[#261B1D]/70 hover:bg-[#FFFFFF] hover:text-[#261B1D]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+
+          {hasActiveFilter && (
             <button
               type="button"
-              onClick={() => {
-                onSelectCategory('All');
-                setTrendingOnly(false);
-                setSearchQuery('');
-              }}
-              className="px-3 py-2 rounded-xl bg-[#EBC9CD] text-[#572632] font-ui text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={handleResetAllFilters}
+              className="ml-auto px-2.5 py-1.5 rounded-lg bg-[#EBC9CD]/80 text-[#572632] font-ui text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
-              <span>Reset</span>
+              <X className="w-3 h-3" />
+              <span>Reset Filters</span>
             </button>
           )}
         </div>
 
         {/* Masonry Gallery */}
         {filteredFrames.length === 0 ? (
-          <div className="bg-[#FFFFFF] rounded-3xl border border-[#E8D7C9] p-12 text-center">
+          <div className="bg-[#FFFFFF] rounded-3xl border border-[#E8D7C9] p-12 text-center mt-4">
             <p className="font-display text-2xl text-[#261B1D] mb-2">
               No frames matched your filter
             </p>
             <p className="font-body text-sm text-[#261B1D]/65 mb-5">
-              Try clearing your search or switching to another aesthetic category.
+              Try clearing your layout filter or switching to another aesthetic category.
             </p>
             <button
               type="button"
-              onClick={() => {
-                setSearchQuery('');
-                setTrendingOnly(false);
-                onSelectCategory('All');
-              }}
+              onClick={handleResetAllFilters}
               className="px-5 py-2.5 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
             >
-              Show All Frames
+              Show All {DISCOVER_FRAME_TEMPLATES.length} Frames
             </button>
           </div>
         ) : (
           <>
-            <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3.5 sm:gap-5">
+            <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3.5 sm:gap-5 pt-2">
               {visibleFrames.map((tpl, idx) => (
                 <DiscoverFrameCard
                   key={tpl.id}
@@ -564,8 +809,8 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               ))}
             </div>
 
-            {hasMoreFrames && (
-              <div ref={sentinelRef} className="pt-4 pb-6 flex flex-col items-center gap-4">
+            {hasMoreFrames ? (
+              <div ref={sentinelRef} className="pt-6 pb-8 flex flex-col items-center gap-4">
                 {isLoadingMore && (
                   <div className="w-full grid grid-cols-2 md:grid-cols-4 gap-4">
                     {Array.from({ length: 4 }).map((_, i) => (
@@ -576,13 +821,26 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                     ))}
                   </div>
                 )}
-                <button
-                  type="button"
-                  onClick={loadMoreFrames}
-                  className="px-6 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#572632]/40 font-ui text-xs font-semibold text-[#572632] cursor-pointer transition-colors"
-                >
-                  {isLoadingMore ? 'Loading frames...' : 'Explore More Frames'}
-                </button>
+                <div className="flex flex-col items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={loadMoreFrames}
+                    className="px-7 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#572632]/45 font-ui text-xs font-semibold text-[#572632] cursor-pointer transition-colors shadow-sm"
+                  >
+                    {isLoadingMore
+                      ? 'Loading more frames...'
+                      : `Load More Frames (${filteredFrames.length - visibleFrames.length} left)`}
+                  </button>
+                  <p className="font-ui text-[11px] text-[#261B1D]/50 tabular-nums">
+                    Showing {visibleFrames.length} of {filteredFrames.length} frames
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="pt-6 pb-4 text-center">
+                <p className="font-decorative italic text-base text-[#572632]/75">
+                  You’ve explored all {filteredFrames.length} matching frames
+                </p>
               </div>
             )}
           </>

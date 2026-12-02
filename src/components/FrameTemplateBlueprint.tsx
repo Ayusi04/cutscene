@@ -1,6 +1,10 @@
 import React from 'react';
-import { Camera } from 'lucide-react';
-import { DiscoverFrameTemplate, FrameBackgroundPattern } from '../types/cutscene';
+import { Camera, Pause, SkipBack, SkipForward } from 'lucide-react';
+import {
+  DiscoverFrameTemplate,
+  FrameBackgroundPattern,
+  FrameSlotShape,
+} from '../types/cutscene';
 import { StickerGraphic } from './EditorialArtwork';
 
 interface FrameTemplateBlueprintProps {
@@ -9,6 +13,9 @@ interface FrameTemplateBlueprintProps {
   showSlotHints?: boolean;
   overrideFirstPhoto?: string;
 }
+
+const TORN_POLYGON =
+  'polygon(1% 2%, 9% 0%, 17% 2%, 26% 0%, 35% 2%, 44% 0%, 53% 2%, 62% 0%, 71% 2%, 80% 0%, 89% 2%, 98% 0%, 100% 9%, 98% 18%, 100% 27%, 98% 36%, 100% 45%, 98% 54%, 100% 63%, 98% 72%, 100% 81%, 98% 90%, 100% 98%, 91% 100%, 82% 98%, 73% 100%, 64% 98%, 55% 100%, 46% 98%, 37% 100%, 28% 98%, 19% 100%, 10% 98%, 1% 100%, 0% 91%, 2% 82%, 0% 73%, 2% 64%, 0% 55%, 2% 46%, 0% 37%, 2% 28%, 0% 19%, 2% 10%)';
 
 export function getPatternStyle(
   pattern: FrameBackgroundPattern,
@@ -58,6 +65,26 @@ export function getPatternStyle(
           'radial-gradient(rgba(38,27,29,0.04) 1px, transparent 0)',
         backgroundSize: '10px 10px',
       };
+    case 'linen-warm':
+      return {
+        backgroundColor: baseColor,
+        backgroundImage:
+          'linear-gradient(0deg, rgba(38,27,29,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(38,27,29,0.025) 1px, transparent 1px)',
+        backgroundSize: '8px 8px',
+      };
+    case 'grid-notebook':
+      return {
+        backgroundColor: baseColor,
+        backgroundImage:
+          'linear-gradient(to right, rgba(87,38,50,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(87,38,50,0.07) 1px, transparent 1px)',
+        backgroundSize: '18px 18px',
+      };
+    case 'sunset-gradient':
+      return {
+        backgroundColor: baseColor,
+        backgroundImage:
+          'linear-gradient(155deg, rgba(242,230,185,0.72) 0%, rgba(235,201,205,0.58) 52%, rgba(197,141,152,0.42) 100%)',
+      };
     case 'film-dark':
       return {
         backgroundColor: '#261B1D',
@@ -69,14 +96,46 @@ export function getPatternStyle(
   }
 }
 
+function getSlotShapeStyle(shape?: FrameSlotShape): React.CSSProperties {
+  switch (shape) {
+    case 'arch':
+      return {
+        borderTopLeftRadius: '50% 42%',
+        borderTopRightRadius: '50% 42%',
+        borderBottomLeftRadius: '4px',
+        borderBottomRightRadius: '4px',
+      };
+    case 'circle':
+      return { borderRadius: '9999px' };
+    case 'rounded':
+      return { borderRadius: '12px' };
+    case 'torn':
+      return { clipPath: TORN_POLYGON };
+    default:
+      return { borderRadius: '2px' };
+  }
+}
+
 export const FrameTemplateBlueprint: React.FC<FrameTemplateBlueprintProps> = ({
   template,
   compact = false,
   showSlotHints = true,
   overrideFirstPhoto,
 }) => {
-  const { background, slots, decorations, textPlaceholders, canvasDimensions } = template;
-  const isFilm = template.layoutType === 'film-strip' || background.pattern === 'film-dark';
+  const {
+    background,
+    slots,
+    decorations,
+    textPlaceholders,
+    canvasDimensions,
+    cameraEffect,
+    overlayStyle,
+    musicMeta,
+  } = template;
+
+  const isFilm =
+    template.layoutType === 'film-strip' || background.pattern === 'film-dark';
+  const isDark = background.pattern === 'film-dark';
 
   const fontClass = (family: 'display' | 'decorative' | 'body' | 'ui') => {
     if (family === 'display') return 'font-display font-semibold tracking-tight';
@@ -115,9 +174,43 @@ export const FrameTemplateBlueprint: React.FC<FrameTemplateBlueprintProps> = ({
         </>
       )}
 
+      {/* Floral inner hairline border */}
+      {overlayStyle === 'floral-border' && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-2.5 border border-[#C58D98]/55 rounded-lg pointer-events-none z-10"
+        />
+      )}
+
+      {/* Editorial magazine hairline rules & subtle bottom corner barcode */}
+      {overlayStyle === 'editorial-stripe' && (
+        <div aria-hidden="true" className="pointer-events-none">
+          <div
+            className="absolute inset-x-4 top-[13.5%] h-[1px] opacity-35 z-10"
+            style={{ backgroundColor: background.borderColor }}
+          />
+          <div
+            className="absolute inset-x-4 bottom-[12%] h-[1px] opacity-35 z-10"
+            style={{ backgroundColor: background.borderColor }}
+          />
+          <div className="absolute bottom-2.5 right-3.5 flex items-end gap-[1.5px] opacity-45 z-10">
+            {[10, 6, 12, 8, 12, 5, 10, 8].map((h, i) => (
+              <span
+                key={i}
+                style={{ height: `${h}px`, backgroundColor: background.borderColor }}
+                className="w-[1.5px] inline-block"
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Photo Slots */}
       {slots.map((slot, idx) => {
-        const imgSrc = idx === 0 && overrideFirstPhoto ? overrideFirstPhoto : slot.sampleImage;
+        const imgSrc =
+          idx === 0 && overrideFirstPhoto ? overrideFirstPhoto : slot.sampleImage;
+        const shapeCss = getSlotShapeStyle(slot.shape);
+
         return (
           <div
             key={slot.id}
@@ -128,9 +221,13 @@ export const FrameTemplateBlueprint: React.FC<FrameTemplateBlueprintProps> = ({
               width: `${slot.width * 100}%`,
               height: `${slot.height * 100}%`,
               transform: slot.rotation ? `rotate(${slot.rotation}deg)` : undefined,
+              ...shapeCss,
             }}
           >
-            <div className="w-full h-full relative overflow-hidden bg-[#FAF4F0]">
+            <div
+              className="w-full h-full relative overflow-hidden bg-[#FAF4F0]"
+              style={shapeCss}
+            >
               {imgSrc && (
                 <img
                   src={imgSrc}
@@ -140,6 +237,15 @@ export const FrameTemplateBlueprint: React.FC<FrameTemplateBlueprintProps> = ({
                   loading="lazy"
                 />
               )}
+
+              {/* Subtle vinyl spindle dot if circle vinyl frame */}
+              {slot.shape === 'circle' && template.layoutType === 'music-card' && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#FAF4F0] border-2 border-[#572632]/70 shadow-xs pointer-events-none"
+                />
+              )}
+
               {showSlotHints && (
                 <div className="absolute inset-0 border border-dashed border-[#FAF4F0]/80 bg-[#261B1D]/12 flex flex-col items-center justify-center p-1 text-center">
                   <div className="px-2 py-0.5 rounded bg-[#FAF4F0]/90 text-[#261B1D] inline-flex items-center gap-1 shadow-xs">
@@ -154,6 +260,73 @@ export const FrameTemplateBlueprint: React.FC<FrameTemplateBlueprintProps> = ({
           </div>
         );
       })}
+
+      {/* Camera Viewfinder / Camcorder / Film Light-Leak Effects */}
+      {cameraEffect === 'film-leak' && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none z-10"
+          style={{
+            background:
+              'radial-gradient(circle at 8% 16%, rgba(235, 168, 120, 0.24) 0%, transparent 44%), radial-gradient(circle at 92% 84%, rgba(235, 201, 205, 0.18) 0%, transparent 40%)',
+          }}
+        />
+      )}
+
+      {(cameraEffect === 'viewfinder' || cameraEffect === 'camcorder') && (
+        <div aria-hidden="true" className="absolute inset-3 pointer-events-none z-20">
+          {/* Corner Brackets */}
+          <span className="absolute top-0 left-0 w-3.5 h-3.5 border-t-2 border-l-2 border-[#FAF4F0]/80" />
+          <span className="absolute top-0 right-0 w-3.5 h-3.5 border-t-2 border-r-2 border-[#FAF4F0]/80" />
+          <span className="absolute bottom-7 left-0 w-3.5 h-3.5 border-b-2 border-l-2 border-[#FAF4F0]/80" />
+          <span className="absolute bottom-7 right-0 w-3.5 h-3.5 border-b-2 border-r-2 border-[#FAF4F0]/80" />
+
+          {cameraEffect === 'camcorder' && (
+            <div className="absolute top-1.5 left-2.5 right-2.5 flex items-center justify-between font-mono text-[8px] text-[#FAF4F0] drop-shadow">
+              <span className="inline-flex items-center gap-1 bg-[#261B1D]/65 px-1.5 py-0.5 rounded">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#C85A67]" />
+                REC
+              </span>
+              <span className="bg-[#261B1D]/65 px-1.5 py-0.5 rounded">SP 00:18</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Translucent Frosted Caption Glass Card */}
+      {overlayStyle === 'frosted-caption' && (
+        <div
+          aria-hidden="true"
+          className={`absolute inset-x-3.5 bottom-3 h-[17%] rounded-xl backdrop-blur-md border pointer-events-none z-10 ${
+            isDark
+              ? 'bg-[#261B1D]/65 border-[#FAF4F0]/20'
+              : 'bg-[#FFFFFF]/72 border-[#FFFFFF]/85 shadow-[0_6px_18px_rgba(38,27,29,0.06)]'
+          }`}
+        />
+      )}
+
+      {/* Music Player Overlay Scrubber */}
+      {overlayStyle === 'music-player' && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-[12%] bottom-[5%] pointer-events-none z-20 flex flex-col gap-1"
+        >
+          <div className="flex items-center justify-between text-[8px] font-mono opacity-65" style={{ color: isDark ? '#FAF4F0' : '#261B1D' }}>
+            <span>{musicMeta?.timestamp || '01:24'}</span>
+            <span>03:18</span>
+          </div>
+          <div className="h-[2.5px] w-full rounded-full bg-[#C58D98]/35 relative overflow-hidden">
+            <div className="h-full w-[44%] rounded-full bg-[#572632]" />
+          </div>
+          <div className="flex items-center justify-center gap-3 pt-0.5 opacity-75" style={{ color: isDark ? '#FAF4F0' : '#572632' }}>
+            <SkipBack className="w-2.5 h-2.5" />
+            <span className="w-4 h-4 rounded-full bg-[#572632] text-[#FAF4F0] flex items-center justify-center">
+              <Pause className="w-2 h-2" />
+            </span>
+            <SkipForward className="w-2.5 h-2.5" />
+          </div>
+        </div>
+      )}
 
       {/* Decorative Stickers & Tape */}
       {decorations.map((dec, idx) => {
@@ -198,7 +371,7 @@ export const FrameTemplateBlueprint: React.FC<FrameTemplateBlueprintProps> = ({
               transform: `translate(-50%, -50%) rotate(${dec.rotation || 0}deg) scale(${compact ? 0.72 : dec.scale || 1})`,
             }}
           >
-            <StickerGraphic id={dec.type} className="w-9 h-9" />
+            <StickerGraphic id={dec.type} className="w-8 h-8" />
           </div>
         );
       })}
@@ -206,8 +379,8 @@ export const FrameTemplateBlueprint: React.FC<FrameTemplateBlueprintProps> = ({
       {/* Typography Placeholders */}
       {textPlaceholders.map((tp) => {
         const scaledSize = compact
-          ? Math.max(9, Math.round(tp.fontSize * 0.34))
-          : Math.max(11, Math.round(tp.fontSize * 0.48));
+          ? Math.max(9, Math.round(tp.fontSize * 0.32))
+          : Math.max(11, Math.round(tp.fontSize * 0.46));
         return (
           <div
             key={tp.id}
@@ -215,7 +388,7 @@ export const FrameTemplateBlueprint: React.FC<FrameTemplateBlueprintProps> = ({
             style={{
               left: `${tp.x * 100}%`,
               top: `${tp.y * 100}%`,
-              transform: 'translate(-50%, -50%)',
+              transform: `translate(-50%, -50%) ${tp.rotation ? `rotate(${tp.rotation}deg)` : ''}`,
               fontSize: `${scaledSize}px`,
               color: tp.color,
               textAlign: tp.align || 'center',
