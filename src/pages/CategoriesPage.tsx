@@ -191,14 +191,11 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#181214]/92 via-[#181214]/38 to-transparent p-4 flex flex-col justify-between text-[#FAF4F0]">
                   <div className="flex items-center justify-between">
-                    <span
-                      className="px-2 py-0.5 rounded-md font-ui text-[10px] font-semibold tracking-wider uppercase text-[#FAF4F0]"
-                      style={{ backgroundColor: `${cat.accentHex}CC` }}
-                    >
+                    <span className="font-ui text-[10px] font-semibold tracking-[0.16em] uppercase text-[#FAF4F0]/90 tabular-nums">
                       {count} frames
                     </span>
                     <span
-                      className="w-3 h-3 rounded-full border border-[#FAF4F0]/60"
+                      className="w-2.5 h-2.5 rounded-full border border-[#FAF4F0]/60"
                       style={{ backgroundColor: cat.surfaceHex }}
                     />
                   </div>

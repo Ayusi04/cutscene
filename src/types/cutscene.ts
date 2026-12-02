@@ -1,4 +1,4 @@
-export type NavPage = 'explore' | 'categories' | 'favourites' | 'creations';
+export type NavPage = 'explore' | 'categories' | 'favourites' | 'creations' | 'profile';
 
 export type FrameCategoryId =
   | 'Soft & Aesthetic'

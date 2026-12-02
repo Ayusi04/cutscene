@@ -1535,20 +1535,20 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
 
       {/* Top Studio Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#E8D7C9]">
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-3.5 min-w-0">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] font-ui text-xs font-semibold text-[#261B1D] hover:bg-[#FAF4F0] cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] font-ui text-xs font-semibold text-[#261B1D] hover:border-[#C58D98] hover:bg-[#FAF4F0] cursor-pointer shrink-0 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-[#572632]" />
             <span>{backLabel}</span>
           </button>
           <div className="min-w-0">
-            <p className="font-ui text-[11px] text-[#572632]/80 truncate">
+            <p className="font-decorative italic text-sm text-[#572632] truncate">
               {template.categories[0]} · {template.subMood}
             </p>
-            <h1 className="font-display text-xl sm:text-2xl text-[#261B1D] truncate">
+            <h1 className="font-display text-xl sm:text-3xl text-[#261B1D] truncate leading-tight">
               {template.name}
             </h1>
           </div>
@@ -1636,14 +1636,14 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
           }}
           onDragLeave={() => setIsDraggingFile(false)}
           onDrop={handleCanvasDrop}
-          className={`lg:col-span-6 bg-[#FFFFFF] rounded-3xl border p-4 sm:p-6 flex flex-col items-center shadow-[0_8px_28px_rgba(38,27,29,0.05)] transition-colors ${
+          className={`lg:col-span-6 bg-[#FFFFFF]/95 rounded-3xl border p-5 sm:p-7 flex flex-col items-center shadow-[0_14px_42px_rgba(38,27,29,0.06)] transition-colors ${
             isDraggingFile
               ? 'border-[#572632] ring-2 ring-[#EBC9CD] bg-[#FAF4F0]'
               : 'border-[#E8D7C9]'
           }`}
         >
           <div
-            className="overflow-hidden rounded-xl shadow-[0_14px_34px_rgba(38,27,29,0.14)] border border-[#E8D7C9]/80"
+            className="overflow-hidden rounded-xl shadow-[0_18px_42px_rgba(87,38,50,0.14)] border border-[#E8D7C9]"
             style={{
               width: `${Math.round(logicalW * displayScale)}px`,
               height: `${Math.round(logicalH * displayScale)}px`,
@@ -1661,13 +1661,13 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             </div>
           </div>
 
-          <p className="font-ui text-[11px] text-[#261B1D]/60 mt-3 text-center">
-            Drag & drop a photo onto the frame, drag inside to crop, or double-click any caption to edit.
+          <p className="font-decorative italic text-sm text-[#7A5B53] mt-3.5 text-center">
+            Drag &amp; drop a photograph onto the frame, drag inside to crop, or double-click any caption to edit.
           </p>
         </div>
 
         {/* Right: Focused 3-Tab Studio */}
-        <div className="lg:col-span-6 bg-[#FFFFFF] rounded-3xl border border-[#E8D7C9] p-5 sm:p-6 space-y-5 shadow-[0_8px_28px_rgba(38,27,29,0.04)]">
+        <div className="lg:col-span-6 bg-[#FFFFFF]/95 rounded-3xl border border-[#E8D7C9] p-5 sm:p-7 space-y-5 shadow-[0_14px_42px_rgba(38,27,29,0.05)]">
           <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9]">
             {[
               { id: 'photo' as const, label: '1. Photo & Design' },

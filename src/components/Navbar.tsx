@@ -1,90 +1,143 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Compass, FolderHeart, Grid, Heart, Search } from 'lucide-react';
+import {
+  Compass,
+  FolderHeart,
+  Grid,
+  Heart,
+  Home,
+  Search,
+  User,
+} from 'lucide-react';
 import { NavPage } from '../types/cutscene';
+
+export type NavLinkKey =
+  | 'home'
+  | 'discover'
+  | 'categories'
+  | 'creations'
+  | 'favourites'
+  | 'profile';
 
 interface NavbarProps {
   activePage: NavPage;
-  onNavigate: (page: NavPage) => void;
+  activeNavKey?: NavLinkKey;
+  onNavigate: (page: NavPage, sectionTarget?: 'top' | 'discover') => void;
   onOpenSearch: () => void;
   favouritesCount: number;
   creationsCount: number;
 }
 
-const DESKTOP_LINKS: { id: NavPage; label: string }[] = [
-  { id: 'explore', label: 'Explore' },
-  { id: 'categories', label: 'Categories' },
-  { id: 'favourites', label: 'Favourites' },
-  { id: 'creations', label: 'My Creations' },
+const DESKTOP_LINKS: { key: NavLinkKey; page: NavPage; label: string }[] = [
+  { key: 'home', page: 'explore', label: 'Home' },
+  { key: 'discover', page: 'explore', label: 'Discover' },
+  { key: 'categories', page: 'categories', label: 'Categories' },
+  { key: 'creations', page: 'creations', label: 'My Creations' },
+  { key: 'favourites', page: 'favourites', label: 'Favourites' },
+  { key: 'profile', page: 'profile', label: 'Profile' },
 ];
 
 const MOBILE_LINKS: {
-  id: NavPage;
+  key: NavLinkKey;
+  page: NavPage;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: 'explore', label: 'Explore', icon: Compass },
-  { id: 'categories', label: 'Categories', icon: Grid },
-  { id: 'favourites', label: 'Favourites', icon: Heart },
-  { id: 'creations', label: 'Creations', icon: FolderHeart },
+  { key: 'home', page: 'explore', label: 'Home', icon: Home },
+  { key: 'discover', page: 'explore', label: 'Discover', icon: Compass },
+  { key: 'categories', page: 'categories', label: 'Categories', icon: Grid },
+  { key: 'favourites', page: 'favourites', label: 'Saved', icon: Heart },
+  { key: 'creations', page: 'creations', label: 'Creations', icon: FolderHeart },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
   activePage,
+  activeNavKey,
   onNavigate,
   onOpenSearch,
   favouritesCount,
   creationsCount,
 }) => {
-  const handleNavClick = (id: NavPage) => {
-    if (id === 'explore' && activePage === 'explore') {
-      const el = document.getElementById('explore-gallery');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-        return;
-      }
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 36);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const resolvedActiveKey: NavLinkKey =
+    activeNavKey ||
+    (activePage === 'explore'
+      ? 'home'
+      : activePage === 'categories'
+      ? 'categories'
+      : activePage === 'creations'
+      ? 'creations'
+      : activePage === 'favourites'
+      ? 'favourites'
+      : 'profile');
+
+  const handleNavClick = (key: NavLinkKey, page: NavPage) => {
+    if (key === 'home') {
+      onNavigate('explore', 'top');
+      return;
     }
-    onNavigate(id);
+    if (key === 'discover') {
+      onNavigate('explore', 'discover');
+      return;
+    }
+    onNavigate(page);
   };
 
   return (
     <>
-      {/* Desktop Minimal Translucent Ivory Navigation */}
+      {/* Desktop Minimal Translucent Ivory Editorial Navigation */}
       <header className="sticky top-3 z-40 hidden md:block px-6 pointer-events-none">
-        <div className="max-w-[1280px] mx-auto h-14 px-5 rounded-2xl bg-[#FAF4F0]/85 backdrop-blur-xl border border-[#E8D7C9]/90 shadow-[0_10px_34px_rgba(38,27,29,0.06)] flex items-center justify-between gap-6 pointer-events-auto">
-          {/* Zone 1: Brand Wordmark */}
+        <div
+          className={`max-w-[1280px] mx-auto h-14 px-6 rounded-2xl backdrop-blur-xl flex items-center justify-between gap-8 pointer-events-auto transition-all duration-300 ${
+            scrolled
+              ? 'bg-[#FAF4F0]/92 border border-[#E8D7C9] shadow-[0_12px_36px_rgba(38,27,29,0.08)]'
+              : 'bg-[#FAF4F0]/72 border border-[#E8D7C9]/65 shadow-[0_8px_28px_rgba(38,27,29,0.04)]'
+          }`}
+        >
+          {/* Zone 1: Single-element Brand Wordmark */}
           <button
             type="button"
-            onClick={() => onNavigate('explore')}
-            className="font-display text-2xl font-semibold tracking-[0.04em] text-[#261B1D] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#572632]/40 rounded"
+            onClick={() => handleNavClick('home', 'explore')}
+            className="font-display text-2xl font-semibold tracking-[0.06em] text-[#261B1D] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#572632]/40 rounded"
           >
-            Cutscene
+            CUTSCENE
           </button>
 
-          {/* Zone 2: Minimal 4-Link Navigation */}
-          <nav aria-label="Main navigation" className="flex items-center gap-7 lg:gap-10">
+          {/* Zone 2: Clean Editorial Links */}
+          <nav
+            aria-label="Main navigation"
+            className="flex items-center gap-5 lg:gap-7"
+          >
             {DESKTOP_LINKS.map((link) => {
-              const isActive = activePage === link.id;
+              const isActive = resolvedActiveKey === link.key;
               const badgeCount =
-                link.id === 'favourites'
+                link.key === 'favourites'
                   ? favouritesCount
-                  : link.id === 'creations'
+                  : link.key === 'creations'
                   ? creationsCount
                   : 0;
               return (
                 <button
-                  key={link.id}
+                  key={link.key}
                   type="button"
-                  onClick={() => handleNavClick(link.id)}
-                  className={`relative font-ui text-[13px] tracking-wide whitespace-nowrap shrink-0 py-1.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#572632]/35 rounded inline-flex items-center gap-1.5 ${
+                  onClick={() => handleNavClick(link.key, link.page)}
+                  className={`relative font-ui text-[13px] tracking-wide whitespace-nowrap shrink-0 py-1.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#572632]/35 rounded inline-flex items-center gap-1 ${
                     isActive
                       ? 'text-[#572632] font-semibold'
-                      : 'text-[#261B1D]/70 hover:text-[#261B1D] font-medium'
+                      : 'text-[#261B1D]/72 hover:text-[#261B1D] font-medium'
                   }`}
                 >
                   <span>{link.label}</span>
                   {badgeCount > 0 && (
-                    <span className="text-[11px] opacity-65 tabular-nums">
+                    <span className="text-[11px] opacity-60 tabular-nums">
                       ({badgeCount})
                     </span>
                   )}
@@ -100,7 +153,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </nav>
 
-          {/* Zone 3: Search Action */}
+          {/* Zone 3: 1 Primary Search Action */}
           <div className="flex items-center shrink-0">
             <button
               type="button"
@@ -119,36 +172,51 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="md:hidden flex items-center justify-between px-4 py-3 bg-[#FAF4F0]/90 backdrop-blur-md border-b border-[#E8D7C9]">
         <button
           type="button"
-          onClick={() => onNavigate('explore')}
-          className="font-display text-xl font-semibold tracking-[0.04em] text-[#261B1D] whitespace-nowrap"
+          onClick={() => handleNavClick('home', 'explore')}
+          className="font-display text-xl font-semibold tracking-[0.06em] text-[#261B1D] whitespace-nowrap"
         >
-          Cutscene
+          CUTSCENE
         </button>
 
-        <button
-          type="button"
-          onClick={onOpenSearch}
-          aria-label="Search frames"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] font-ui text-xs font-medium cursor-pointer min-h-[36px]"
-        >
-          <Search className="w-3.5 h-3.5 text-[#572632]" />
-          <span>Search</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            aria-label="Search frames"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] font-ui text-xs font-medium cursor-pointer min-h-[36px]"
+          >
+            <Search className="w-3.5 h-3.5 text-[#572632]" />
+            <span>Search</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleNavClick('profile', 'profile')}
+            aria-label="Open studio profile"
+            className={`w-9 h-9 rounded-xl border flex items-center justify-center cursor-pointer transition-colors ${
+              resolvedActiveKey === 'profile'
+                ? 'bg-[#572632] border-[#572632] text-[#FAF4F0]'
+                : 'bg-[#FFFFFF] border-[#E8D7C9] text-[#572632]'
+            }`}
+          >
+            <User className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
-      {/* Mobile Compact Bottom Navigation Bar (56px height) */}
+      {/* Mobile Compact Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-2.5 left-3 right-3 z-50 h-14 rounded-2xl bg-[#FAF4F0]/95 backdrop-blur-xl border border-[#E8D7C9] shadow-[0_10px_30px_rgba(38,27,29,0.14)] px-2 flex items-center justify-around"
+        className="md:hidden fixed bottom-2.5 left-3 right-3 z-50 h-14 rounded-2xl bg-[#FAF4F0]/95 backdrop-blur-xl border border-[#E8D7C9] shadow-[0_10px_30px_rgba(38,27,29,0.14)] px-1.5 flex items-center justify-around"
       >
         {MOBILE_LINKS.map((item) => {
           const Icon = item.icon;
-          const isActive = activePage === item.id;
+          const isActive = resolvedActiveKey === item.key;
           return (
             <button
-              key={item.id}
+              key={item.key}
               type="button"
-              onClick={() => handleNavClick(item.id)}
+              onClick={() => handleNavClick(item.key, item.page)}
               className={`flex flex-col items-center justify-center min-w-[48px] min-h-[44px] px-2 rounded-xl transition-colors ${
                 isActive ? 'text-[#572632]' : 'text-[#261B1D]/55'
               }`}
