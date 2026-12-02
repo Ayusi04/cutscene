@@ -18,10 +18,12 @@ import {
   FrameCategory,
   FrameConfig,
   FrameTemplate,
+  NavPage,
   StickerId,
   StudioCreation,
 } from '../types/cutscene';
 import { EditorialPhoto, StickerGraphic } from '../components/EditorialArtwork';
+import { StudioSubNav } from '../components/StudioSubNav';
 import { fileToDataUrl, loadImageElement, triggerDownload } from '../utils/canvasExport';
 
 interface FrameLabPageProps {
@@ -30,6 +32,7 @@ interface FrameLabPageProps {
   favouriteFrameIds: string[];
   onToggleFavouriteFrame: (id: string) => void;
   onSaveCreation: (creation: StudioCreation) => void;
+  onNavigate: (page: NavPage) => void;
 }
 
 const FONT_CLASS_MAP: Record<FrameConfig['fontFamily'], string> = {
@@ -53,6 +56,7 @@ export const FrameLabPage: React.FC<FrameLabPageProps> = ({
   favouriteFrameIds,
   onToggleFavouriteFrame,
   onSaveCreation,
+  onNavigate,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<FrameCategory>('All');
   const [activeTemplateId, setActiveTemplateId] = useState<string>(
@@ -224,17 +228,19 @@ export const FrameLabPage: React.FC<FrameLabPageProps> = ({
   const isFav = favouriteFrameIds.includes(activeTemplate.id);
 
   return (
-    <div className="max-w-[1360px] mx-auto px-5 sm:px-8 pt-8 pb-24 md:pb-16">
+    <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-8 pt-8 pb-24 md:pb-16">
+      <StudioSubNav active="frame-lab" onNavigate={onNavigate} />
+
       {/* Header */}
-      <div className="pb-6 border-b border-[#352C2A]/10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="pb-6 border-b border-[#E8D7C9] flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="font-decorative italic text-lg text-[#352C2A]/70 mb-1">
-            Frame Lab · Tactile Borders & Mats
+          <p className="font-decorative italic text-lg text-[#572632] mb-1">
+            Collections · Tactile Borders & Mats
           </p>
-          <h1 className="font-display text-3xl sm:text-5xl text-[#352C2A]">
-            Visual Frame Library
+          <h1 className="font-display text-3xl sm:text-5xl text-[#261B1D]">
+            Frame Collections Lab
           </h1>
-          <p className="font-body text-sm sm:text-base text-[#352C2A]/70 mt-2 max-w-2xl">
+          <p className="font-body text-sm sm:text-base text-[#261B1D]/70 mt-2 max-w-2xl">
             Select a Polaroid, 35mm sprocket negative, magazine spread, or scrapbook plate—then
             tune border thickness, paper tone, stickers, and typography live.
           </p>
@@ -242,7 +248,7 @@ export const FrameLabPage: React.FC<FrameLabPageProps> = ({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#352C2A] text-[#FAF7F0] font-ui text-xs font-semibold hover:bg-[#352C2A]/90 transition-colors cursor-pointer self-start md:self-auto shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold hover:bg-[#572632]/90 transition-colors cursor-pointer self-start md:self-auto shrink-0"
         >
           <Upload className="w-4 h-4" />
           <span>Upload Your Photo</span>
@@ -763,7 +769,7 @@ export const FrameLabPage: React.FC<FrameLabPageProps> = ({
                 <button
                   type="button"
                   onClick={handleSaveToStudio}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#E8C9CC] hover:bg-[#E8C9CC]/85 text-[#352C2A] font-ui text-xs font-semibold transition-colors cursor-pointer"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#EBC9CD] hover:bg-[#EBC9CD]/85 text-[#572632] font-ui text-xs font-semibold transition-colors cursor-pointer"
                 >
                   {savedNotice ? <Check className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
                   <span>{savedNotice || 'Save to Studio'}</span>
@@ -771,7 +777,7 @@ export const FrameLabPage: React.FC<FrameLabPageProps> = ({
                 <button
                   type="button"
                   onClick={handleDownload}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#352C2A] hover:bg-[#352C2A]/90 text-[#FAF7F0] font-ui text-xs font-semibold transition-colors cursor-pointer"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#572632] hover:bg-[#572632]/90 text-[#FAF4F0] font-ui text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>Export PNG</span>

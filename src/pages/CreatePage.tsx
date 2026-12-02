@@ -17,22 +17,29 @@ import {
 import { GENERATED_SCENES } from '../data/inspirations';
 import {
   CreateWorkspaceSeed,
+  NavPage,
   PhotoFilterPreset,
   StickerId,
   StudioCreation,
 } from '../types/cutscene';
 import { StickerGraphic } from '../components/EditorialArtwork';
+import { StudioSubNav } from '../components/StudioSubNav';
 import { fileToDataUrl, loadImageElement, triggerDownload } from '../utils/canvasExport';
 
 interface CreatePageProps {
   seed?: CreateWorkspaceSeed | null;
   onSaveCreation: (creation: StudioCreation) => void;
+  onNavigate: (page: NavPage) => void;
 }
 
 type CreateMode = 'edit' | 'collage' | 'story';
 type CollageLayout = '2-up' | '3-strip' | '4-grid';
 
-export const CreatePage: React.FC<CreatePageProps> = ({ seed, onSaveCreation }) => {
+export const CreatePage: React.FC<CreatePageProps> = ({
+  seed,
+  onSaveCreation,
+  onNavigate,
+}) => {
   const [mode, setMode] = useState<CreateMode>(seed?.mode || 'edit');
 
   // Photo Editor State
@@ -327,7 +334,9 @@ export const CreatePage: React.FC<CreatePageProps> = ({ seed, onSaveCreation }) 
   };
 
   return (
-    <div className="max-w-[1360px] mx-auto px-5 sm:px-8 pt-8 pb-24 md:pb-16">
+    <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-8 pt-8 pb-24 md:pb-16">
+      <StudioSubNav active="create" onNavigate={onNavigate} />
+
       <input
         ref={uploadRef}
         type="file"
@@ -337,15 +346,15 @@ export const CreatePage: React.FC<CreatePageProps> = ({ seed, onSaveCreation }) 
       />
 
       {/* Header */}
-      <div className="pb-6 border-b border-[#352C2A]/10 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+      <div className="pb-6 border-b border-[#E8D7C9] flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div>
-          <p className="font-decorative italic text-lg text-[#352C2A]/70 mb-1">
+          <p className="font-decorative italic text-lg text-[#572632] mb-1">
             Creative Workspace
           </p>
-          <h1 className="font-display text-3xl sm:text-5xl text-[#352C2A]">
+          <h1 className="font-display text-3xl sm:text-5xl text-[#261B1D]">
             Craft your visual scene.
           </h1>
-          <p className="font-body text-sm sm:text-base text-[#352C2A]/70 mt-2 max-w-2xl">
+          <p className="font-body text-sm sm:text-base text-[#261B1D]/70 mt-2 max-w-2xl">
             Upload your own photography to grade film tones, assemble multi-shot collages, or
             design an editorial Instagram Story.
           </p>

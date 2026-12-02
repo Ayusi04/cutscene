@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
-import { Bookmark, Eye, MoreVertical, Sparkles } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { Eye, Heart, MoreVertical, Sparkles } from 'lucide-react';
 import { DiscoverFrameTemplate } from '../types/cutscene';
 import { FrameTemplateBlueprint } from './FrameTemplateBlueprint';
 
@@ -24,7 +24,9 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
   index = 0,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
   const menuRef = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -37,61 +39,117 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
     return () => document.removeEventListener('mousedown', handleOutside);
   }, [menuOpen]);
 
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (prefersReduced || e.pointerType !== 'mouse') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({
+      rotateX: Number((-py * 5).toFixed(2)),
+      rotateY: Number((px * 5).toFixed(2)),
+    });
+  };
+
+  const resetTilt = () => {
+    if (tilt.rotateX !== 0 || tilt.rotateY !== 0) {
+      setTilt({ rotateX: 0, rotateY: 0 });
+    }
+  };
+
   return (
     <motion.article
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.08 }}
       transition={{
-        duration: 0.3,
-        delay: Math.min(index * 0.03, 0.24),
+        duration: 0.4,
+        delay: Math.min((index % 10) * 0.04, 0.32),
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="break-inside-avoid mb-4 sm:mb-5 group"
+      className="break-inside-avoid mb-4 sm:mb-5 group [perspective:900px]"
     >
-      <div className="bg-[#FFFFFF] rounded-2xl overflow-hidden border border-[#352C2A]/10 shadow-[0_2px_12px_rgba(53,44,42,0.04)] hover:shadow-[0_12px_28px_rgba(53,44,42,0.1)] transition-shadow duration-200">
+      <motion.div
+        onPointerMove={handlePointerMove}
+        onPointerLeave={resetTilt}
+        animate={{
+          rotateX: tilt.rotateX,
+          rotateY: tilt.rotateY,
+        }}
+        whileHover={prefersReduced ? undefined : { y: -4 }}
+        transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+        className="bg-[#FFFFFF] rounded-2xl overflow-hidden border border-[#E8D7C9]/90 shadow-[0_4px_18px_rgba(38,27,29,0.05)] hover:shadow-[0_16px_38px_rgba(87,38,50,0.12)] transition-shadow duration-300"
+      >
         {/* Interactive Frame Preview Canvas */}
-        <div className="relative p-2.5 sm:p-3 bg-[#FAF7F0]/55">
+        <div className="relative p-2.5 sm:p-3 bg-[#FAF4F0]/70">
           <button
             type="button"
             onClick={() => onPreview(template)}
-            className="w-full block rounded-xl overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#352C2A]/50 transition-transform duration-300 group-hover:scale-[1.015]"
+            className="relative w-full block rounded-xl overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#572632]/50"
           >
-            <FrameTemplateBlueprint template={template} compact={true} showSlotHints={true} />
+            <div className="transition-transform duration-500 ease-out group-hover:scale-[1.035]">
+              <FrameTemplateBlueprint
+                template={template}
+                compact={true}
+                showSlotHints={false}
+              />
+            </div>
+
+            {/* Subtle hover reveal scrim with frame title */}
+            <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#261B1D]/80 via-[#261B1D]/35 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-250 text-left pointer-events-none">
+              <p className="font-ui text-[10px] tracking-wider uppercase text-[#EBC9CD]">
+                {template.collectionCategories[0] || template.occasionTags[0]}
+              </p>
+              <p className="font-display text-sm text-[#FAF4F0] leading-snug line-clamp-1">
+                {template.name}
+              </p>
+            </div>
           </button>
 
-          {/* Animated Save Button */}
+          {/* Animated Floating Favourite / Save Button */}
           <motion.button
             type="button"
-            whileTap={{ scale: 0.86 }}
+            whileTap={{ scale: 0.82 }}
+            whileHover={{ scale: 1.07 }}
             onClick={(e) => {
               e.stopPropagation();
               onToggleSave(template.id);
             }}
             aria-label={isSaved ? `Unsave ${template.name}` : `Save ${template.name}`}
-            className={`absolute top-4 right-4 h-9 px-2.5 rounded-xl inline-flex items-center gap-1 font-ui text-[11px] font-semibold backdrop-blur-md shadow-sm transition-colors cursor-pointer ${
+            className={`absolute top-4 right-4 h-9 px-2.5 rounded-xl inline-flex items-center gap-1.5 font-ui text-[11px] font-semibold backdrop-blur-md shadow-sm transition-colors cursor-pointer ${
               isSaved
-                ? 'bg-[#E8C9CC] text-[#352C2A]'
-                : 'bg-[#FAF7F0]/92 text-[#352C2A] hover:bg-[#FFFFFF]'
+                ? 'bg-[#EBC9CD] text-[#572632]'
+                : 'bg-[#FAF4F0]/90 text-[#261B1D] hover:bg-[#FFFFFF]'
             }`}
           >
-            <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#352C2A]' : ''}`} />
+            <motion.span
+              animate={isSaved ? { scale: [1, 1.28, 1] } : { scale: 1 }}
+              transition={{ duration: 0.25 }}
+              className="inline-flex"
+            >
+              <Heart
+                className={`w-3.5 h-3.5 ${
+                  isSaved ? 'fill-[#572632] text-[#572632]' : 'text-[#572632]'
+                }`}
+              />
+            </motion.span>
             <span className="hidden sm:inline">{isSaved ? 'Saved' : 'Save'}</span>
           </motion.button>
         </div>
 
-        {/* Clean Metadata + Actions */}
+        {/* Clean Metadata + Use Frame Action */}
         <div className="p-3 sm:p-3.5">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="font-ui text-[11px] text-[#352C2A]/60 truncate">
-                {template.occasionTags[0]} · {template.aestheticTags[0]}
+              <p className="font-ui text-[11px] text-[#261B1D]/60 truncate">
+                {template.collectionCategories[0] || template.occasionTags[0]} ·{' '}
+                {template.aestheticTags[0]}
               </p>
               <button
                 type="button"
                 onClick={() => onPreview(template)}
                 className="text-left w-full cursor-pointer"
               >
-                <h3 className="font-display text-sm sm:text-base leading-snug text-[#352C2A] group-hover:text-[#352C2A]/80 mt-0.5 line-clamp-2">
+                <h3 className="font-display text-sm sm:text-base leading-snug text-[#261B1D] group-hover:text-[#572632] transition-colors mt-0.5 line-clamp-2">
                   {template.name}
                 </h3>
               </button>
@@ -103,22 +161,22 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
                 type="button"
                 onClick={() => setMenuOpen((o) => !o)}
                 aria-label={`More actions for ${template.name}`}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#352C2A]/65 hover:bg-[#FAF7F0] hover:text-[#352C2A] cursor-pointer"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#261B1D]/60 hover:bg-[#FAF4F0] hover:text-[#261B1D] cursor-pointer"
               >
                 <MoreVertical className="w-4 h-4" />
               </button>
 
               {menuOpen && (
-                <div className="absolute right-0 bottom-9 z-30 w-44 bg-[#FFFFFF] rounded-xl border border-[#352C2A]/12 shadow-lg py-1.5 text-xs font-ui text-[#352C2A]">
+                <div className="absolute right-0 bottom-9 z-30 w-44 bg-[#FFFFFF] rounded-xl border border-[#E8D7C9] shadow-xl py-1.5 text-xs font-ui text-[#261B1D]">
                   <button
                     type="button"
                     onClick={() => {
                       setMenuOpen(false);
                       onPreview(template);
                     }}
-                    className="w-full text-left px-3.5 py-2 hover:bg-[#FAF7F0] flex items-center gap-2 cursor-pointer"
+                    className="w-full text-left px-3.5 py-2 hover:bg-[#FAF4F0] flex items-center gap-2 cursor-pointer"
                   >
-                    <Eye className="w-3.5 h-3.5" />
+                    <Eye className="w-3.5 h-3.5 text-[#572632]" />
                     <span>Open Preview</span>
                   </button>
                   <button
@@ -127,7 +185,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
                       setMenuOpen(false);
                       onUseFrame(template);
                     }}
-                    className="w-full text-left px-3.5 py-2 hover:bg-[#FAF7F0] flex items-center gap-2 font-semibold cursor-pointer"
+                    className="w-full text-left px-3.5 py-2 hover:bg-[#FAF4F0] flex items-center gap-2 font-semibold text-[#572632] cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>Use This Frame</span>
@@ -138,9 +196,9 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
                       setMenuOpen(false);
                       onToggleSave(template.id);
                     }}
-                    className="w-full text-left px-3.5 py-2 hover:bg-[#FAF7F0] flex items-center gap-2 cursor-pointer"
+                    className="w-full text-left px-3.5 py-2 hover:bg-[#FAF4F0] flex items-center gap-2 cursor-pointer"
                   >
-                    <Bookmark className="w-3.5 h-3.5" />
+                    <Heart className="w-3.5 h-3.5 text-[#572632]" />
                     <span>{isSaved ? 'Remove Favourite' : 'Save to Favourites'}</span>
                   </button>
                   <button
@@ -149,7 +207,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
                       setMenuOpen(false);
                       onFindSimilar(template);
                     }}
-                    className="w-full text-left px-3.5 py-2 hover:bg-[#FAF7F0] cursor-pointer"
+                    className="w-full text-left px-3.5 py-2 hover:bg-[#FAF4F0] cursor-pointer"
                   >
                     Similar Style
                   </button>
@@ -158,21 +216,21 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
             </div>
           </div>
 
-          <div className="mt-2.5 pt-2.5 border-t border-[#352C2A]/8 flex items-center justify-between gap-2">
-            <span className="font-ui text-[11px] text-[#352C2A]/55 tabular-nums whitespace-nowrap">
+          <div className="mt-2.5 pt-2.5 border-t border-[#E8D7C9]/70 flex items-center justify-between gap-2">
+            <span className="font-ui text-[11px] text-[#261B1D]/55 tabular-nums whitespace-nowrap">
               {template.photoSlotsCount} {template.photoSlotsCount === 1 ? 'slot' : 'slots'}
             </span>
             <button
               type="button"
               onClick={() => onUseFrame(template)}
-              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#352C2A] hover:bg-[#352C2A]/90 text-[#FAF7F0] font-ui text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#572632] hover:bg-[#572632]/90 text-[#FAF4F0] font-ui text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <Sparkles className="w-3 h-3" />
               <span>Use This Frame</span>
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
     </motion.article>
   );
 };

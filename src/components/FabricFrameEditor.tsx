@@ -43,6 +43,8 @@ import { fileToDataUrl, triggerDownload } from '../utils/canvasExport';
 
 interface FabricFrameEditorProps {
   template: DiscoverFrameTemplate;
+  initialPhotoUrl?: string;
+  backLabel?: string;
   onBack: () => void;
   onSaveCreation: (creation: StudioCreation) => void;
 }
@@ -125,11 +127,14 @@ const STICKER_SVGS: Record<StickerId, string> = {
   starlight: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M24 4L27.5 20.5L44 24L27.5 27.5L24 44L20.5 27.5L4 24L20.5 20.5L24 4Z" fill="#F2E6B9" stroke="#352C2A" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
 };
 
-function createInitialSnapshot(template: DiscoverFrameTemplate): EditorSnapshot {
+function createInitialSnapshot(
+  template: DiscoverFrameTemplate,
+  initialPhotoUrl?: string
+): EditorSnapshot {
   const slots: Record<string, SlotTransformState> = {};
-  template.slots.forEach((s) => {
+  template.slots.forEach((s, idx) => {
     slots[s.id] = {
-      imageUrl: s.sampleImage || template.previewImage,
+      imageUrl: idx === 0 && initialPhotoUrl ? initialPhotoUrl : s.sampleImage || template.previewImage,
       offsetX: 0,
       offsetY: 0,
       zoom: 1,
@@ -253,6 +258,8 @@ function buildFabricFilters(filterId: FabricFilterId) {
 
 export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
   template,
+  initialPhotoUrl,
+  backLabel = 'Back',
   onBack,
   onSaveCreation,
 }) => {
@@ -271,7 +278,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
   }, [logicalW, logicalH]);
 
   const [history, setHistory] = useState<EditorSnapshot[]>(() => [
-    createInitialSnapshot(template),
+    createInitialSnapshot(template, initialPhotoUrl),
   ]);
   const [historyIdx, setHistoryIdx] = useState<number>(0);
   const currentState = history[historyIdx];
@@ -838,21 +845,21 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
       />
 
       {/* Top Editor Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#352C2A]/10">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#E8D7C9]">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#352C2A]/12 font-ui text-xs font-semibold text-[#352C2A] hover:bg-[#FAF7F0] cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] font-ui text-xs font-semibold text-[#261B1D] hover:bg-[#FAF4F0] cursor-pointer shrink-0"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Discover</span>
+            <ArrowLeft className="w-3.5 h-3.5 text-[#572632]" />
+            <span>{backLabel}</span>
           </button>
           <div className="min-w-0">
-            <p className="font-ui text-[11px] text-[#352C2A]/60 truncate">
+            <p className="font-ui text-[11px] text-[#572632]/80 truncate">
               {template.occasionTags[0]} · {template.aestheticTags.join(' / ')}
             </p>
-            <h1 className="font-display text-xl sm:text-2xl text-[#352C2A] truncate">
+            <h1 className="font-display text-xl sm:text-2xl text-[#261B1D] truncate">
               {template.name}
             </h1>
           </div>
@@ -865,7 +872,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             disabled={!canUndo}
             onClick={handleUndo}
             aria-label="Undo edit"
-            className="p-2 rounded-xl bg-[#FFFFFF] border border-[#352C2A]/12 text-[#352C2A] disabled:opacity-35 hover:bg-[#FAF7F0] cursor-pointer"
+            className="p-2 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] disabled:opacity-35 hover:bg-[#FAF4F0] cursor-pointer"
           >
             <Undo2 className="w-4 h-4" />
           </button>
@@ -874,22 +881,22 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             disabled={!canRedo}
             onClick={handleRedo}
             aria-label="Redo edit"
-            className="p-2 rounded-xl bg-[#FFFFFF] border border-[#352C2A]/12 text-[#352C2A] disabled:opacity-35 hover:bg-[#FAF7F0] cursor-pointer"
+            className="p-2 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] disabled:opacity-35 hover:bg-[#FAF4F0] cursor-pointer"
           >
             <Redo2 className="w-4 h-4" />
           </button>
           <button
             type="button"
             onClick={handleOpenStoryPreview}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#DCD5EE] text-[#352C2A] font-ui text-xs font-semibold hover:bg-[#DCD5EE]/80 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E8D7C9]/75 text-[#261B1D] font-ui text-xs font-semibold hover:bg-[#E8D7C9] cursor-pointer"
           >
-            <Smartphone className="w-3.5 h-3.5" />
+            <Smartphone className="w-3.5 h-3.5 text-[#572632]" />
             <span>Preview Story</span>
           </button>
           <button
             type="button"
             onClick={handleSaveToStudio}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E8C9CC] text-[#352C2A] font-ui text-xs font-semibold hover:bg-[#E8C9CC]/85 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EBC9CD] text-[#572632] font-ui text-xs font-semibold hover:bg-[#EBC9CD]/85 cursor-pointer"
           >
             {saveToast ? <Check className="w-3.5 h-3.5" /> : <Save className="w-3.5 h-3.5" />}
             <span>{saveToast || 'Save'}</span>
@@ -897,7 +904,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
           <button
             type="button"
             onClick={handleExportPng}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#352C2A] text-[#FAF7F0] font-ui text-xs font-semibold hover:bg-[#352C2A]/90 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold hover:bg-[#572632]/90 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export Creation</span>

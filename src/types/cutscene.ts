@@ -105,10 +105,31 @@ export interface FrameTextPlaceholder {
   align?: 'left' | 'center' | 'right';
 }
 
+export type EditorialCollectionId =
+  | 'Pinterest Dreams'
+  | 'Birthday Diaries'
+  | 'Ethnic Elegance'
+  | 'Travel Stories'
+  | 'Soft Romance'
+  | 'Vintage Memories'
+  | 'Best Friends Forever'
+  | 'Film Aesthetic'
+  | 'Minimal Moments'
+  | 'Dreamy Days';
+
+export interface EditorialCollectionMeta {
+  id: EditorialCollectionId;
+  title: string;
+  description: string;
+  coverImage: string;
+  accentHex: string;
+}
+
 export interface DiscoverFrameTemplate {
   id: string;
   name: string;
   previewImage: string;
+  collectionCategories: EditorialCollectionId[];
   occasionGroup: OccasionGroupId;
   occasionTags: string[];
   aestheticTags: DiscoverAesthetic[];

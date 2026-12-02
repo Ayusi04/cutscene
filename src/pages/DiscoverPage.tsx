@@ -11,33 +11,41 @@ import {
 import {
   DISCOVER_AESTHETICS,
   DISCOVER_FRAME_TEMPLATES,
+  EDITORIAL_COLLECTIONS,
   OCCASION_GROUPS,
 } from '../data/discoverFrames';
 import {
   DiscoverAesthetic,
   DiscoverFrameTemplate,
   DiscoveryPreferences,
+  EditorialCollectionId,
   FrameSortOption,
   NavPage,
   OccasionGroupId,
-  StudioCreation,
 } from '../types/cutscene';
 import { storageService } from '../services/storage';
 import { DiscoverFrameCard } from '../components/DiscoverFrameCard';
-import { FramePreviewModal } from '../components/FramePreviewModal';
-import { FabricFrameEditor } from '../components/FabricFrameEditor';
 import { EditorialPhoto } from '../components/EditorialArtwork';
 
 interface DiscoverPageProps {
+  discoveryPrefs: DiscoveryPreferences;
+  onUpdatePrefs: (prefs: DiscoveryPreferences) => void;
+  onPreviewFrame: (template: DiscoverFrameTemplate) => void;
+  onUseFrame: (template: DiscoverFrameTemplate, initialPhotoUrl?: string) => void;
   onNavigate: (page: NavPage) => void;
-  onSaveCreation: (creation: StudioCreation) => void;
 }
 
 export const DiscoverPage: React.FC<DiscoverPageProps> = ({
+  discoveryPrefs,
+  onUpdatePrefs,
+  onPreviewFrame,
+  onUseFrame,
   onNavigate,
-  onSaveCreation,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCollection, setSelectedCollection] = useState<EditorialCollectionId | null>(
+    null
+  );
   const [selectedOccasionGroup, setSelectedOccasionGroup] = useState<OccasionGroupId | null>(
     null
   );
@@ -47,16 +55,6 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
   );
   const [sortBy, setSortBy] = useState<FrameSortOption>('popular');
   const [showFilterDrawer, setShowFilterDrawer] = useState(false);
-
-  const [prefs, setPrefs] = useState<DiscoveryPreferences>(() =>
-    storageService.getDiscoveryPreferences()
-  );
-  const [previewTemplate, setPreviewTemplate] = useState<DiscoverFrameTemplate | null>(
-    null
-  );
-  const [editingTemplate, setEditingTemplate] = useState<DiscoverFrameTemplate | null>(
-    null
-  );
 
   const activeOccasionObj = useMemo(
     () => OCCASION_GROUPS.find((g) => g.id === selectedOccasionGroup) || null,
@@ -70,7 +68,7 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
     } else {
       setSelectedOccasionGroup(groupId);
       setSelectedSubOccasion(null);
-      setPrefs(storageService.recordOccasionSelection(groupId));
+      onUpdatePrefs(storageService.recordOccasionSelection(groupId));
     }
   };
 
@@ -80,7 +78,7 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
     } else {
       setSelectedOccasionGroup(groupId);
       setSelectedSubOccasion(tag);
-      setPrefs(storageService.recordOccasionSelection(groupId));
+      onUpdatePrefs(storageService.recordOccasionSelection(groupId));
     }
   };
 
@@ -89,20 +87,12 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
       setSelectedAesthetic(null);
     } else {
       setSelectedAesthetic(aesthetic);
-      setPrefs(storageService.recordAestheticSelection(aesthetic));
+      onUpdatePrefs(storageService.recordAestheticSelection(aesthetic));
     }
   };
 
   const handleToggleSaveFrame = (templateId: string) => {
-    const updated = storageService.toggleSavedDiscoverFrame(templateId);
-    setPrefs(updated);
-  };
-
-  const handleUseFrame = (template: DiscoverFrameTemplate) => {
-    const updated = storageService.recordTemplateUsed(template.id);
-    setPrefs(updated);
-    setEditingTemplate(template);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    onUpdatePrefs(storageService.toggleSavedDiscoverFrame(templateId));
   };
 
   const handleFindSimilar = (template: DiscoverFrameTemplate) => {
@@ -113,6 +103,7 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
 
   const clearAllFilters = () => {
     setSearchQuery('');
+    setSelectedCollection(null);
     setSelectedOccasionGroup(null);
     setSelectedSubOccasion(null);
     setSelectedAesthetic(null);
@@ -123,6 +114,12 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
     const q = searchQuery.trim().toLowerCase();
 
     const filtered = DISCOVER_FRAME_TEMPLATES.filter((tpl) => {
+      if (
+        selectedCollection &&
+        !tpl.collectionCategories.includes(selectedCollection)
+      ) {
+        return false;
+      }
       if (selectedOccasionGroup && tpl.occasionGroup !== selectedOccasionGroup) {
         return false;
       }
@@ -145,6 +142,7 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
           tpl.description,
           ...tpl.occasionTags,
           ...tpl.aestheticTags,
+          ...tpl.collectionCategories,
         ]
           .join(' ')
           .toLowerCase();
@@ -160,66 +158,55 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
     });
   }, [
     searchQuery,
+    selectedCollection,
     selectedOccasionGroup,
     selectedSubOccasion,
     selectedAesthetic,
     sortBy,
   ]);
 
-  // Personalized For You: preference-matching based on saved frames, frequent occasions, favourite aesthetics & recently used
+  // Personalized For You
   const personalizedFrames = useMemo(() => {
-    const scored = DISCOVER_FRAME_TEMPLATES.map((tpl) => {
+    return DISCOVER_FRAME_TEMPLATES.map((tpl) => {
       let score = 0;
-      if (prefs.savedDiscoverFrameIds.includes(tpl.id)) score += 3;
-      if (prefs.recentTemplateIds.includes(tpl.id)) score += 2;
-      score += (prefs.occasionCounts[tpl.occasionGroup] || 0) * 2;
+      if (discoveryPrefs.savedDiscoverFrameIds.includes(tpl.id)) score += 3;
+      if (discoveryPrefs.recentTemplateIds.includes(tpl.id)) score += 2;
+      score += (discoveryPrefs.occasionCounts[tpl.occasionGroup] || 0) * 2;
       tpl.aestheticTags.forEach((aes) => {
-        score += (prefs.aestheticCounts[aes] || 0) * 2;
+        score += (discoveryPrefs.aestheticCounts[aes] || 0) * 2;
       });
       return { tpl, score };
     })
       .sort((a, b) => b.score - a.score)
       .slice(0, 4)
       .map((entry) => entry.tpl);
-
-    return scored;
-  }, [prefs]);
+  }, [discoveryPrefs]);
 
   const hasActiveFilters = Boolean(
     searchQuery.trim() ||
+      selectedCollection ||
       selectedOccasionGroup ||
       selectedSubOccasion ||
       selectedAesthetic
   );
 
-  // If user clicked "Use This Frame", render the Fabric.js Frame Editor directly
-  if (editingTemplate) {
-    return (
-      <FabricFrameEditor
-        template={editingTemplate}
-        onBack={() => setEditingTemplate(null)}
-        onSaveCreation={onSaveCreation}
-      />
-    );
-  }
-
   return (
-    <div className="max-w-[1360px] mx-auto px-4 sm:px-8 pt-5 sm:pt-7 pb-24 md:pb-16">
-      {/* Mobile-first Discovery Search Header */}
-      <div className="bg-[#FFFFFF] rounded-2xl border border-[#352C2A]/10 p-2.5 sm:p-3 shadow-[0_2px_12px_rgba(53,44,42,0.03)] flex items-center gap-2 sm:gap-3 mb-7">
-        <span className="hidden sm:inline-block font-display text-lg font-semibold tracking-[0.06em] text-[#352C2A] pl-2 pr-1 whitespace-nowrap">
-          CUTSCENE
+    <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-24 md:pb-16">
+      {/* Search & Filter Toolbar */}
+      <div className="bg-[#FFFFFF]/90 backdrop-blur-md rounded-2xl border border-[#E8D7C9] p-2.5 sm:p-3 shadow-[0_6px_22px_rgba(38,27,29,0.04)] flex items-center gap-2 sm:gap-3 mb-7">
+        <span className="hidden sm:inline-block font-display text-lg font-semibold tracking-[0.04em] text-[#572632] pl-2 pr-1 whitespace-nowrap">
+          Categories
         </span>
 
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#352C2A]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#572632]/65 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Find your perfect frame..."
             aria-label="Find your perfect frame"
-            className="w-full h-10 pl-10 pr-3 rounded-xl bg-[#FAF7F0] text-sm font-body text-[#352C2A] placeholder:text-[#352C2A]/45 focus:outline-none focus:ring-2 focus:ring-[#352C2A]/20"
+            className="w-full h-10 pl-10 pr-3 rounded-xl bg-[#FAF4F0] text-sm font-body text-[#261B1D] placeholder:text-[#261B1D]/45 focus:outline-none focus:ring-2 focus:ring-[#572632]/25"
           />
         </div>
 
@@ -229,8 +216,8 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
           aria-label="Toggle filter panel"
           className={`h-10 px-3 rounded-xl inline-flex items-center gap-1.5 font-ui text-xs font-semibold border transition-colors cursor-pointer shrink-0 ${
             showFilterDrawer || hasActiveFilters
-              ? 'bg-[#352C2A] text-[#FAF7F0] border-[#352C2A]'
-              : 'bg-[#FAF7F0] text-[#352C2A] border-[#352C2A]/12 hover:bg-[#E8C9CC]/25'
+              ? 'bg-[#572632] text-[#FAF4F0] border-[#572632]'
+              : 'bg-[#FAF4F0] text-[#261B1D] border-[#E8D7C9] hover:bg-[#EBC9CD]/30'
           }`}
         >
           <SlidersHorizontal className="w-4 h-4" />
@@ -241,22 +228,22 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
           type="button"
           onClick={() => onNavigate('profile')}
           aria-label="Open profile"
-          className="h-10 w-10 rounded-xl bg-[#FAF7F0] border border-[#352C2A]/12 flex items-center justify-center text-[#352C2A] hover:bg-[#E8C9CC]/25 cursor-pointer shrink-0"
+          className="h-10 w-10 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] flex items-center justify-center text-[#261B1D] hover:bg-[#EBC9CD]/30 cursor-pointer shrink-0"
         >
           <User className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Quick Filter Drawer (Sort + Clear when toggled) */}
+      {/* Quick Filter Drawer */}
       {showFilterDrawer && (
         <motion.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-7 bg-[#FFFFFF] rounded-2xl border border-[#352C2A]/10 p-4 flex flex-wrap items-center justify-between gap-4"
+          className="mb-7 bg-[#FFFFFF] rounded-2xl border border-[#E8D7C9] p-4 flex flex-wrap items-center justify-between gap-4"
         >
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-ui text-xs font-semibold text-[#352C2A]/70 flex items-center gap-1.5 mr-1">
-              <ArrowUpDown className="w-3.5 h-3.5" />
+            <span className="font-ui text-xs font-semibold text-[#261B1D]/70 flex items-center gap-1.5 mr-1">
+              <ArrowUpDown className="w-3.5 h-3.5 text-[#572632]" />
               <span>Sort templates:</span>
             </span>
             {[
@@ -270,8 +257,8 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
                 onClick={() => setSortBy(opt.id)}
                 className={`px-3 py-1.5 rounded-lg font-ui text-xs font-semibold cursor-pointer ${
                   sortBy === opt.id
-                    ? 'bg-[#352C2A] text-[#FAF7F0]'
-                    : 'bg-[#FAF7F0] text-[#352C2A]/75 hover:bg-[#E8C9CC]/30'
+                    ? 'bg-[#572632] text-[#FAF4F0]'
+                    : 'bg-[#FAF4F0] text-[#261B1D]/75 hover:bg-[#EBC9CD]/35'
                 }`}
               >
                 {opt.label}
@@ -283,7 +270,7 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
             <button
               type="button"
               onClick={clearAllFilters}
-              className="px-3 py-1.5 rounded-lg bg-[#E8C9CC]/60 text-[#352C2A] font-ui text-xs font-semibold cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-[#EBC9CD] text-[#572632] font-ui text-xs font-semibold cursor-pointer"
             >
               Reset All Filters
             </button>
@@ -292,28 +279,51 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
       )}
 
       {/* Editorial Heading & Subtitle */}
-      <section className="pb-7 border-b border-[#352C2A]/10">
-        <p className="font-decorative italic text-lg text-[#352C2A]/70 mb-1">
-          Template Discovery Studio
+      <section className="pb-7 border-b border-[#E8D7C9]">
+        <p className="font-decorative italic text-lg text-[#572632] mb-1">
+          Occasion & Aesthetic Index
         </p>
-        <h1 className="font-display text-3xl sm:text-5xl text-[#352C2A] leading-tight [text-wrap:balance]">
+        <h1 className="font-display text-3xl sm:text-5xl text-[#261B1D] leading-tight [text-wrap:balance]">
           Find a frame for every feeling.
         </h1>
-        <p className="font-body text-sm sm:text-base text-[#352C2A]/75 mt-2 max-w-2xl">
-          From little celebrations to unforgettable memories, find a frame that feels like
-          you.
+        <p className="font-body text-sm sm:text-base text-[#261B1D]/75 mt-2 max-w-2xl">
+          From little celebrations to unforgettable memories, combine an occasion with your
+          favourite aesthetic to discover a template ready for your photography.
         </p>
+
+        {/* 10 Signature Collections Quick Strip */}
+        <div className="mt-5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          {EDITORIAL_COLLECTIONS.map((col) => {
+            const active = selectedCollection === col.id;
+            return (
+              <button
+                key={col.id}
+                type="button"
+                onClick={() =>
+                  setSelectedCollection(active ? null : col.id)
+                }
+                className={`px-3.5 py-2 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#572632] text-[#FAF4F0]'
+                    : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]/80 hover:border-[#C58D98]'
+                }`}
+              >
+                {col.title}
+              </button>
+            );
+          })}
+        </div>
       </section>
 
       {/* SECTION A: OCCASION-BASED CATEGORIES */}
       <section className="pt-8 pb-6">
         <div className="flex items-baseline justify-between gap-4 mb-4">
           <div>
-            <h2 className="font-display text-2xl text-[#352C2A]">
+            <h2 className="font-display text-2xl text-[#261B1D]">
               01. Browse by Occasion
             </h2>
-            <p className="font-body text-xs sm:text-sm text-[#352C2A]/65">
-              Pick a moment or celebration, then optionally refine by aesthetic below.
+            <p className="font-body text-xs sm:text-sm text-[#261B1D]/65">
+              Pick a celebration or life moment, then pair it with an aesthetic below.
             </p>
           </div>
           {selectedOccasionGroup && (
@@ -323,14 +333,13 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
                 setSelectedOccasionGroup(null);
                 setSelectedSubOccasion(null);
               }}
-              className="font-ui text-xs font-semibold text-[#352C2A]/70 hover:text-[#352C2A] cursor-pointer whitespace-nowrap"
+              className="font-ui text-xs font-semibold text-[#572632] hover:underline cursor-pointer whitespace-nowrap"
             >
               Clear Occasion
             </button>
           )}
         </div>
 
-        {/* Large Photographic Category Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
           {OCCASION_GROUPS.map((group) => {
             const active = selectedOccasionGroup === group.id;
@@ -341,8 +350,8 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
                 onClick={() => handleSelectOccasionGroup(group.id)}
                 className={`group relative rounded-2xl overflow-hidden text-left aspect-[4/5] sm:aspect-[3/4] border transition-all cursor-pointer ${
                   active
-                    ? 'border-[#352C2A] ring-2 ring-[#352C2A] ring-offset-2 ring-offset-[#FAF7F0]'
-                    : 'border-[#352C2A]/12 hover:-translate-y-0.5'
+                    ? 'border-[#572632] ring-2 ring-[#572632] ring-offset-2 ring-offset-[#FAF4F0]'
+                    : 'border-[#E8D7C9] hover:-translate-y-0.5'
                 }`}
               >
                 <EditorialPhoto
@@ -350,7 +359,7 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
                   alt={group.label}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#352C2A]/85 via-[#352C2A]/25 to-transparent p-3.5 flex flex-col justify-end text-[#FAF7F0]">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#261B1D]/88 via-[#261B1D]/25 to-transparent p-3.5 flex flex-col justify-end text-[#FAF4F0]">
                   <p className="font-display text-base sm:text-lg leading-snug">
                     {group.shortLabel}
                   </p>
@@ -366,7 +375,7 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
         {/* Sub-occasion selector bar */}
         <div className="mt-4">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            <span className="font-ui text-xs text-[#352C2A]/60 whitespace-nowrap pr-1">
+            <span className="font-ui text-xs text-[#261B1D]/60 whitespace-nowrap pr-1">
               {activeOccasionObj ? `${activeOccasionObj.shortLabel} moments:` : 'Popular moments:'}
             </span>
             {(activeOccasionObj
@@ -392,8 +401,8 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
                   onClick={() => handleSelectSubOccasion(sub, groupId)}
                   className={`px-3 py-1.5 rounded-xl font-ui text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#352C2A] text-[#FAF7F0] font-semibold'
-                      : 'bg-[#FFFFFF] text-[#352C2A]/80 border border-[#352C2A]/12 hover:bg-[#F2E6B9]/45'
+                      ? 'bg-[#572632] text-[#FAF4F0] font-semibold'
+                      : 'bg-[#FFFFFF] text-[#261B1D]/80 border border-[#E8D7C9] hover:bg-[#EBC9CD]/30'
                   }`}
                 >
                   {sub}
@@ -405,21 +414,21 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
       </section>
 
       {/* SECTION B: AESTHETIC-BASED CATEGORIES */}
-      <section className="py-6 border-y border-[#352C2A]/10">
+      <section className="py-6 border-y border-[#E8D7C9]">
         <div className="flex items-baseline justify-between gap-4 mb-4">
           <div>
-            <h2 className="font-display text-2xl text-[#352C2A]">
+            <h2 className="font-display text-2xl text-[#261B1D]">
               02. Refine by Aesthetic
             </h2>
-            <p className="font-body text-xs sm:text-sm text-[#352C2A]/65">
-              Pair any occasion with a distinct visual mood—or explore an aesthetic on its own.
+            <p className="font-body text-xs sm:text-sm text-[#261B1D]/65">
+              Pair any occasion with a visual mood—or explore an aesthetic on its own.
             </p>
           </div>
           {selectedAesthetic && (
             <button
               type="button"
               onClick={() => setSelectedAesthetic(null)}
-              className="font-ui text-xs font-semibold text-[#352C2A]/70 hover:text-[#352C2A] cursor-pointer whitespace-nowrap"
+              className="font-ui text-xs font-semibold text-[#572632] hover:underline cursor-pointer whitespace-nowrap"
             >
               Clear Aesthetic
             </button>
@@ -436,23 +445,23 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
                 onClick={() => handleSelectAesthetic(aes.id)}
                 className={`min-w-[140px] sm:min-w-[155px] p-3 rounded-2xl border text-left transition-all cursor-pointer shrink-0 ${
                   active
-                    ? 'bg-[#352C2A] text-[#FAF7F0] border-[#352C2A] shadow-sm'
-                    : 'bg-[#FFFFFF] text-[#352C2A] border-[#352C2A]/12 hover:bg-[#FAF7F0]'
+                    ? 'bg-[#572632] text-[#FAF4F0] border-[#572632] shadow-sm'
+                    : 'bg-[#FFFFFF] text-[#261B1D] border-[#E8D7C9] hover:border-[#C58D98]'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <span
-                    className="w-5 h-5 rounded-md border border-[#352C2A]/15"
+                    className="w-5 h-5 rounded-md border border-[#261B1D]/15"
                     style={{ backgroundColor: aes.swatch }}
                   />
-                  {active && <Sparkles className="w-3.5 h-3.5 text-[#F2E6B9]" />}
+                  {active && <Sparkles className="w-3.5 h-3.5 text-[#EBC9CD]" />}
                 </div>
                 <p className="font-display text-sm font-semibold whitespace-nowrap">
                   {aes.id}
                 </p>
                 <p
                   className={`font-body text-[11px] truncate mt-0.5 ${
-                    active ? 'text-[#FAF7F0]/80' : 'text-[#352C2A]/60'
+                    active ? 'text-[#FAF4F0]/80' : 'text-[#261B1D]/60'
                   }`}
                 >
                   {aes.moodCue}
@@ -466,9 +475,20 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
       {/* ACTIVE COMBINED FILTERS BAR */}
       {hasActiveFilters && (
         <section className="pt-5">
-          <div className="bg-[#FFFFFF] rounded-2xl border border-[#352C2A]/12 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-[#FFFFFF] rounded-2xl border border-[#E8D7C9] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 text-xs font-ui">
-              <span className="font-semibold text-[#352C2A]/70">Active Filters:</span>
+              <span className="font-semibold text-[#261B1D]/70">Active Filters:</span>
+
+              {selectedCollection && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCollection(null)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#EBC9CD] text-[#572632] font-semibold cursor-pointer"
+                >
+                  <span>Collection: {selectedCollection}</span>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
 
               {selectedOccasionGroup && (
                 <button
@@ -477,7 +497,7 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
                     setSelectedOccasionGroup(null);
                     setSelectedSubOccasion(null);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#F2E6B9] text-[#352C2A] font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#E8D7C9] text-[#261B1D] font-semibold cursor-pointer"
                 >
                   <span>
                     Occasion:{' '}
@@ -492,7 +512,7 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedAesthetic(null)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#E8C9CC] text-[#352C2A] font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#EBC9CD]/65 text-[#572632] font-semibold cursor-pointer"
                 >
                   <span>Aesthetic: {selectedAesthetic}</span>
                   <X className="w-3 h-3" />
@@ -503,7 +523,7 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#DCD5EE] text-[#352C2A] font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#E8D7C9]/70 text-[#261B1D] font-semibold cursor-pointer"
                 >
                   <span>Search: “{searchQuery.trim()}”</span>
                   <X className="w-3 h-3" />
@@ -514,7 +534,7 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
             <button
               type="button"
               onClick={clearAllFilters}
-              className="font-ui text-xs font-semibold text-[#352C2A] hover:underline cursor-pointer"
+              className="font-ui text-xs font-semibold text-[#572632] hover:underline cursor-pointer"
             >
               Clear All
             </button>
@@ -522,15 +542,15 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
         </section>
       )}
 
-      {/* PERSONALIZED FOR YOU (Visible when browsing default view) */}
+      {/* PERSONALIZED FOR YOU */}
       {!hasActiveFilters && (
         <section className="pt-8 pb-4">
           <div className="flex items-baseline justify-between gap-4 mb-4">
             <div>
-              <h2 className="font-display text-2xl text-[#352C2A]">
-                Personalized For You
+              <h2 className="font-display text-2xl text-[#261B1D]">
+                Curated For Your Style
               </h2>
-              <p className="font-body text-xs sm:text-sm text-[#352C2A]/65">
+              <p className="font-body text-xs sm:text-sm text-[#261B1D]/65">
                 Matched from your saved frames, frequent occasions, and favourite aesthetics.
               </p>
             </div>
@@ -542,9 +562,9 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
                 key={`rec-${tpl.id}`}
                 template={tpl}
                 index={idx}
-                isSaved={prefs.savedDiscoverFrameIds.includes(tpl.id)}
-                onPreview={setPreviewTemplate}
-                onUseFrame={handleUseFrame}
+                isSaved={discoveryPrefs.savedDiscoverFrameIds.includes(tpl.id)}
+                onPreview={onPreviewFrame}
+                onUseFrame={(t) => onUseFrame(t)}
                 onToggleSave={handleToggleSaveFrame}
                 onFindSimilar={handleFindSimilar}
               />
@@ -557,10 +577,10 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
       <section className="pt-8">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
           <div>
-            <h2 className="font-display text-2xl sm:text-3xl text-[#352C2A]">
+            <h2 className="font-display text-2xl sm:text-3xl text-[#261B1D]">
               {hasActiveFilters ? 'Matching Frame Templates' : 'All Frame Templates'}
             </h2>
-            <p className="font-body text-xs sm:text-sm text-[#352C2A]/65 mt-0.5">
+            <p className="font-body text-xs sm:text-sm text-[#261B1D]/65 mt-0.5">
               Select any template to preview slots or open the interactive editor.
             </p>
           </div>
@@ -570,13 +590,13 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as FrameSortOption)}
               aria-label="Sort frames"
-              className="px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#352C2A]/12 font-ui text-xs font-semibold text-[#352C2A]"
+              className="px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] font-ui text-xs font-semibold text-[#261B1D]"
             >
               <option value="popular">Sort: Popular</option>
               <option value="recent">Sort: Recently Added</option>
               <option value="most-saved">Sort: Most Saved</option>
             </select>
-            <span className="font-ui text-xs text-[#352C2A]/60 tabular-nums whitespace-nowrap">
+            <span className="font-ui text-xs text-[#261B1D]/60 tabular-nums whitespace-nowrap">
               {matchingFrames.length}{' '}
               {matchingFrames.length === 1 ? 'frame' : 'frames'}
             </span>
@@ -584,20 +604,19 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
         </div>
 
         {matchingFrames.length === 0 ? (
-          <div className="bg-[#FFFFFF] rounded-2xl border border-[#352C2A]/10 p-10 sm:p-14 text-center">
-            <p className="font-display text-2xl text-[#352C2A] mb-2">
+          <div className="bg-[#FFFFFF] rounded-2xl border border-[#E8D7C9] p-10 sm:p-14 text-center">
+            <p className="font-display text-2xl text-[#261B1D] mb-2">
               No exact frame matches this combination yet
             </p>
-            <p className="font-body text-sm text-[#352C2A]/65 max-w-md mx-auto mb-6">
-              Try clearing either your occasion or aesthetic filter to see more ready-made
-              templates you can customize.
+            <p className="font-body text-sm text-[#261B1D]/65 max-w-md mx-auto mb-6">
+              Try clearing one filter to explore more ready-made templates you can customize.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               {selectedAesthetic && (
                 <button
                   type="button"
                   onClick={() => setSelectedAesthetic(null)}
-                  className="px-4 py-2.5 rounded-xl bg-[#E8C9CC] text-[#352C2A] font-ui text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-[#EBC9CD] text-[#572632] font-ui text-xs font-semibold cursor-pointer"
                 >
                   Remove {selectedAesthetic} Filter
                 </button>
@@ -605,7 +624,7 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="px-5 py-2.5 rounded-xl bg-[#352C2A] text-[#FAF7F0] font-ui text-xs font-semibold cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
               >
                 Show All Frame Templates
               </button>
@@ -618,9 +637,9 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
                 key={tpl.id}
                 template={tpl}
                 index={idx}
-                isSaved={prefs.savedDiscoverFrameIds.includes(tpl.id)}
-                onPreview={setPreviewTemplate}
-                onUseFrame={handleUseFrame}
+                isSaved={discoveryPrefs.savedDiscoverFrameIds.includes(tpl.id)}
+                onPreview={onPreviewFrame}
+                onUseFrame={(t) => onUseFrame(t)}
                 onToggleSave={handleToggleSaveFrame}
                 onFindSimilar={handleFindSimilar}
               />
@@ -628,20 +647,6 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
           </div>
         )}
       </section>
-
-      {/* Frame Preview Modal */}
-      <FramePreviewModal
-        template={previewTemplate}
-        isSaved={
-          previewTemplate
-            ? prefs.savedDiscoverFrameIds.includes(previewTemplate.id)
-            : false
-        }
-        onClose={() => setPreviewTemplate(null)}
-        onSelectTemplate={setPreviewTemplate}
-        onToggleSave={handleToggleSaveFrame}
-        onUseFrame={handleUseFrame}
-      />
     </div>
   );
 };

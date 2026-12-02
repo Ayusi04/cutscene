@@ -15,13 +15,15 @@ import {
   Upload,
 } from 'lucide-react';
 import { GENERATED_SCENES } from '../data/inspirations';
-import { SceneAnalysisResult } from '../types/cutscene';
+import { NavPage, SceneAnalysisResult } from '../types/cutscene';
+import { StudioSubNav } from '../components/StudioSubNav';
 import { analyzeSceneWithAI } from '../services/sceneApi';
 import { fileToDataUrl } from '../utils/canvasExport';
 
 interface SceneAssistantPageProps {
   onApplyFilter: (filterId: string, imageUrl?: string) => void;
   onApplyFrame: (frameId: string, imageUrl?: string) => void;
+  onNavigate: (page: NavPage) => void;
 }
 
 async function urlToBase64(url: string): Promise<{ base64: string; mimeType: string }> {
@@ -39,6 +41,7 @@ async function urlToBase64(url: string): Promise<{ base64: string; mimeType: str
 export const SceneAssistantPage: React.FC<SceneAssistantPageProps> = ({
   onApplyFilter,
   onApplyFrame,
+  onNavigate,
 }) => {
   const [previewUrl, setPreviewUrl] = useState<string>(GENERATED_SCENES.coquetteTea);
   const [uploadedMime, setUploadedMime] = useState<string>('image/jpeg');
@@ -93,16 +96,18 @@ export const SceneAssistantPage: React.FC<SceneAssistantPageProps> = ({
   };
 
   return (
-    <div className="max-w-[1360px] mx-auto px-5 sm:px-8 pt-8 pb-24 md:pb-16">
+    <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-8 pt-8 pb-24 md:pb-16">
+      <StudioSubNav active="scene-assistant" onNavigate={onNavigate} />
+
       {/* Header */}
-      <div className="pb-6 border-b border-[#352C2A]/10">
-        <p className="font-decorative italic text-lg text-[#352C2A]/70 mb-1">
+      <div className="pb-6 border-b border-[#E8D7C9]">
+        <p className="font-decorative italic text-lg text-[#572632] mb-1">
           Scene Assistant · Visual Direction
         </p>
-        <h1 className="font-display text-3xl sm:text-5xl text-[#352C2A]">
+        <h1 className="font-display text-3xl sm:text-5xl text-[#261B1D]">
           Turn any photograph into a story.
         </h1>
-        <p className="font-body text-sm sm:text-base text-[#352C2A]/70 mt-2 max-w-2xl">
+        <p className="font-body text-sm sm:text-base text-[#261B1D]/70 mt-2 max-w-2xl">
           Upload a photograph or select a sample scene to receive tailored aesthetic matching,
           film filter recipes, frames, colour palettes, song pairings, captions, and stickers.
         </p>
@@ -194,7 +199,7 @@ export const SceneAssistantPage: React.FC<SceneAssistantPageProps> = ({
             type="button"
             disabled={isAnalyzing}
             onClick={handleAnalyze}
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#352C2A] hover:bg-[#352C2A]/90 disabled:opacity-60 text-[#FAF7F0] font-ui text-sm font-semibold transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#572632] hover:bg-[#572632]/90 disabled:opacity-60 text-[#FAF4F0] font-ui text-sm font-semibold transition-colors cursor-pointer"
           >
             {isAnalyzing ? (
               <>
