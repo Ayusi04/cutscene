@@ -1,13 +1,13 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
-const FLOATING_PARTICLES = [
-  { id: 'p1', left: '9%', top: '16%', size: 10, delay: 0, duration: 9 },
-  { id: 'p2', left: '84%', top: '14%', size: 12, delay: 1.4, duration: 11 },
-  { id: 'p3', left: '22%', top: '48%', size: 8, delay: 2.2, duration: 10 },
-  { id: 'p4', left: '76%', top: '62%', size: 11, delay: 0.7, duration: 12 },
-  { id: 'p5', left: '14%', top: '82%', size: 9, delay: 1.8, duration: 9.5 },
-  { id: 'p6', left: '91%', top: '86%', size: 8, delay: 3.1, duration: 10.5 },
+const FLOATING_DUST = [
+  { id: 'dust-1', left: '9%', top: '16%', delay: 0, duration: 24 },
+  { id: 'dust-2', left: '84%', top: '14%', delay: 1.4, duration: 29 },
+  { id: 'dust-3', left: '22%', top: '48%', delay: 2.2, duration: 26 },
+  { id: 'dust-4', left: '76%', top: '62%', delay: 0.7, duration: 31 },
+  { id: 'dust-5', left: '14%', top: '82%', delay: 1.8, duration: 27 },
+  { id: 'dust-6', left: '91%', top: '86%', delay: 3.1, duration: 30 },
 ];
 
 export const AmbientBackdrop: React.FC = () => {
@@ -20,61 +20,45 @@ export const AmbientBackdrop: React.FC = () => {
     >
       {/* Warm ivory base + delicate champagne & blush ambient washes */}
       <div
-        className="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full opacity-45 blur-3xl"
+        className="ambient-wash absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full opacity-45 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle, rgba(235,201,205,0.65) 0%, rgba(250,244,240,0) 72%)',
+            'radial-gradient(circle, rgba(168,185,171,0.48) 0%, rgba(231,223,233,0.24) 42%, rgba(248,246,240,0) 72%)',
         }}
       />
       <div
-        className="absolute top-[28%] -right-28 w-[480px] h-[480px] rounded-full opacity-45 blur-3xl"
+        className="ambient-wash absolute top-[28%] -right-28 w-[480px] h-[480px] rounded-full opacity-45 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle, rgba(232,215,201,0.75) 0%, rgba(250,244,240,0) 72%)',
+            'radial-gradient(circle, rgba(170,187,197,0.48) 0%, rgba(184,170,156,0.22) 46%, rgba(248,246,240,0) 72%)',
         }}
       />
       <div
-        className="absolute -bottom-36 left-[24%] w-[560px] h-[560px] rounded-full opacity-30 blur-3xl"
+        className="ambient-wash absolute -bottom-36 left-[24%] w-[560px] h-[560px] rounded-full opacity-30 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle, rgba(197,141,152,0.45) 0%, rgba(250,244,240,0) 72%)',
+            'radial-gradient(circle, rgba(231,223,233,0.52) 0%, rgba(168,185,171,0.18) 48%, rgba(248,246,240,0) 72%)',
         }}
       />
 
       {/* Archival 35mm film grain overlay */}
       <div className="absolute inset-0 film-grain-overlay opacity-75" />
 
-      {/* Delicate floating starlight particles */}
+      {/* Barely-there drifting dust, omitted on small screens and for reduced motion. */}
       {!prefersReduced &&
-        FLOATING_PARTICLES.map((p) => (
-          <motion.svg
-            key={p.id}
-            viewBox="0 0 24 24"
-            fill="none"
-            className="absolute text-[#C58D98]/45"
-            style={{
-              left: p.left,
-              top: p.top,
-              width: `${p.size}px`,
-              height: `${p.size}px`,
-            }}
-            animate={{
-              y: [0, -14, 0],
-              opacity: [0.28, 0.72, 0.28],
-              rotate: [0, 12, 0],
-            }}
+        FLOATING_DUST.map((particle) => (
+          <motion.span
+            key={particle.id}
+            className="absolute hidden sm:block size-[2px] rounded-full bg-[#B8AA9C]/55 shadow-[0_0_8px_rgba(184,170,156,0.28)]"
+            style={{ left: particle.left, top: particle.top }}
+            animate={{ x: [0, 3, 0], y: [0, -5, 0], opacity: [0.16, 0.4, 0.16] }}
             transition={{
-              duration: p.duration,
-              delay: p.delay,
+              duration: particle.duration,
+              delay: particle.delay,
               repeat: Infinity,
               ease: 'easeInOut',
             }}
-          >
-            <path
-              d="M12 2L13.8 10.2L22 12L13.8 13.8L12 22L10.2 13.8L2 12L10.2 10.2L12 2Z"
-              fill="currentColor"
-            />
-          </motion.svg>
+          />
         ))}
     </div>
   );
