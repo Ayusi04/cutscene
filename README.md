@@ -1,99 +1,170 @@
-# 🎞️ Cutscene
-### Every Picture Deserves Its Own Story.
+<div align="center">
 
-**Cutscene** is a dreamy, aesthetic-inspired photo editing and frame discovery platform where creativity meets simplicity.
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:171717,50:7664A8,100:D8BCEB&height=220&section=header&text=CUTSCENE&fontSize=75&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Your%20Moments.%20Your%20Aesthetic.&descAlignY=58&descSize=18" width="100%" />
 
-Discover beautiful frames, explore creative categories, personalize your photos, and turn ordinary moments into something worth remembering.
+<br/>
+
+### ✦ Discover. Create. Express. ✦
+
+A dreamy, Pinterest-inspired frame discovery and photo editing experience.
+
+<br/>
+
+![Status](https://img.shields.io/badge/STATUS-CREATIVE%20PROJECT-9B85C5?style=for-the-badge)
+![Responsive](https://img.shields.io/badge/DESIGN-RESPONSIVE-D8BCEB?style=for-the-badge)
+![Made with Love](https://img.shields.io/badge/MADE%20WITH-CREATIVITY-F2B8C6?style=for-the-badge)
+
+<br/>
+
+<a href="YOUR_LIVE_WEBSITE_URL">✧ EXPLORE CUTSCENE ✧</a>
+
+</div>
 
 ---
 
-## ✨ About the Project
+## 🎞️ A Little About Cutscene
 
-Cutscene is designed for people who love aesthetic photography, creative edits, and visually appealing memories.
+> Not just a photo editor. A place where moments find their aesthetic.
 
-Inspired by the visual discovery experience of Pinterest, Cutscene brings together a curated collection of frames, captions, and music suggestions in one creative space.
+Cutscene is a creative platform designed for people who love beautiful photographs, dreamy aesthetics, and meaningful memories.
 
-Whether it's a birthday, travel memory, ethnic outfit, special occasion, or an everyday moment, Cutscene helps you find the perfect aesthetic.
+Explore endless inspiration, discover your favourite frames, add your photographs, find the perfect captions, and match your moments with music.
 
-## 🌷 Key Features
+**Because every picture deserves its own story.**
 
-- **Discover Frames:** Explore a growing collection of creative and aesthetic photo frames.
-- **Creative Categories:** Browse categories like Birthday, Travel, Ethnic, Minimal, Dreamy, Vintage, Soft Aesthetic, and more.
-- **Photo Editing:** Select a frame and personalize it with your own photographs.
-- **Caption Inspiration:** Discover captions that complement your pictures.
-- **Music Suggestions:** Find songs that match your photo's mood.
-- **Smooth Animations:** Enjoy fluid transitions, interactive elements, and delightful touch effects.
-- **Responsive Design:** A seamless experience across desktop and mobile devices.
+---
 
-## 🎨 Design Philosophy
+## ✨ Explore the Experience
 
-Cutscene focuses on a simple but beautiful experience.
+<table>
+<tr>
+<td width="50%">
 
-- Pinterest-inspired visual discovery.
-- Soft, dreamy aesthetics.
-- Elegant typography.
-- Interactive frame collections.
-- Smooth scrolling and subtle animations.
-- Clean, distraction-free layouts.
+### 🖼️ Frame Discovery
+Explore a beautiful collection of creative, Pinterest-inspired frames.
 
-## 🛠️ Tech Stack
+</td>
+<td width="50%">
 
-The project uses modern web technologies to deliver an interactive experience.
+### 🎀 Aesthetic Categories
+Birthday, Travel, Ethnic, Vintage, Minimal, Dreamy and more.
 
-- Frontend: React
-- Language: TypeScript / JavaScript
-- Styling: CSS / Tailwind CSS
-- Build Tool: Vite
-- Development: Google AI Studio
+</td>
+</tr>
+<tr>
+<td width="50%">
 
-*Update this section to reflect the exact libraries and technologies used in your project.*
+### 📸 Personalize Your Photos
+Choose your favourite frame and make it yours.
 
-## 🚀 Getting Started
+</td>
+<td width="50%">
 
-Follow these steps to run Cutscene locally.
+### 💌 Caption Inspiration
+Find words that perfectly capture your moment.
 
-### 1. Clone the repository
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+### 🎧 Music & Mood
+Discover songs that complement your photographs.
+
+</td>
+<td width="50%">
+
+### ✨ Smooth Interactions
+Enjoy elegant transitions, animations and interactive elements.
+
+</td>
+</tr>
+</table>
+
+---
+
+## 🌷 Find Your Aesthetic
+
+<div align="center">
+
+| ✦ Category | ✦ Vibe |
+|:---:|:---|
+| 🎂 Birthday | Playful & Celebratory |
+| 🌸 Ethnic | Traditional & Elegant |
+| 🏝️ Travel | Dreamy & Adventurous |
+| 🕯️ Vintage | Nostalgic & Timeless |
+| ☁️ Soft Aesthetic | Calm & Minimal |
+| 🎀 Pinterest Inspired | Creative & Expressive |
+
+</div>
+
+---
+
+## 🎨 The Visual Identity
+
+Cutscene is built around a simple philosophy:
+
+**Beautiful experiences don't need complicated interfaces.**
+
+- Dreamy visual layouts
+- Pinterest-inspired discovery
+- Soft and elegant typography
+- Interactive frame collections
+- Fluid animations and transitions
+- Mobile-friendly experience
+- Minimal and distraction-free design
+
+---
+
+## ⚡ Built With
+
+<div align="center">
+
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+
+</div>
+
+---
+
+## 🚀 Run It Locally
 
 ```bash
+# Clone the repository
 git clone YOUR_REPOSITORY_URL
-```
 
-### 2. Navigate to the project
-
-```bash
+# Enter the project folder
 cd cutscene
-```
 
-### 3. Install dependencies
-
-```bash
+# Install dependencies
 npm install
-```
 
-### 4. Start the development server
-
-```bash
+# Start the development server
 npm run dev
 ```
 
-Open the local URL displayed in your terminal.
+---
 
-## 📱 Vision
+## 💭 The Idea Behind It
 
-The vision behind Cutscene is simple:
+Sometimes, you don't need complicated editing tools.
 
-To make creative photo editing accessible, enjoyable, and inspiring for everyone.
+You just need the right frame, the right caption, and the right song.
 
-No complicated editing process. Just discover, select, personalize, and create.
-
-## 💌 Made With Creativity
-
-Cutscene is a creative project built to make everyday memories feel a little more special.
-
-**Find your frame. Set your mood. Create your moment.**
+Cutscene brings these little creative elements together to make photo editing feel effortless and enjoyable.
 
 ---
 
-<p align="center">
-  🎞️ <b>Cutscene</b> — Make Every Moment Aesthetic.
-</p>
+<div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:171717,100:7664A8&height=2" width="80%"/>
+
+### ✧ YOUR MOMENTS. YOUR AESTHETIC. YOUR CUTSCENE. ✧
+
+*Made with creativity and a little imagination.*
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:171717,50:7664A8,100:D8BCEB&height=100&section=footer" width="100%"/>
+
+</div>
