@@ -13,7 +13,7 @@ import {
   Copy,
   Dice5,
   Disc3,
-  Flame,
+  Film,
   Music,
   Play,
   Search,
@@ -28,9 +28,7 @@ import {
   FRAME_CATEGORY_LIST,
   SCENE_IMAGES,
 } from '../data/discoverFrames';
-import {
-  getRandomFeelingCaption,
-} from '../data/captionLibrary';
+import { getRandomFeelingCaption } from '../data/captionLibrary';
 import { fetchBackgroundTracks } from '../services/sceneApi';
 import {
   BackgroundTrack,
@@ -41,13 +39,15 @@ import {
   NavPage,
 } from '../types/cutscene';
 import { DiscoverFrameCard } from '../components/DiscoverFrameCard';
-import { EditorialPhoto } from '../components/EditorialArtwork';
+import { EditorialPhoto, StickerGraphic } from '../components/EditorialArtwork';
 import {
   DraggableHorizontalScroll,
+  MagneticButton,
   SLIDE_INDICATOR_SPRING,
   TACTILE_SPRING,
   TactileButton,
 } from '../components/InteractiveMotion';
+import { FinalCtaSection, HowItWorksSection } from '../components/LandingSections';
 
 interface ExplorePageProps {
   selectedCategory: FrameCategoryId | 'All';
@@ -61,11 +61,21 @@ interface ExplorePageProps {
   onOpenCaptionMatcher: (initialCaption?: string) => void;
 }
 
+type HeroFrameLook =
+  | 'polaroid'
+  | 'scrapbook-tape'
+  | 'film-strip'
+  | 'arch'
+  | 'heirloom'
+  | 'postcard';
+
 interface FloatingHeroPhoto {
   id: string;
   src: string;
   alt: string;
   caption: string;
+  categoryTag: string;
+  look: HeroFrameLook;
   aspect: string;
   widthClass: string;
   posClass: string;
@@ -82,97 +92,109 @@ const HERO_PHOTOS: FloatingHeroPhoto[] = [
   {
     id: 'h-paris',
     src: SCENE_IMAGES.heroParis,
-    alt: 'Sunlit Parisian window editorial portrait',
-    caption: 'Atelier · Cover',
+    alt: 'Sunlit Parisian window editorial portrait inside a classic Polaroid frame',
+    caption: 'Atelier · Paris',
+    categoryTag: 'Polaroid',
+    look: 'polaroid',
     aspect: 'aspect-[3/4]',
     widthClass: 'w-40 lg:w-48 xl:w-52',
-    posClass: 'top-6 left-2 lg:left-6 xl:left-10',
-    rotate: -7,
+    posClass: 'top-4 left-2 lg:left-6 xl:left-10',
+    rotate: -6,
     depth: 1.05,
-    floatY: 6,
-    floatX: 2,
-    duration: 22,
+    floatY: 7,
+    floatX: 3,
+    duration: 18,
     delay: 0,
     frameId: 'df-soft-aesthetic-coquette-silk-arch',
   },
   {
     id: 'h-saree',
     src: SCENE_IMAGES.ethnicSaree,
-    alt: 'Warm silk saree portrait with golden light',
+    alt: 'Warm silk saree portrait in an heirloom gold mat frame',
     caption: 'Saree & Marigold',
+    categoryTag: 'Ethnic Heirloom',
+    look: 'heirloom',
     aspect: 'aspect-[4/5]',
     widthClass: 'w-36 lg:w-44 xl:w-48',
-    posClass: 'top-8 right-2 lg:right-8 xl:right-12',
+    posClass: 'top-6 right-2 lg:right-8 xl:right-12',
     rotate: 6,
     depth: -1.0,
-    floatY: -5,
+    floatY: -6,
     floatX: -2,
-    duration: 25,
-    delay: 0.4,
+    duration: 21,
+    delay: 0.25,
     frameId: 'df-ethnic-indian-aesthetic-marigold-saree-heirloom-plate',
   },
   {
-    id: 'h-birthday',
-    src: SCENE_IMAGES.birthdayCake,
-    alt: 'Vintage birthday cake with glowing candles',
-    caption: 'Birthday Magic',
+    id: 'h-tea',
+    src: SCENE_IMAGES.coquetteTea,
+    alt: 'Soft pastel tea table inside a washi-taped scrapbook frame',
+    caption: 'Sunday Linen',
+    categoryTag: 'Scrapbook',
+    look: 'scrapbook-tape',
     aspect: 'aspect-square',
     widthClass: 'w-36 lg:w-44',
-    posClass: 'bottom-10 left-4 lg:left-12 xl:left-16',
+    posClass: 'bottom-6 left-4 lg:left-12 xl:left-16',
     rotate: 5,
     depth: 0.85,
-    floatY: -4,
+    floatY: -5,
     floatX: 2,
-    duration: 23,
-    delay: 0.8,
-    frameId: 'df-birthday-celebration-cake-candles-gingham-polaroid',
+    duration: 20,
+    delay: 0.45,
+    frameId: 'df-scrapbook-journal-washi-pressed-diary',
   },
   {
     id: 'h-amalfi',
     src: SCENE_IMAGES.amalfiTravel,
-    alt: 'Mediterranean coast stairs in afternoon sunlight',
-    caption: 'Riviera Postcard',
+    alt: 'Amalfi coast sunshine in a 35mm film strip frame',
+    caption: '35mm Riviera',
+    categoryTag: 'Film Strip',
+    look: 'film-strip',
     aspect: 'aspect-[3/4]',
-    widthClass: 'w-40 lg:w-48',
-    posClass: 'bottom-6 right-4 lg:right-10 xl:right-16',
+    widthClass: 'w-36 lg:w-44',
+    posClass: 'bottom-4 right-4 lg:right-10 xl:right-16',
     rotate: -5,
     depth: -0.9,
-    floatY: 5,
+    floatY: 6,
     floatX: -2,
-    duration: 27,
-    delay: 0.3,
+    duration: 23,
+    delay: 0.35,
     frameId: 'df-travel-adventure-riviera-airmail-postcard',
   },
   {
     id: 'h-korean',
     src: SCENE_IMAGES.koreanCafe,
-    alt: 'Korean cafe matcha table with afternoon light',
-    caption: 'Seoul · Matcha',
-    aspect: 'aspect-[4/3]',
-    widthClass: 'hidden xl:block w-44',
+    alt: 'Quiet Korean cafe window in a minimal arch frame',
+    caption: 'Matcha Light',
+    categoryTag: 'Minimal Arch',
+    look: 'arch',
+    aspect: 'aspect-[4/5]',
+    widthClass: 'hidden xl:block w-40',
     posClass: 'top-[42%] left-2',
     rotate: -4,
     depth: 0.6,
     floatY: 4,
     floatX: 2,
-    duration: 30,
-    delay: 1.1,
+    duration: 24,
+    delay: 0.65,
     frameId: 'df-soft-aesthetic-korean-matcha-minimal',
   },
   {
     id: 'h-couple',
     src: SCENE_IMAGES.coupleGolden,
-    alt: 'Golden hour couple silhouette by coastal dusk',
+    alt: 'Golden hour coastal silhouettes inside a vintage stamped postcard',
     caption: 'Golden Dusk',
+    categoryTag: 'Postcard',
+    look: 'postcard',
     aspect: 'aspect-[4/3]',
     widthClass: 'hidden xl:block w-44',
     posClass: 'top-[44%] right-2',
     rotate: 4,
     depth: -0.65,
-    floatY: -4,
+    floatY: -5,
     floatX: -2,
-    duration: 24,
-    delay: 0.6,
+    duration: 22,
+    delay: 0.55,
     frameId: 'df-love-special-moments-couple-polaroid-duo-golden',
   },
 ];
@@ -181,94 +203,124 @@ interface CuratedAutoCategory {
   id: string;
   label: string;
   subtitle: string;
-  category: FrameCategoryId;
+  category: FrameCategoryId | 'All';
   subMood?: string;
+  layoutFilter?: string;
   image: string;
   tintBg: string;
+  accentTone: string;
 }
 
 const EXPLORE_AUTO_CATEGORIES: CuratedAutoCategory[] = [
   {
+    id: 'cat-pinterest',
+    label: 'Pinterest Inspired',
+    subtitle: 'Editorial covers, archival spreads & visual boards',
+    category: 'Editorial & Creative',
+    image: SCENE_IMAGES.heroParis,
+    tintBg: '#EFEAE3',
+    accentTone: '#4A5F5C',
+  },
+  {
     id: 'cat-birthday',
-    label: 'Birthday',
-    subtitle: 'Candlelit Polaroids & keepsake issues',
+    label: 'Birthday Memories',
+    subtitle: 'Candlelit Polaroids & keepsake celebration editions',
     category: 'Birthday & Celebration',
     image: SCENE_IMAGES.birthdayCake,
-    tintBg: '#F4ECEE',
+    tintBg: '#F3EAEE',
+    accentTone: '#6D4C5D',
   },
   {
     id: 'cat-ethnic',
     label: 'Ethnic & Traditional',
-    subtitle: 'Marigold borders & silk saree frames',
+    subtitle: 'Marigold borders & luminous silk saree frames',
     category: 'Ethnic & Indian Aesthetic',
     image: SCENE_IMAGES.ethnicSaree,
     tintBg: '#F4EDE0',
+    accentTone: '#7D5C38',
   },
   {
     id: 'cat-travel',
     label: 'Travel Diaries',
-    subtitle: 'Stamped postcards & boarding passes',
+    subtitle: 'Stamped airmail postcards & boarding passes',
     category: 'Travel & Adventure',
     image: SCENE_IMAGES.amalfiTravel,
-    tintBg: '#EBF0F3',
-  },
-  {
-    id: 'cat-minimal',
-    label: 'Minimal',
-    subtitle: 'Gallery mats & quiet shadows',
-    category: 'Soft & Aesthetic',
-    subMood: 'Minimal aesthetic',
-    image: SCENE_IMAGES.minimalArch,
-    tintBg: '#EFECE6',
+    tintBg: '#E9EEF2',
+    accentTone: '#4A5F5C',
   },
   {
     id: 'cat-soft-dreamy',
     label: 'Soft & Dreamy',
-    subtitle: 'Silk bows, lavender mist & Seoul light',
+    subtitle: 'Lavender mist, silk ribbons & morning sunbeams',
     category: 'Soft & Aesthetic',
     image: SCENE_IMAGES.mirrorCoquette,
     tintBg: '#EFEAF2',
+    accentTone: '#5D4F63',
   },
   {
     id: 'cat-vintage',
-    label: 'Vintage',
-    subtitle: '35mm strips, retro OS & warm grain',
+    label: 'Vintage Memories',
+    subtitle: 'Vinyl nostalgia, retro OS windows & sepia grain',
     category: 'Vintage & Retro',
     image: SCENE_IMAGES.vinylTurntable,
-    tintBg: '#EDE6DB',
+    tintBg: '#ECE5D8',
+    accentTone: '#6E5A48',
   },
   {
-    id: 'cat-self-love',
-    label: 'Self-love',
-    subtitle: 'Slow mornings, matcha & gentle notes',
-    category: 'Soft & Aesthetic',
-    subMood: 'Clean girl',
-    image: SCENE_IMAGES.koreanCafe,
-    tintBg: '#EAEFE9',
+    id: 'cat-friends',
+    label: 'Best Friends',
+    subtitle: 'Photobooth strips & late-night candid collages',
+    category: 'Friendship & Memories',
+    image: SCENE_IMAGES.friendsPolaroid,
+    tintBg: '#F3EBE3',
+    accentTone: '#4A5F5C',
+  },
+  {
+    id: 'cat-minimal',
+    label: 'Minimal Aesthetic',
+    subtitle: 'Crisp cotton mats, soft limestone & clean geometry',
+    category: 'All',
+    layoutFilter: 'minimal',
+    image: SCENE_IMAGES.minimalArch,
+    tintBg: '#EFECE6',
+    accentTone: '#302C2A',
+  },
+  {
+    id: 'cat-film',
+    label: 'Film Photography',
+    subtitle: '35mm sprocket strips & darkroom contact sheets',
+    category: 'All',
+    layoutFilter: 'film',
+    image: SCENE_IMAGES.beachSunset,
+    tintBg: '#EAE6DE',
+    accentTone: '#4A5F5C',
   },
   {
     id: 'cat-couple',
     label: 'Couple Memories',
-    subtitle: 'Love letters & golden hour cutouts',
+    subtitle: 'Keepsake lockets, love letters & golden dusk',
     category: 'Love & Special Moments',
     image: SCENE_IMAGES.coupleGolden,
-    tintBg: '#F2EAEB',
+    tintBg: '#EFE8EC',
+    accentTone: '#6D4C5D',
   },
   {
-    id: 'cat-friendship',
-    label: 'Friendship',
-    subtitle: 'Photo booth strips & bestie collages',
-    category: 'Friendship & Memories',
-    image: SCENE_IMAGES.friendsPolaroid,
-    tintBg: '#F4ECE4',
+    id: 'cat-graduation',
+    label: 'Graduation',
+    subtitle: 'Milestone broadsheets & celebratory keepsakes',
+    category: 'Birthday & Celebration',
+    image: SCENE_IMAGES.specialGraduation,
+    tintBg: '#EAEFE9',
+    accentTone: '#4A5F5C',
   },
   {
-    id: 'cat-aesthetic',
-    label: 'Aesthetic',
-    subtitle: 'Pressed botanicals & sunlit moodboards',
-    category: 'Flowers & Nature',
-    image: SCENE_IMAGES.flowerGarden,
-    tintBg: '#E7EFE8',
+    id: 'cat-scrapbook',
+    label: 'Scrapbook Style',
+    subtitle: 'Washi tape, torn paper & pressed botanicals',
+    category: 'Scrapbook & Journal',
+    image: SCENE_IMAGES.collageDesk,
+    tintBg: '#EFEAE0',
+    accentTone: '#5D4F63',
   },
 ];
 
@@ -340,15 +392,15 @@ interface LayoutFilterOption {
 const LAYOUT_STYLE_FILTERS: LayoutFilterOption[] = [
   { id: 'all', label: 'All Layouts', types: [] },
   { id: 'polaroid', label: 'Polaroid', types: ['polaroid'] },
-  { id: 'news', label: 'Newspaper & Mag', types: ['newspaper', 'magazine', 'film-poster'] },
-  { id: 'retro-tech', label: 'Retro OS & CRT', types: ['retro-window', 'camera-viewfinder'] },
-  { id: 'memory-wall', label: 'Memory Walls', types: ['memory-wall', 'collage', 'grid', 'moodboard'] },
-  { id: 'torn-scrap', label: 'Torn & Scrapbook', types: ['torn-paper', 'scrapbook'] },
+  { id: 'torn-scrap', label: 'Scrapbook & Torn', types: ['torn-paper', 'scrapbook'] },
   { id: 'film', label: 'Film Strips', types: ['film-strip'] },
+  { id: 'memory-wall', label: 'Collages & Walls', types: ['memory-wall', 'collage', 'grid', 'moodboard'] },
+  { id: 'minimal', label: 'Minimal & Editorial', types: ['editorial', 'minimal', 'story'] },
+  { id: 'news', label: 'Vintage Print & Mag', types: ['newspaper', 'magazine', 'film-poster'] },
+  { id: 'retro-tech', label: 'Retro OS & CRT', types: ['retro-window', 'camera-viewfinder'] },
   { id: 'romance', label: 'Love Letter', types: ['love-letter'] },
   { id: 'travel', label: 'Postcard & Pass', types: ['postcard', 'boarding-pass'] },
   { id: 'music-card', label: 'Music Card', types: ['music-card'] },
-  { id: 'minimal', label: 'Editorial & Minimal', types: ['editorial', 'minimal', 'story'] },
 ];
 
 const CREATIVE_INSPIRATION_PAIRINGS = [
@@ -436,7 +488,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
 }) => {
   const prefersReduced = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
-  const trendingRef = useRef<HTMLElement>(null);
+  const discoverRef = useRef<HTMLElement>(null);
   const inspirationRef = useRef<HTMLElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
@@ -444,6 +496,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   const [selectedChipId, setSelectedChipId] = useState<string>('all');
   const [selectedSubMood, setSelectedSubMood] = useState<string | null>(null);
   const [selectedLayoutFilter, setSelectedLayoutFilter] = useState<string>('all');
+  const [activeDiscoverLabel, setActiveDiscoverLabel] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -456,7 +509,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   const [suggestedTracks, setSuggestedTracks] = useState<BackgroundTrack[]>([]);
   const [activeSongId, setActiveSongId] = useState<string | null>(null);
 
-  // Parallax mouse values for desktop hero
+  // Parallax mouse & scroll values for hero collage
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
   const smoothX = useSpring(mouseX, { stiffness: 90, damping: 24 });
@@ -466,8 +519,8 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const heroScrollLift = useTransform(scrollYProgress, [0, 1], [0, -24]);
-  const heroScrollFade = useTransform(scrollYProgress, [0, 0.85], [1, 0.7]);
+  const heroScrollLift = useTransform(scrollYProgress, [0, 1], [0, -28]);
+  const heroScrollFade = useTransform(scrollYProgress, [0, 0.9], [1, 0.65]);
 
   useEffect(() => {
     let mounted = true;
@@ -488,8 +541,8 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (prefersReduced || e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
-    mouseX.set(((e.clientX - rect.left) / rect.width - 0.5) * 9);
-    mouseY.set(((e.clientY - rect.top) / rect.height - 0.5) * 6);
+    mouseX.set(((e.clientX - rect.left) / rect.width - 0.5) * 10);
+    mouseY.set(((e.clientY - rect.top) / rect.height - 0.5) * 7);
   };
 
   const resetHeroPointer = () => {
@@ -497,27 +550,41 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     mouseY.set(0);
   };
 
-  // Curated diverse Trending Frames (8 distinct frame archetypes)
+  // Curated diverse Trending Showcase (8 distinct frame styles: polaroid, scrapbook, film, collage, minimal, vintage)
   const trendingFrames = useMemo(() => {
-    const trendingPool = DISCOVER_FRAME_TEMPLATES.filter((t) => t.trending);
+    const desiredOrder: FrameLayoutType[] = [
+      'polaroid',
+      'scrapbook',
+      'film-strip',
+      'collage',
+      'minimal',
+      'newspaper',
+      'torn-paper',
+      'postcard',
+    ];
     const picked: DiscoverFrameTemplate[] = [];
-    const seenLayouts = new Set<FrameLayoutType>();
-
-    for (const tpl of trendingPool) {
-      if (picked.length >= 8) break;
-      if (!seenLayouts.has(tpl.layoutType)) {
-        seenLayouts.add(tpl.layoutType);
-        picked.push(tpl);
-      }
+    for (const layout of desiredOrder) {
+      const match =
+        DISCOVER_FRAME_TEMPLATES.find(
+          (t) => t.layoutType === layout && t.trending && !picked.some((p) => p.id === t.id)
+        ) ||
+        DISCOVER_FRAME_TEMPLATES.find(
+          (t) => t.layoutType === layout && !picked.some((p) => p.id === t.id)
+        );
+      if (match) picked.push(match);
     }
-    for (const tpl of trendingPool) {
-      if (picked.length >= 8) break;
-      if (!picked.some((p) => p.id === tpl.id)) {
-        picked.push(tpl);
-      }
-    }
-    return picked;
+    return picked.slice(0, 8);
   }, []);
+
+  const starterCreateTemplate = useMemo(
+    () =>
+      DISCOVER_FRAME_TEMPLATES.find(
+        (t) => t.id === 'df-soft-aesthetic-coquette-silk-arch'
+      ) ||
+      trendingFrames[0] ||
+      DISCOVER_FRAME_TEMPLATES[0],
+    [trendingFrames]
+  );
 
   const dimensionChips = useMemo(() => {
     if (dimension === 'occasion') return OCCASION_CHIPS;
@@ -620,7 +687,8 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     onSelectCategory(cat.category);
     setSelectedSubMood(cat.subMood || null);
     setSelectedChipId('all');
-    setSelectedLayoutFilter('all');
+    setSelectedLayoutFilter(cat.layoutFilter || 'all');
+    setActiveDiscoverLabel(cat.label);
     setVisibleCount(BATCH_SIZE);
     inspirationRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -630,12 +698,14 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     setSelectedChipId('all');
     onSelectCategory('All');
     setSelectedSubMood(null);
+    setActiveDiscoverLabel(null);
     setVisibleCount(BATCH_SIZE);
   };
 
   const handleChipClick = (chip: InspirationChip) => {
     onSelectCategory('All');
     setSelectedSubMood(null);
+    setActiveDiscoverLabel(null);
     setSelectedChipId((prev) => (prev === chip.id ? 'all' : chip.id));
     setVisibleCount(BATCH_SIZE);
   };
@@ -645,6 +715,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     setSelectedSubMood(null);
     setSelectedChipId('all');
     setSelectedLayoutFilter('all');
+    setActiveDiscoverLabel(null);
     setSearchQuery('');
     setVisibleCount(BATCH_SIZE);
   };
@@ -683,32 +754,57 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     );
   };
 
+  const headlineWords = ['Every', 'Picture', 'Has', 'a', 'Story.'];
+
   return (
-    <div className="relative z-10 pb-10">
-      {/* 2. HERO SECTION */}
+    <div className="relative z-10 pb-8">
+      {/* 1. ANIMATED HERO SECTION */}
       <section
         ref={heroRef}
         onPointerMove={handleHeroPointerMove}
         onPointerLeave={resetHeroPointer}
-        className="relative min-h-[calc(100vh-5.5rem)] flex flex-col justify-center overflow-hidden px-4 sm:px-8 py-10 lg:py-14"
+        className="relative min-h-[calc(100vh-5.5rem)] flex flex-col justify-center overflow-hidden px-4 sm:px-8 py-12 lg:py-16"
       >
+        {/* Subtle Neutral Warm Beige, Lavender & Sage Atmospheric Wash */}
         <div
           aria-hidden="true"
           className="absolute inset-0 pointer-events-none flex items-center justify-center"
         >
           <div
-            className="ambient-wash w-[620px] h-[620px] rounded-full blur-3xl opacity-45"
+            className="ambient-wash w-[680px] h-[680px] rounded-full blur-3xl opacity-50"
             style={{
               background:
-                'radial-gradient(circle, rgba(231,223,233,0.52) 0%, rgba(168,185,171,0.28) 46%, rgba(248,246,240,0) 76%)',
+                'radial-gradient(circle, rgba(231,223,233,0.48) 0%, rgba(223,231,224,0.34) 44%, rgba(248,246,240,0) 76%)',
             }}
           />
         </div>
 
-        <div className="relative max-w-[1280px] mx-auto w-full min-h-[470px] lg:min-h-[560px] flex items-center justify-center">
-          {/* Animated Floating Photo Composition */}
+        {/* Soft Floating Decorative Botanical / Tape Motifs */}
+        <motion.div
+          aria-hidden="true"
+          animate={prefersReduced ? undefined : { y: [0, -8, 0], rotate: [-8, -2, -8] }}
+          transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
+          className="hidden lg:block pointer-events-none absolute top-14 left-[26%] opacity-55"
+        >
+          <StickerGraphic id="starlight" className="w-7 h-7" />
+        </motion.div>
+        <motion.div
+          aria-hidden="true"
+          animate={prefersReduced ? undefined : { y: [0, 7, 0], rotate: [10, 4, 10] }}
+          transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+          className="hidden lg:block pointer-events-none absolute bottom-16 right-[26%] opacity-50"
+        >
+          <StickerGraphic id="flower" className="w-8 h-8" />
+        </motion.div>
+
+        <div className="relative max-w-[1280px] mx-auto w-full min-h-[480px] lg:min-h-[580px] flex items-center justify-center">
+          {/* Floating Collage of Distinct Frame Categories */}
           <motion.div
-            style={prefersReduced ? undefined : { y: heroScrollLift, opacity: heroScrollFade }}
+            style={
+              prefersReduced
+                ? undefined
+                : { y: heroScrollLift, opacity: heroScrollFade }
+            }
             className="hidden md:block absolute inset-0 pointer-events-none"
           >
             {HERO_PHOTOS.map((photo) => {
@@ -730,102 +826,166 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
 
           {/* Center Editorial Introduction */}
           <motion.div
-            initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+            initial={prefersReduced ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-20 max-w-xl mx-auto text-center px-5 sm:px-9 py-9 rounded-3xl bg-[#FFFEFA]/82 backdrop-blur-md border border-[#DDD5C7]/75 shadow-[0_18px_48px_rgba(48,44,42,0.06)]"
+            transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-20 max-w-xl mx-auto text-center px-6 sm:px-10 py-10 sm:py-11 rounded-[2rem] bg-[#FFFEFA]/86 backdrop-blur-md border border-[#DDD5C7]/85 shadow-[0_18px_52px_rgba(48,44,42,0.06)]"
           >
-            <p className="font-decorative italic text-lg sm:text-xl text-[#4A5F5C] mb-2.5">
-              Cutscene · Aesthetic Frame Discovery
-            </p>
+            <motion.p
+              initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="font-decorative italic text-lg sm:text-xl text-[#5D4F63] mb-3"
+            >
+              Cutscene · Scrapbook &amp; Moodboard Atelier
+            </motion.p>
 
-            <h1 className="font-display text-4xl sm:text-6xl lg:text-[3.85rem] leading-[1.06] tracking-tight text-[#302C2A] text-balance">
-              Life looks better{' '}
-              <span className="font-decorative italic font-normal text-[#4A5F5C]">
-                in frames.
-              </span>
+            {/* Staggered Animated Headline Reveal */}
+            <h1 className="font-display text-4xl sm:text-6xl lg:text-[3.9rem] leading-[1.06] tracking-tight text-[#302C2A] text-balance">
+              {headlineWords.map((word, idx) => {
+                const isEmphasis = word === 'Story.';
+                return (
+                  <motion.span
+                    key={word}
+                    initial={prefersReduced ? false : { opacity: 0, y: 14, filter: 'blur(4px)' }}
+                    animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                    transition={{
+                      duration: 0.55,
+                      delay: 0.14 + idx * 0.07,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className={`inline-block mr-[0.26em] last:mr-0 ${
+                      isEmphasis
+                        ? 'font-decorative italic font-normal text-[#4A5F5C]'
+                        : ''
+                    }`}
+                  >
+                    {word}
+                  </motion.span>
+                );
+              })}
             </h1>
 
-            <p className="font-body text-sm sm:text-base text-[#6C635E] mt-4 max-w-md mx-auto leading-relaxed">
-              Discover curated photo frames across every mood, place your photograph inside, and pair each memory with the right caption and song.
-            </p>
+            <motion.p
+              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              className="font-body text-sm sm:text-base text-[#6C635E] mt-4 max-w-md mx-auto leading-relaxed"
+            >
+              Discover beautiful frames, find your aesthetic, and turn your
+              favourite moments into something unforgettable.
+            </motion.p>
 
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <TactileButton
+            <motion.div
+              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.56, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-7 flex flex-wrap items-center justify-center gap-3"
+            >
+              <MagneticButton
                 type="button"
                 rippleTone="light"
-                hoverScale={1.02}
+                hoverScale={1.03}
                 tapScale={0.96}
                 onClick={() =>
-                  trendingRef.current?.scrollIntoView({ behavior: 'smooth' })
+                  discoverRef.current?.scrollIntoView({ behavior: 'smooth' })
                 }
-                className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] font-ui text-sm font-semibold shadow-[0_10px_24px_rgba(74,95,92,0.22)] transition-colors cursor-pointer"
+                className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] font-ui text-sm font-semibold shadow-[0_10px_26px_rgba(74,95,92,0.22)] transition-colors cursor-pointer"
               >
                 <span>Explore Frames</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </TactileButton>
+              </MagneticButton>
 
-              <TactileButton
+              <MagneticButton
                 type="button"
                 rippleTone="lavender"
                 hoverScale={1.02}
                 tapScale={0.96}
-                onClick={() => onOpenCaptionMatcher()}
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-[#E7DFE9]/65 hover:bg-[#E7DFE9] text-[#302C2A] border border-[#DDD5C7] font-ui text-sm font-semibold transition-colors cursor-pointer"
+                onClick={() => onUseFrame(starterCreateTemplate)}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#EFE9DC]/80 hover:bg-[#E7DFE9]/75 text-[#302C2A] border border-[#DDD5C7] font-ui text-sm font-semibold transition-colors cursor-pointer"
               >
-                <Wand2 className="w-4 h-4 text-[#5D4F63]" />
-                <span>Match Caption</span>
-              </TactileButton>
-            </div>
+                <Sparkles className="w-4 h-4 text-[#5D4F63]" />
+                <span>Create Your Own</span>
+              </MagneticButton>
+            </motion.div>
+
+            <motion.p
+              initial={prefersReduced ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.7 }}
+              className="mt-5 font-ui text-xs text-[#6C635E]"
+            >
+              {DISCOVER_FRAME_TEMPLATES.length} curated frames · 12 aesthetics ·{' '}
+              <button
+                type="button"
+                onClick={() => onNavigate('cutscene')}
+                className="text-[#4A5F5C] font-semibold hover:underline cursor-pointer"
+              >
+                Watch 36-Frame Cutscene
+              </button>
+            </motion.p>
           </motion.div>
         </div>
 
-        {/* Mobile Scrapbook Strip */}
-        <div className="md:hidden mt-5 grid grid-cols-3 gap-2.5 max-w-md mx-auto w-full">
+        {/* Mobile Staggered Scrapbook Strip */}
+        <div className="md:hidden mt-6 grid grid-cols-3 gap-2.5 max-w-md mx-auto w-full">
           {HERO_PHOTOS.slice(0, 3).map((photo, i) => {
             const tpl =
               DISCOVER_FRAME_TEMPLATES.find((t) => t.id === photo.frameId) ||
               DISCOVER_FRAME_TEMPLATES[0];
             return (
-              <TactileButton
+              <motion.div
                 key={photo.id}
-                type="button"
-                tapScale={0.94}
-                rippleTone="lavender"
-                onClick={() => onPreviewFrame(tpl)}
-                style={{ transform: `rotate(${i === 0 ? -2.5 : i === 2 ? 2.5 : 0}deg)` }}
-                className="bg-[#FFFEFA] p-1.5 rounded-xl border border-[#DDD5C7] shadow-sm text-left cursor-pointer"
+                initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.2 + i * 0.08 }}
               >
-                <div className="aspect-[3/4] rounded-lg overflow-hidden">
-                  <EditorialPhoto
-                    src={photo.src}
-                    alt={photo.alt}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <p className="font-decorative italic text-[11px] text-[#302C2A] truncate mt-1 text-center">
-                  {photo.caption}
-                </p>
-              </TactileButton>
+                <TactileButton
+                  type="button"
+                  tapScale={0.94}
+                  rippleTone="lavender"
+                  onClick={() => onPreviewFrame(tpl)}
+                  style={{
+                    transform: `rotate(${i === 0 ? -3 : i === 2 ? 3 : 0}deg)`,
+                  }}
+                  className="w-full bg-[#FFFEFA] p-1.5 pb-2.5 rounded-xl border border-[#DDD5C7] shadow-sm text-left cursor-pointer"
+                >
+                  <div className="aspect-[3/4] rounded-lg overflow-hidden">
+                    <EditorialPhoto
+                      src={photo.src}
+                      alt={photo.alt}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <p className="font-decorative italic text-[11px] text-[#302C2A] truncate mt-1.5 text-center">
+                    {photo.caption}
+                  </p>
+                </TactileButton>
+              </motion.div>
             );
           })}
         </div>
       </section>
 
-      {/* 3. EXPLORE CATEGORIES — Smooth Automatic Horizontal Scrolling */}
-      <section className="py-12 border-t border-[#DDD5C7] bg-[#EFE9DC]/35">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+      {/* 2. DISCOVER SECTION — "Find Your Aesthetic." Horizontally Auto-Scrolling Gallery */}
+      <section
+        id="discover-section"
+        ref={discoverRef}
+        className="py-14 sm:py-16 border-t border-[#DDD5C7] bg-[#EFE9DC]/38 scroll-mt-16"
+      >
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
           <div>
-            <p className="font-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4A5F5C]">
-              Curated Aesthetics
+            <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#4A5F5C]">
+              12 Curated Moods
             </p>
-            <h2 className="font-display text-2xl sm:text-4xl text-[#302C2A] mt-1 text-balance">
-              Explore Categories
+            <h2 className="font-display text-3xl sm:text-4xl text-[#302C2A] mt-1 text-balance">
+              Find Your Aesthetic.
             </h2>
           </div>
-          <div className="flex items-center gap-4">
+
+          <div className="flex flex-wrap items-center gap-4">
             <p className="hidden md:block font-body text-xs text-[#6C635E]">
-              Hover or drag to pause · tap any card to filter frames
+              Hover or drag to pause · tap a category to explore its frames
             </p>
             <TactileButton
               type="button"
@@ -847,41 +1007,57 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
         />
       </section>
 
-      {/* 4. TRENDING FRAMES — Pinterest-Style Masonry Grid */}
+      {/* 3. INTERACTIVE FRAME GALLERY — Pinterest-Style Masonry Inspirations */}
       <section
         id="trending-frames"
-        ref={trendingRef}
-        className="max-w-[1280px] mx-auto px-4 sm:px-8 py-14 border-t border-[#DDD5C7]"
+        className="max-w-[1280px] mx-auto px-4 sm:px-8 py-14 sm:py-16 border-t border-[#DDD5C7]"
       >
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
+        <motion.div
+          initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+          whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8"
+        >
           <div>
-            <div className="flex items-center gap-1.5 text-[#4A5F5C] mb-1">
-              <Flame className="w-3.5 h-3.5" />
-              <span className="font-ui text-[11px] font-semibold uppercase tracking-[0.16em]">
-                Community Favourites
-              </span>
-            </div>
-            <h2 className="font-display text-3xl sm:text-4xl text-[#302C2A] text-balance">
-              Trending Frames
+            <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#5D4F63]">
+              Interactive Frame Gallery
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl text-[#302C2A] mt-1 text-balance">
+              Handpicked Frame Inspirations
             </h2>
-            <p className="font-body text-sm text-[#6C635E] mt-1">
-              Standout newspapers, Polaroid layouts, retro OS windows, and heirloom spreads ready for your photo.
+            <p className="font-body text-sm text-[#6C635E] mt-1.5 max-w-xl">
+              Polaroids, washi-taped scrapbooks, 35mm film strips, multi-photo
+              collages, minimal gallery mats, and vintage prints in varied proportions.
             </p>
           </div>
 
-          <TactileButton
-            type="button"
-            tapScale={0.96}
-            rippleTone="sage"
-            onClick={() =>
-              inspirationRef.current?.scrollIntoView({ behavior: 'smooth' })
-            }
-            className="self-start sm:self-auto px-4 py-2 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#A8B9AB] font-ui text-xs font-semibold text-[#302C2A] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-          >
-            <span>Explore Full Library ({DISCOVER_FRAME_TEMPLATES.length})</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#4A5F5C]" />
-          </TactileButton>
-        </div>
+          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+            <TactileButton
+              type="button"
+              tapScale={0.96}
+              rippleTone="lavender"
+              onClick={() => onNavigate('cutscene')}
+              className="px-4 py-2 rounded-xl bg-[#E7DFE9]/65 hover:bg-[#E7DFE9] border border-[#DDD5C7] font-ui text-xs font-semibold text-[#5D4F63] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <Film className="w-3.5 h-3.5" />
+              <span>36-Frame Cutscene</span>
+            </TactileButton>
+
+            <TactileButton
+              type="button"
+              tapScale={0.96}
+              rippleTone="sage"
+              onClick={() =>
+                inspirationRef.current?.scrollIntoView({ behavior: 'smooth' })
+              }
+              className="px-4 py-2 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#A8B9AB] font-ui text-xs font-semibold text-[#302C2A] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <span>Browse Full Library ({DISCOVER_FRAME_TEMPLATES.length})</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#4A5F5C]" />
+            </TactileButton>
+          </div>
+        </motion.div>
 
         <div className="columns-2 md:columns-3 lg:columns-4 gap-4 sm:gap-5">
           {trendingFrames.map((tpl, idx) => (
@@ -897,6 +1073,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               onFindSimilar={(t) => {
                 onSelectCategory(t.categories[0]);
                 setSelectedSubMood(null);
+                setActiveDiscoverLabel(null);
                 inspirationRef.current?.scrollIntoView({ behavior: 'smooth' });
               }}
             />
@@ -904,7 +1081,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
         </div>
       </section>
 
-      {/* 5. EXPLORE MORE INSPIRATION — Organized by Aesthetic, Occasion & Mood */}
+      {/* 4. FULL FILTERABLE PINBOARD GALLERY */}
       <section
         id="explore-more-inspiration"
         ref={inspirationRef}
@@ -915,25 +1092,28 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
         {/* Header + Search + Surprise Me */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
-            <p className="font-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5D4F63]">
-              Organized Discovery
+            <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#4A5F5C]">
+              Explore Full Moodboard
             </p>
             <div className="flex flex-wrap items-baseline gap-3 mt-1">
               <h2 className="font-display text-3xl sm:text-4xl text-[#302C2A] text-balance">
-                {activeCategoryMeta
+                {activeDiscoverLabel
+                  ? activeDiscoverLabel
+                  : activeCategoryMeta
                   ? activeCategoryMeta.title
                   : activeChip.id !== 'all'
                   ? activeChip.label
-                  : 'Explore More Inspiration'}
+                  : 'All Frame Inspirations'}
               </h2>
               <span className="font-ui text-xs text-[#6C635E] tabular-nums">
-                {filteredFrames.length} {filteredFrames.length === 1 ? 'frame' : 'frames'}
+                {filteredFrames.length}{' '}
+                {filteredFrames.length === 1 ? 'frame' : 'frames'}
               </span>
             </div>
             <p className="font-body text-sm text-[#6C635E] mt-1">
               {activeCategoryMeta
                 ? activeCategoryMeta.subtitle
-                : 'Browse the full editable library by aesthetic, occasion, or mood.'}
+                : 'Filter by aesthetic, occasion, mood, or layout architecture.'}
             </p>
           </div>
 
@@ -965,7 +1145,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
           </div>
         </div>
 
-        {/* Clean Segmented Dimension Bar + Matching Filter Strip */}
+        {/* Clean Segmented Filter Strip */}
         <div className="bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] p-4 sm:p-5 mb-7 space-y-3.5 shadow-[0_4px_18px_rgba(48,44,42,0.03)]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div
@@ -989,7 +1169,9 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                     rippleTone={active ? 'light' : 'sage'}
                     onClick={() => handleDimensionChange(tab.id)}
                     className={`relative px-3.5 py-1.5 rounded-lg font-ui text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                      active ? 'text-[#FAF8F4]' : 'text-[#6C635E] hover:text-[#302C2A]'
+                      active
+                        ? 'text-[#FAF8F4]'
+                        : 'text-[#6C635E] hover:text-[#302C2A]'
                     }`}
                   >
                     {active && (
@@ -1022,7 +1204,8 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
           {/* Primary Dimension Chips */}
           <DraggableHorizontalScroll className="flex items-center gap-2 py-0.5">
             {dimensionChips.map((chip) => {
-              const active = selectedCategory === 'All' && selectedChipId === chip.id;
+              const active =
+                selectedCategory === 'All' && selectedChipId === chip.id;
               return (
                 <TactileButton
                   key={chip.id}
@@ -1049,7 +1232,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             })}
           </DraggableHorizontalScroll>
 
-          {/* Sub-mood row if a specific master category came from Auto-Scrolling Categories */}
+          {/* Sub-mood row when a master category is active */}
           {activeCategoryMeta && (
             <DraggableHorizontalScroll className="flex items-center gap-1.5 pt-1 border-t border-[#DDD5C7]/60">
               <span className="font-ui text-[10px] font-semibold uppercase tracking-wider text-[#4A5F5C] whitespace-nowrap mr-1">
@@ -1165,13 +1348,17 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                   onFindSimilar={(t) => {
                     onSelectCategory(t.categories[0]);
                     setSelectedSubMood(null);
+                    setActiveDiscoverLabel(null);
                   }}
                 />
               ))}
             </div>
 
             {hasMoreFrames ? (
-              <div ref={sentinelRef} className="pt-8 pb-4 flex flex-col items-center gap-3">
+              <div
+                ref={sentinelRef}
+                className="pt-8 pb-4 flex flex-col items-center gap-3"
+              >
                 {isLoadingMore && (
                   <div className="w-full grid grid-cols-2 md:grid-cols-4 gap-4">
                     {Array.from({ length: 4 }).map((_, i) => (
@@ -1190,7 +1377,9 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                 >
                   {isLoadingMore
                     ? 'Loading more frames...'
-                    : `Load More Inspiration (${filteredFrames.length - visibleFrames.length} remaining)`}
+                    : `Load More Inspiration (${
+                        filteredFrames.length - visibleFrames.length
+                      } remaining)`}
                 </TactileButton>
                 <p className="font-ui text-[11px] text-[#6C635E] tabular-nums">
                   Showing {visibleFrames.length} of {filteredFrames.length} frames
@@ -1207,22 +1396,34 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
         )}
       </section>
 
-      {/* 6. CREATIVE CORNER — Matching Captions, Song Suggestions & Creative Inspiration */}
+      {/* 5. HOW IT WORKS — Animated 3-Step Section */}
+      <HowItWorksSection
+        onExploreFrames={() =>
+          inspirationRef.current?.scrollIntoView({ behavior: 'smooth' })
+        }
+        onBrowseMoods={() =>
+          discoverRef.current?.scrollIntoView({ behavior: 'smooth' })
+        }
+        onStartCreating={() => onUseFrame(starterCreateTemplate)}
+      />
+
+      {/* 6. CREATIVE CORNER — Captions, Songs & Creative Pairings */}
       <section
         id="creative-corner"
-        className="border-t border-[#DDD5C7] bg-[#EFE9DC]/45 py-14"
+        className="border-t border-[#DDD5C7] bg-[#EFE9DC]/45 py-14 sm:py-16"
       >
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
             <div>
-              <p className="font-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5D4F63]">
+              <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#5D4F63]">
                 Words, Soundtrack &amp; Prompts
               </p>
               <h2 className="font-display text-3xl sm:text-4xl text-[#302C2A] mt-1 text-balance">
-                Creative Corner
+                Pair the Right Words &amp; Song
               </h2>
               <p className="font-body text-sm text-[#6C635E] mt-1">
-                Pair your photograph with a matching caption, soft soundtrack, and editorial inspiration.
+                Match a caption to the right frame or cue Cutscene’s vinyl
+                soundtrack while you design.
               </p>
             </div>
 
@@ -1230,7 +1431,9 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               type="button"
               tapScale={0.95}
               rippleTone="light"
-              onClick={() => onOpenCaptionMatcher(captionInput.trim() || undefined)}
+              onClick={() =>
+                onOpenCaptionMatcher(captionInput.trim() || undefined)
+              }
               className="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <Wand2 className="w-3.5 h-3.5" />
@@ -1242,23 +1445,20 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             {/* Column 1: Matching Captions (5 cols) */}
             <div className="lg:col-span-5 bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-[0_4px_18px_rgba(48,44,42,0.035)]">
               <div className="space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="w-8 h-8 rounded-xl bg-[#E7DFE9] text-[#5D4F63] flex items-center justify-center">
-                      <Sparkles className="w-4 h-4" />
-                    </span>
-                    <div>
-                      <h3 className="font-display text-xl text-[#302C2A]">
-                        Matching Captions
-                      </h3>
-                      <p className="font-body text-xs text-[#6C635E]">
-                        Find frames from a line, or copy a feeling.
-                      </p>
-                    </div>
+                <div className="flex items-center gap-2.5">
+                  <span className="w-8 h-8 rounded-xl bg-[#E7DFE9] text-[#5D4F63] flex items-center justify-center shrink-0">
+                    <Sparkles className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <h3 className="font-display text-xl text-[#302C2A]">
+                      Matching Captions
+                    </h3>
+                    <p className="font-body text-xs text-[#6C635E]">
+                      Find frames from a line, or copy a feeling.
+                    </p>
                   </div>
                 </div>
 
-                {/* Quick Caption Matcher Input */}
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -1297,7 +1497,6 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                   </TactileButton>
                 </form>
 
-                {/* Feeling Tabs */}
                 <DraggableHorizontalScroll className="flex items-center gap-1.5">
                   {FRAMES_WITH_FEELING.slice(0, 6).map((group) => {
                     const active = activeFeelingTheme === group.theme;
@@ -1318,7 +1517,6 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                   })}
                 </DraggableHorizontalScroll>
 
-                {/* Curated Lines */}
                 <div className="space-y-2">
                   {activeFeelingGroup.sampleCaptions.slice(0, 4).map((line) => {
                     const isCopied = copiedCaption === line;
@@ -1360,8 +1558,8 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             {/* Column 2: Song Suggestions (4 cols) */}
             <div className="lg:col-span-4 bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-[0_4px_18px_rgba(48,44,42,0.035)]">
               <div className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <span className="w-8 h-8 rounded-xl bg-[#DFE7E0] text-[#4A5F5C] flex items-center justify-center">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-8 h-8 rounded-xl bg-[#DFE7E0] text-[#4A5F5C] flex items-center justify-center shrink-0">
                     <Music className="w-4 h-4" />
                   </span>
                   <div>
@@ -1420,7 +1618,8 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               </div>
 
               <p className="font-ui text-[11px] text-[#6C635E]">
-                Every frame inside the studio also suggests 5 tailored Indian &amp; international tracks.
+                Every frame inside the studio also suggests 5 tailored Indian &amp;
+                international tracks.
               </p>
             </div>
 
@@ -1429,7 +1628,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               <div className="space-y-3.5">
                 <div>
                   <h3 className="font-display text-xl text-[#302C2A]">
-                    Creative Inspiration
+                    Moodboard Recipes
                   </h3>
                   <p className="font-body text-xs text-[#6C635E]">
                     Ready-to-try frame + caption + song recipes.
@@ -1488,9 +1687,18 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
           </div>
         </div>
       </section>
+
+      {/* 7. FINAL CALL TO ACTION */}
+      <FinalCtaSection
+        onStartCreating={() => onUseFrame(starterCreateTemplate)}
+        onExploreCutscene={() => onNavigate('cutscene')}
+        onOpenCaptionMatcher={() => onOpenCaptionMatcher()}
+      />
     </div>
   );
 };
+
+/* ---------------- Auto-Scrolling Category Gallery ---------------- */
 
 interface AutoScrollingCategoryTrackProps {
   items: CuratedAutoCategory[];
@@ -1539,8 +1747,12 @@ const AutoScrollingCategoryTrack: React.FC<AutoScrollingCategoryTrackProps> = ({
       const dt = Math.min(48, now - lastTs);
       lastTs = now;
 
-      if (!isPausedRef.current && isVisibleRef.current && halfWidthRef.current > 0) {
-        offsetRef.current += dt * 0.045; // smooth ~45px/sec
+      if (
+        !isPausedRef.current &&
+        isVisibleRef.current &&
+        halfWidthRef.current > 0
+      ) {
+        offsetRef.current += dt * 0.044;
         if (offsetRef.current >= halfWidthRef.current) {
           offsetRef.current -= halfWidthRef.current;
         }
@@ -1566,9 +1778,17 @@ const AutoScrollingCategoryTrack: React.FC<AutoScrollingCategoryTrackProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (prefersReduced || dragStartXRef.current === null || !trackRef.current) return;
+    if (
+      prefersReduced ||
+      dragStartXRef.current === null ||
+      !trackRef.current
+    )
+      return;
     const dx = e.clientX - dragStartXRef.current;
-    movedDistanceRef.current = Math.max(movedDistanceRef.current, Math.abs(dx));
+    movedDistanceRef.current = Math.max(
+      movedDistanceRef.current,
+      Math.abs(dx)
+    );
     let next = dragStartOffsetRef.current - dx;
     const half = halfWidthRef.current || trackRef.current.scrollWidth / 2;
     if (half > 0) {
@@ -1614,7 +1834,6 @@ const AutoScrollingCategoryTrack: React.FC<AutoScrollingCategoryTrackProps> = ({
       onPointerCancel={handlePointerUp}
       className="relative overflow-hidden select-none touch-pan-y cursor-grab active:cursor-grabbing"
     >
-      {/* Subtle cream edge fade */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 z-10 bg-gradient-to-r from-[#F8F6F0] to-transparent"
@@ -1627,7 +1846,7 @@ const AutoScrollingCategoryTrack: React.FC<AutoScrollingCategoryTrackProps> = ({
       <div
         ref={trackRef}
         style={{ willChange: 'transform' }}
-        className="flex w-max gap-4 px-4"
+        className="flex w-max gap-4 px-4 py-1"
       >
         {[...items, ...items].map((item, idx) => (
           <CategoryMarqueeCard
@@ -1651,23 +1870,29 @@ const CategoryMarqueeCard: React.FC<{
 }> = ({ item, onClick }) => (
   <motion.button
     type="button"
-    whileHover={{ y: -3 }}
+    whileHover={{ y: -4 }}
     whileTap={{ scale: 0.96, transition: TACTILE_SPRING }}
     onClick={onClick}
-    className="w-[200px] sm:w-[228px] shrink-0 rounded-2xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#A8B9AB] p-2.5 text-left shadow-[0_4px_16px_rgba(48,44,42,0.045)] hover:shadow-[0_12px_28px_rgba(74,95,92,0.12)] transition-shadow cursor-pointer group"
+    className="w-[205px] sm:w-[235px] shrink-0 rounded-2xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#A8B9AB] p-2.5 text-left shadow-[0_4px_16px_rgba(48,44,42,0.045)] hover:shadow-[0_14px_30px_rgba(74,95,92,0.12)] transition-shadow cursor-pointer group"
   >
     <div
-      className="aspect-[4/3] rounded-xl overflow-hidden mb-2.5"
+      className="relative aspect-[4/3] rounded-xl overflow-hidden mb-2.5"
       style={{ backgroundColor: item.tintBg }}
     >
       <EditorialPhoto
         src={item.image}
         alt={item.label}
-        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-107"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-[#302C2A]/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
       />
     </div>
     <div className="px-1 pb-0.5">
-      <p className="font-display text-base text-[#302C2A] group-hover:text-[#4A5F5C] transition-colors truncate">
+      <p
+        className="font-display text-base text-[#302C2A] group-hover:text-[#4A5F5C] transition-colors truncate"
+      >
         {item.label}
       </p>
       <p className="font-body text-[11px] text-[#6C635E] truncate mt-0.5">
@@ -1676,6 +1901,8 @@ const CategoryMarqueeCard: React.FC<{
     </div>
   </motion.button>
 );
+
+/* ---------------- Hero Floating Collage Frames ---------------- */
 
 interface HeroParallaxCardProps {
   photo: FloatingHeroPhoto;
@@ -1695,24 +1922,144 @@ const HeroParallaxCard: React.FC<HeroParallaxCardProps> = ({
   const x = useTransform(smoothX, (val) => val * photo.depth);
   const y = useTransform(smoothY, (val) => val * photo.depth);
 
+  const renderLookFrame = () => {
+    switch (photo.look) {
+      case 'scrapbook-tape':
+        return (
+          <div className="relative bg-[#FAF7EE] p-2.5 pb-4 rounded-xl border border-[#DDD5C7] shadow-[0_16px_36px_rgba(48,44,42,0.12)]">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 w-14 h-3.5 -rotate-3 opacity-90 z-10 shadow-xs"
+              style={{
+                background:
+                  'repeating-linear-gradient(45deg, rgba(168,185,171,0.85) 0 6px, rgba(231,223,233,0.85) 6px 12px)',
+              }}
+            />
+            <div className={`w-full overflow-hidden rounded-lg bg-[#F3EFE6] ${photo.aspect}`}>
+              <EditorialPhoto
+                src={photo.src}
+                alt={photo.alt}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+            <p className="font-decorative italic text-xs text-[#302C2A]/85 text-center mt-2 truncate">
+              {photo.caption}
+            </p>
+          </div>
+        );
+
+      case 'film-strip':
+        return (
+          <div className="relative bg-[#222022] px-4 py-2.5 rounded-lg border border-[#3B373B] shadow-[0_18px_40px_rgba(30,26,28,0.22)]">
+            <div className={`w-full overflow-hidden rounded-sm ${photo.aspect}`}>
+              <EditorialPhoto
+                src={photo.src}
+                alt={photo.alt}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+            <p className="font-mono text-[10px] tracking-widest text-[#E2B87A] text-center mt-2 truncate">
+              {photo.caption}
+            </p>
+          </div>
+        );
+
+      case 'arch':
+        return (
+          <div className="bg-[#FFFEFA] p-2 pb-3 rounded-t-full rounded-b-xl border border-[#DDD5C7] shadow-[0_16px_38px_rgba(48,44,42,0.11)]">
+            <div
+              className={`w-full overflow-hidden rounded-t-full rounded-b-md bg-[#F3EFE6] ${photo.aspect}`}
+            >
+              <EditorialPhoto
+                src={photo.src}
+                alt={photo.alt}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+            <p className="font-decorative italic text-xs text-[#302C2A]/85 text-center mt-2 truncate">
+              {photo.caption}
+            </p>
+          </div>
+        );
+
+      case 'heirloom':
+        return (
+          <div className="bg-[#F4EDE0] p-2.5 pb-3 rounded-2xl border-2 border-[#CBB27D] shadow-[0_16px_38px_rgba(78,58,28,0.14)]">
+            <div className={`w-full overflow-hidden rounded-xl bg-[#EFE9DC] ${photo.aspect}`}>
+              <EditorialPhoto
+                src={photo.src}
+                alt={photo.alt}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+            <p className="font-decorative italic text-xs text-[#4A3B28] text-center mt-2 truncate">
+              {photo.caption}
+            </p>
+          </div>
+        );
+
+      case 'postcard':
+        return (
+          <div className="bg-[#FAF6EC] p-2 pb-3 rounded-lg border border-dashed border-[#B7A994] shadow-[0_16px_36px_rgba(48,44,42,0.11)]">
+            <div className={`w-full overflow-hidden rounded ${photo.aspect}`}>
+              <EditorialPhoto
+                src={photo.src}
+                alt={photo.alt}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+            <p className="font-mono text-[10px] tracking-wider text-[#5A4B3C] text-center mt-2 truncate">
+              {photo.caption}
+            </p>
+          </div>
+        );
+
+      case 'polaroid':
+      default:
+        return (
+          <div className="bg-[#FFFEFA] p-2 pb-4 rounded-xl border border-[#DDD5C7] shadow-[0_18px_42px_rgba(48,44,42,0.12)]">
+            <div className={`w-full overflow-hidden rounded-lg bg-[#F3EFE6] ${photo.aspect}`}>
+              <EditorialPhoto
+                src={photo.src}
+                alt={photo.alt}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+            <p className="font-decorative italic text-xs text-[#302C2A]/85 text-center mt-2 truncate">
+              {photo.caption}
+            </p>
+          </div>
+        );
+    }
+  };
+
   return (
     <motion.div
       style={prefersReduced ? undefined : { x, y }}
-      initial={prefersReduced ? false : { opacity: 0, scale: 0.96, rotate: photo.rotate - 1.5 }}
-      animate={{ opacity: 1, scale: 1, rotate: photo.rotate }}
-      transition={{ duration: 0.9, delay: 0.12 + photo.delay * 0.15, ease: [0.16, 1, 0.3, 1] }}
+      initial={
+        prefersReduced
+          ? false
+          : { opacity: 0, scale: 0.94, y: 18, rotate: photo.rotate - 2 }
+      }
+      animate={{ opacity: 1, scale: 1, y: 0, rotate: photo.rotate }}
+      transition={{
+        duration: 0.85,
+        delay: 0.14 + photo.delay * 0.25,
+        ease: [0.16, 1, 0.3, 1],
+      }}
       className={`absolute ${photo.posClass} ${photo.widthClass} pointer-events-auto z-10`}
     >
       <motion.button
         type="button"
         onClick={onClick}
+        aria-label={`Preview ${photo.caption} frame`}
         animate={
           prefersReduced
             ? undefined
             : {
                 y: [0, photo.floatY, 0],
                 x: [0, photo.floatX, 0],
-                rotate: [0, photo.depth > 0 ? 0.55 : -0.55, 0],
+                rotate: [0, photo.depth > 0 ? 0.65 : -0.65, 0],
               }
         }
         transition={{
@@ -1721,20 +2068,13 @@ const HeroParallaxCard: React.FC<HeroParallaxCardProps> = ({
           repeat: Infinity,
           ease: 'easeInOut',
         }}
-        whileHover={prefersReduced ? undefined : { scale: 1.04, rotate: 0 }}
-        whileTap={prefersReduced ? undefined : { scale: 0.95, transition: TACTILE_SPRING }}
-        className="w-full text-left bg-[#FFFEFA] p-2 pb-3 rounded-2xl border border-[#DDD5C7] shadow-[0_16px_38px_rgba(48,44,42,0.1)] hover:shadow-[0_22px_48px_rgba(74,95,92,0.18)] transition-shadow cursor-pointer touch-manipulation group"
+        whileHover={prefersReduced ? undefined : { scale: 1.05, rotate: 0 }}
+        whileTap={
+          prefersReduced ? undefined : { scale: 0.95, transition: TACTILE_SPRING }
+        }
+        className="w-full text-left cursor-pointer touch-manipulation group"
       >
-        <div className={`w-full overflow-hidden rounded-xl bg-[#F3EFE6] ${photo.aspect}`}>
-          <EditorialPhoto
-            src={photo.src}
-            alt={photo.alt}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        </div>
-        <p className="font-decorative italic text-xs text-[#302C2A]/85 text-center mt-2 truncate">
-          {photo.caption}
-        </p>
+        {renderLookFrame()}
       </motion.button>
     </motion.div>
   );

@@ -26,7 +26,7 @@ import {
 } from './types/cutscene';
 
 export default function App() {
-  const [activePage, setActivePage] = useState<NavPage>('cutscene');
+  const [activePage, setActivePage] = useState<NavPage>('explore');
   const [exploreNavKey, setExploreNavKey] = useState<'home' | 'discover'>('home');
   const [exploreCategory, setExploreCategory] = useState<FrameCategoryId | 'All'>('All');
   const [categoriesFilter, setCategoriesFilter] = useState<FrameCategoryId | null>(null);
@@ -79,9 +79,10 @@ export default function App() {
     if (page === 'explore' && sectionTarget === 'discover') {
       setExploreNavKey('discover');
       setTimeout(() => {
-        document
-          .getElementById('trending-frames')
-          ?.scrollIntoView({ behavior: 'smooth' });
+        const el =
+          document.getElementById('discover-section') ||
+          document.getElementById('trending-frames');
+        el?.scrollIntoView({ behavior: 'smooth' });
       }, 140);
       return;
     }
@@ -367,17 +368,24 @@ export default function App() {
             >
               <button
                 type="button"
+                onClick={() => navigate('explore', 'top')}
+                className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
+              >
+                Home
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('explore', 'discover')}
+                className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
+              >
+                Discover
+              </button>
+              <button
+                type="button"
                 onClick={() => navigate('cutscene')}
                 className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
               >
                 Cutscene
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('explore', 'top')}
-                className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
-              >
-                Discover
               </button>
               <button
                 type="button"

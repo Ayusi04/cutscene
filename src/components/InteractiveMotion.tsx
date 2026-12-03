@@ -2,7 +2,9 @@ import React, { useCallback, useRef, useState } from 'react';
 import {
   HTMLMotionProps,
   motion,
+  useMotionValue,
   useReducedMotion,
+  useSpring,
 } from 'motion/react';
 
 export interface TouchRippleItem {
@@ -174,6 +176,55 @@ export const TactileButton: React.FC<TactileButtonProps> = ({
         tone={rippleTone}
       />
     </motion.button>
+  );
+};
+
+interface MagneticButtonProps extends TactileButtonProps {
+  strength?: number;
+}
+
+/**
+ * Cursor-reactive magnetic button for desktop paired with spring tap + touch ripple on mobile.
+ */
+export const MagneticButton: React.FC<MagneticButtonProps> = ({
+  strength = 0.22,
+  style,
+  onPointerMove,
+  onPointerLeave,
+  disabled,
+  ...rest
+}) => {
+  const prefersReduced = useReducedMotion();
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const x = useSpring(rawX, { stiffness: 260, damping: 20, mass: 0.45 });
+  const y = useSpring(rawY, { stiffness: 260, damping: 20, mass: 0.45 });
+
+  const handleMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!disabled && !prefersReduced && e.pointerType === 'mouse') {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const dx = e.clientX - (rect.left + rect.width / 2);
+      const dy = e.clientY - (rect.top + rect.height / 2);
+      rawX.set(Math.max(-10, Math.min(10, dx * strength)));
+      rawY.set(Math.max(-8, Math.min(8, dy * strength)));
+    }
+    onPointerMove?.(e);
+  };
+
+  const handleLeave = (e: React.PointerEvent<HTMLButtonElement>) => {
+    rawX.set(0);
+    rawY.set(0);
+    onPointerLeave?.(e);
+  };
+
+  return (
+    <TactileButton
+      disabled={disabled}
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
+      style={prefersReduced ? style : { ...style, x, y }}
+      {...rest}
+    />
   );
 };
 

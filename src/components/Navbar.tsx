@@ -5,7 +5,7 @@ import {
   Film,
   FolderHeart,
   Grid,
-  Heart,
+  Home,
   Search,
   User,
 } from 'lucide-react';
@@ -35,8 +35,9 @@ interface NavbarProps {
 }
 
 const DESKTOP_CENTER_LINKS: { key: NavLinkKey; page: NavPage; label: string }[] = [
+  { key: 'home', page: 'explore', label: 'Home' },
+  { key: 'discover', page: 'explore', label: 'Discover' },
   { key: 'cutscene', page: 'cutscene', label: 'Cutscene' },
-  { key: 'home', page: 'explore', label: 'Discover' },
   { key: 'categories', page: 'categories', label: 'Categories' },
   { key: 'creations', page: 'creations', label: 'My Creations' },
 ];
@@ -47,10 +48,10 @@ const MOBILE_LINKS: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { key: 'cutscene', page: 'cutscene', label: 'Cutscene', icon: Film },
+  { key: 'home', page: 'explore', label: 'Home', icon: Home },
   { key: 'discover', page: 'explore', label: 'Discover', icon: Compass },
+  { key: 'cutscene', page: 'cutscene', label: 'Cutscene', icon: Film },
   { key: 'categories', page: 'categories', label: 'Categories', icon: Grid },
-  { key: 'favourites', page: 'favourites', label: 'Saved', icon: Heart },
   { key: 'creations', page: 'creations', label: 'Creations', icon: FolderHeart },
 ];
 
@@ -117,7 +118,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             tapScale={0.95}
             rippleTone="lavender"
-            onClick={() => handleNavClick('cutscene', 'cutscene')}
+            onClick={() => handleNavClick('home', 'explore')}
             className="font-display text-2xl font-semibold tracking-[0.06em] text-[#302C2A] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A5F5C]/40 rounded px-1.5 py-0.5"
           >
             CUTSCENE
@@ -214,7 +215,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           type="button"
           tapScale={0.95}
           rippleTone="lavender"
-          onClick={() => handleNavClick('cutscene', 'cutscene')}
+          onClick={() => handleNavClick('home', 'explore')}
           className="font-display text-xl font-semibold tracking-[0.06em] text-[#302C2A] whitespace-nowrap rounded px-1"
         >
           CUTSCENE
