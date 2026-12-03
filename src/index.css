@@ -142,3 +142,435 @@
     animation: none;
   }
 }
+
+/* ============================================================================
+   CUTSCENE SHOWREEL — 36 DISTINCT FRAMES, ENTRANCES, MOODS & AMBIENT DETAILS
+   ============================================================================ */
+
+/* Entrance states (hidden until IntersectionObserver adds .is-inview) */
+.cs-frame-stage {
+  will-change: transform, opacity, filter;
+  transform: perspective(1200px) rotate(var(--cs-tilt, 0deg));
+  transition:
+    opacity 0.78s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.78s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cs-frame-stage[data-entrance="fall-bounce"] {
+  opacity: 0;
+  transform: perspective(1200px) translate3d(0, -68px, 0) rotate(calc(var(--cs-tilt, 0deg) - 4deg)) scale(0.94);
+}
+.cs-frame-stage[data-entrance="fall-bounce"].is-inview {
+  opacity: 1;
+  animation: cs-fall-bounce 0.92s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+}
+
+.cs-frame-stage[data-entrance="fade-blur"] {
+  opacity: 0;
+  filter: blur(14px);
+  transform: perspective(1200px) translate3d(0, 22px, 0) scale(0.95) rotate(var(--cs-tilt, 0deg));
+}
+.cs-frame-stage[data-entrance="fade-blur"].is-inview {
+  opacity: 1;
+  filter: blur(0px);
+  transform: perspective(1200px) translate3d(0, 0, 0) scale(1) rotate(var(--cs-tilt, 0deg));
+}
+
+.cs-frame-stage[data-entrance="slide-left"] {
+  opacity: 0;
+  transform: perspective(1200px) translate3d(-72px, 14px, 0) rotate(calc(var(--cs-tilt, 0deg) - 5deg));
+}
+.cs-frame-stage[data-entrance="slide-left"].is-inview {
+  opacity: 1;
+  transform: perspective(1200px) translate3d(0, 0, 0) rotate(var(--cs-tilt, 0deg));
+}
+
+.cs-frame-stage[data-entrance="slide-right"] {
+  opacity: 0;
+  transform: perspective(1200px) translate3d(72px, 14px, 0) rotate(calc(var(--cs-tilt, 0deg) + 5deg));
+}
+.cs-frame-stage[data-entrance="slide-right"].is-inview {
+  opacity: 1;
+  transform: perspective(1200px) translate3d(0, 0, 0) rotate(var(--cs-tilt, 0deg));
+}
+
+.cs-frame-stage[data-entrance="slide-up"] {
+  opacity: 0;
+  transform: perspective(1200px) translate3d(0, 56px, 0) scale(0.96) rotate(var(--cs-tilt, 0deg));
+}
+.cs-frame-stage[data-entrance="slide-up"].is-inview {
+  opacity: 1;
+  transform: perspective(1200px) translate3d(0, 0, 0) scale(1) rotate(var(--cs-tilt, 0deg));
+}
+
+.cs-frame-stage[data-entrance="unfold"] {
+  opacity: 0;
+  transform-origin: top center;
+  transform: perspective(1200px) rotateX(-24deg) scaleY(0.86) rotate(var(--cs-tilt, 0deg));
+}
+.cs-frame-stage[data-entrance="unfold"].is-inview {
+  opacity: 1;
+  transform: perspective(1200px) rotateX(0deg) scaleY(1) rotate(var(--cs-tilt, 0deg));
+}
+
+.cs-frame-stage[data-entrance="flip"] {
+  opacity: 0;
+  transform: perspective(1200px) rotateY(-28deg) scale(0.92) rotate(var(--cs-tilt, 0deg));
+}
+.cs-frame-stage[data-entrance="flip"].is-inview {
+  opacity: 1;
+  transform: perspective(1200px) rotateY(0deg) scale(1) rotate(var(--cs-tilt, 0deg));
+}
+
+.cs-frame-stage[data-entrance="scale-pop"] {
+  opacity: 0;
+  transform: perspective(1200px) scale(0.82) rotate(calc(var(--cs-tilt, 0deg) + 4deg));
+}
+.cs-frame-stage[data-entrance="scale-pop"].is-inview {
+  opacity: 1;
+  animation: cs-scale-pop 0.72s cubic-bezier(0.22, 1.32, 0.36, 1) forwards;
+}
+
+@keyframes cs-fall-bounce {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(0, -68px, 0) rotate(calc(var(--cs-tilt, 0deg) - 4deg)) scale(0.94);
+  }
+  65% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 10px, 0) rotate(calc(var(--cs-tilt, 0deg) + 1deg)) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) rotate(var(--cs-tilt, 0deg)) scale(1);
+  }
+}
+
+@keyframes cs-scale-pop {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) scale(0.82) rotate(calc(var(--cs-tilt, 0deg) + 4deg));
+  }
+  70% {
+    opacity: 1;
+    transform: perspective(1200px) scale(1.03) rotate(calc(var(--cs-tilt, 0deg) - 0.6deg));
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) scale(1) rotate(var(--cs-tilt, 0deg));
+  }
+}
+
+@keyframes cs-clothespin-sway {
+  0%, 100% { transform: rotate(-2.2deg); }
+  50% { transform: rotate(2.2deg); }
+}
+
+.cs-sway-left {
+  transform-origin: top center;
+  animation: cs-clothespin-sway 4.4s ease-in-out infinite;
+}
+
+.cs-sway-right {
+  transform-origin: top center;
+  animation: cs-clothespin-sway 4.8s ease-in-out -1.8s infinite;
+}
+
+@keyframes cs-dust-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(14px, -22px, 0) scale(1.18);
+    opacity: 0.78;
+  }
+}
+
+.cs-ambient-particle {
+  animation: cs-dust-float var(--cs-dur, 7s) ease-in-out var(--cs-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes cs-crt-flicker {
+  0%, 100% { opacity: 0.14; }
+  50% { opacity: 0.24; }
+}
+
+.cs-crt-static {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  animation: cs-crt-flicker 2.8s steps(4) infinite;
+}
+
+@keyframes cs-chrome-sheen {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+
+.cs-y2k-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: cs-chrome-sheen 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Scene Background Moods */
+.cs-bg-kraft {
+  background-color: #E6D6C1;
+  background-image:
+    radial-gradient(circle at 20% 25%, rgba(255, 250, 240, 0.45), transparent 55%),
+    repeating-linear-gradient(45deg, rgba(120, 88, 56, 0.03) 0 2px, transparent 2px 6px);
+}
+.cs-bg-velvet-dark {
+  background: radial-gradient(circle at 50% 35%, #2D3530 0%, #171B19 78%);
+}
+.cs-bg-linen-cream {
+  background-color: #F6F2E9;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(48, 44, 42, 0.022) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(90deg, rgba(48, 44, 42, 0.022) 0 1px, transparent 1px 8px);
+}
+.cs-bg-lavender-mist {
+  background: linear-gradient(135deg, #EAE2EE 0%, #F4EFE9 55%, #E0E7E2 100%);
+}
+.cs-bg-terracotta-plaster {
+  background: radial-gradient(circle at 75% 25%, #F4E6D8 0%, #E7D0BC 65%, #DEC2AB 100%);
+}
+.cs-bg-darkroom {
+  background: radial-gradient(circle at 50% 45%, #262226 0%, #121012 85%);
+}
+.cs-bg-pastel-sky {
+  background: linear-gradient(155deg, #E2ECF3 0%, #F6F0E4 62%, #EFE5EC 100%);
+}
+.cs-bg-midnight-synth {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(102, 86, 165, 0.25) 0%, transparent 60%),
+    linear-gradient(180deg, #12121A 0%, #1A1727 100%);
+}
+.cs-bg-plaster-white {
+  background: radial-gradient(circle at 50% 30%, #FFFFFF 0%, #EFECE5 85%);
+}
+.cs-bg-rosewater {
+  background: linear-gradient(145deg, #F5E5E8 0%, #FAF5F0 58%, #EAE3EC 100%);
+}
+.cs-bg-sage-studio {
+  background: linear-gradient(145deg, #DCE4DC 0%, #ECF0E9 55%, #E7E3D8 100%);
+}
+.cs-bg-corkboard {
+  background-color: #C79A6D;
+  background-image:
+    radial-gradient(rgba(78, 49, 25, 0.24) 1px, transparent 1px),
+    radial-gradient(rgba(255, 232, 198, 0.25) 1.2px, transparent 1.2px);
+  background-size: 14px 14px, 21px 21px;
+  background-position: 0 0, 7px 7px;
+}
+.cs-bg-obsidian {
+  background: radial-gradient(circle at 50% 50%, #191B28 0%, #090A10 85%);
+}
+.cs-bg-oatmeal {
+  background: linear-gradient(160deg, #ECE7DC 0%, #DFD8CA 100%);
+}
+.cs-bg-slate-mist {
+  background: linear-gradient(135deg, #DFE6EC 0%, #F0ECE6 100%);
+}
+.cs-bg-mint-lilac {
+  background: linear-gradient(135deg, #E1EFE7 0%, #EFE6F3 55%, #FAF2EB 100%);
+}
+.cs-bg-newsprint {
+  background-color: #EAE4D6;
+  background-image: repeating-linear-gradient(0deg, rgba(48, 44, 42, 0.03) 0 1px, transparent 1px 18px);
+}
+.cs-bg-stone-studio {
+  background: radial-gradient(circle at 35% 30%, #F7F4EE 0%, #E4DFD5 85%);
+}
+.cs-bg-morning-fog {
+  background: linear-gradient(160deg, #F2F4F5 0%, #E2E7EA 100%);
+}
+.cs-bg-periwinkle {
+  background: linear-gradient(135deg, #DCE6F4 0%, #F2EAF4 100%);
+}
+.cs-bg-parchment {
+  background: radial-gradient(circle at 50% 45%, #F5EEDB 0%, #E6D8BC 85%);
+}
+.cs-bg-twilight-y2k {
+  background: radial-gradient(circle at 30% 30%, #372D52 0%, #1B1728 75%);
+}
+.cs-bg-sand-gallery {
+  background: linear-gradient(160deg, #EFE9DD 0%, #E0D6C6 100%);
+}
+.cs-bg-mauve-paper {
+  background: linear-gradient(145deg, #EEE5EA 0%, #F7F2EE 100%);
+}
+.cs-bg-archival-black {
+  background: radial-gradient(circle at 50% 40%, #262322 0%, #141212 85%);
+}
+.cs-bg-buttercream {
+  background-color: #F6EED9;
+  background-image: radial-gradient(rgba(195, 168, 108, 0.2) 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+}
+.cs-bg-arcade {
+  background-color: #16172B;
+  background-image:
+    linear-gradient(rgba(124, 146, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 146, 255, 0.09) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.cs-bg-museum-cream {
+  background: linear-gradient(180deg, #F7F4EC 0%, #EDE7DA 100%);
+}
+.cs-bg-olive-tint {
+  background: linear-gradient(145deg, #E3EAE0 0%, #F2F0E6 100%);
+}
+.cs-bg-cyanotype {
+  background: radial-gradient(circle at 50% 45%, #1F3753 0%, #0F1D2E 85%);
+}
+.cs-bg-aurora-mesh {
+  background:
+    radial-gradient(circle at 20% 25%, #D3E4DD 0%, transparent 50%),
+    radial-gradient(circle at 80% 30%, #E6D8ED 0%, transparent 52%),
+    radial-gradient(circle at 50% 80%, #F4E1D2 0%, transparent 55%),
+    #F3EFEA;
+}
+.cs-bg-herbarium {
+  background: linear-gradient(155deg, #F7F3EA 0%, #EAE5D6 100%);
+}
+.cs-bg-comic-halftone {
+  background-color: #F5DC93;
+  background-image: radial-gradient(rgba(48, 38, 22, 0.14) 1.6px, transparent 1.6px);
+  background-size: 10px 10px;
+}
+
+/* Frame Shadow Moods */
+.cs-shadow-deep {
+  box-shadow: 0 26px 56px -14px rgba(34, 28, 24, 0.28), 0 8px 18px -6px rgba(34, 28, 24, 0.14);
+}
+.cs-shadow-museum {
+  box-shadow: 0 32px 68px -12px rgba(0, 0, 0, 0.56), 0 12px 24px -8px rgba(0, 0, 0, 0.35);
+}
+.cs-shadow-paper {
+  box-shadow: 0 18px 38px -10px rgba(48, 40, 32, 0.2), 0 4px 10px rgba(48, 40, 32, 0.08);
+}
+.cs-shadow-soft {
+  box-shadow: 0 22px 48px -14px rgba(64, 54, 72, 0.18), 0 6px 16px rgba(64, 54, 72, 0.07);
+}
+.cs-shadow-warm {
+  box-shadow: 0 24px 50px -12px rgba(102, 68, 42, 0.24), 0 8px 18px rgba(102, 68, 42, 0.1);
+}
+.cs-shadow-darkroom {
+  box-shadow: 0 30px 64px -10px rgba(0, 0, 0, 0.65);
+}
+.cs-shadow-neon {
+  box-shadow: 0 0 28px rgba(244, 114, 182, 0.45), 0 0 68px rgba(56, 189, 248, 0.28), 0 24px 50px rgba(0, 0, 0, 0.65);
+}
+.cs-shadow-acrylic {
+  box-shadow: 0 28px 60px -14px rgba(45, 58, 62, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.cs-shadow-sticker {
+  filter: drop-shadow(0 14px 20px rgba(48, 44, 42, 0.22));
+}
+.cs-shadow-comic {
+  box-shadow: 10px 10px 0 #241E1C;
+}
+
+/* Special Frame Geometry & Surface Details */
+.cs-stamp-perforated {
+  background:
+    radial-gradient(circle at 0 50%, transparent 5px, #FAF7EE 5.5px) left center / 16px 16px repeat-y,
+    radial-gradient(circle at 100% 50%, transparent 5px, #FAF7EE 5.5px) right center / 16px 16px repeat-y;
+  mask-image:
+    radial-gradient(circle at 8px 0, transparent 5px, #000 5.5px),
+    radial-gradient(circle at 8px 100%, transparent 5px, #000 5.5px);
+}
+
+.cs-postage-edge {
+  --r: 6px;
+  background-color: #FAF6EC;
+  background-image: radial-gradient(circle at var(--r) 0, transparent var(--r), #FAF6EC calc(var(--r) + 0.5px));
+  padding: 16px;
+  border: 2px dashed rgba(120, 98, 76, 0.28);
+}
+
+.cs-torn-paper {
+  clip-path: polygon(
+    0% 2%, 5% 0%, 11% 2.5%, 17% 0.5%, 24% 2%, 31% 0%, 38% 2%, 45% 0.5%, 52% 2.2%, 59% 0%, 66% 1.8%, 73% 0.4%, 80% 2%, 87% 0%, 94% 2.2%, 100% 0.5%,
+    98.5% 12%, 100% 24%, 98.8% 38%, 100% 52%, 98.6% 68%, 100% 84%, 99% 98%,
+    93% 100%, 86% 98%, 79% 100%, 71% 98.2%, 63% 100%, 55% 98%, 47% 100%, 39% 98.3%, 31% 100%, 23% 98%, 15% 100%, 7% 98.2%, 0% 100%,
+    1.2% 86%, 0% 72%, 1.4% 58%, 0% 42%, 1.2% 28%, 0% 14%
+  );
+}
+
+.cs-hexagon-clip {
+  clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+}
+
+.cs-baroque-gold {
+  background: linear-gradient(135deg, #D4AF5A 0%, #8E6925 22%, #F3D98C 48%, #9A7227 76%, #E5C169 100%);
+  padding: 18px;
+  border: 3px solid #6E4E16;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 248, 214, 0.75),
+    inset 0 -3px 6px rgba(66, 44, 8, 0.65),
+    0 28px 60px rgba(0, 0, 0, 0.55);
+}
+
+.cs-rustic-wood {
+  background-color: #70492B;
+  background-image:
+    repeating-linear-gradient(92deg, rgba(45, 24, 12, 0.16) 0 3px, transparent 3px 9px, rgba(168, 114, 72, 0.14) 9px 12px),
+    linear-gradient(135deg, #875A37 0%, #5F3B20 100%);
+  padding: 18px;
+  border: 2px solid #4A2D17;
+}
+
+.cs-pixel-border {
+  box-shadow:
+    0 -6px 0 0 #E7E9F8,
+    0 6px 0 0 #E7E9F8,
+    -6px 0 0 0 #E7E9F8,
+    6px 0 0 0 #E7E9F8,
+    -6px -6px 0 0 #7C8BFF,
+    6px -6px 0 0 #7C8BFF,
+    -6px 6px 0 0 #7C8BFF,
+    6px 6px 0 0 #7C8BFF,
+    0 -12px 0 0 #26294B,
+    0 12px 0 0 #26294B,
+    -12px 0 0 0 #26294B,
+    12px 0 0 0 #26294B;
+}
+
+.cs-notebook-paper {
+  background-color: #FFFCF3;
+  background-image:
+    linear-gradient(90deg, transparent 42px, rgba(212, 110, 120, 0.45) 42px, rgba(212, 110, 120, 0.45) 44px, transparent 44px),
+    repeating-linear-gradient(180deg, transparent 0 25px, rgba(114, 152, 198, 0.25) 25px 26px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-frame-stage,
+  .cs-frame-stage.is-inview {
+    animation: none !important;
+    transition: opacity 0.2s ease !important;
+    filter: none !important;
+    transform: rotate(var(--cs-tilt, 0deg)) !important;
+    opacity: 1 !important;
+  }
+  .cs-sway-left,
+  .cs-sway-right,
+  .cs-ambient-particle,
+  .cs-crt-static,
+  .cs-y2k-sheen::after {
+    animation: none !important;
+  }
+}
+

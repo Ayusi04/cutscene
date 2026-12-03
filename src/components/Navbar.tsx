@@ -2,10 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   Compass,
+  Film,
   FolderHeart,
   Grid,
   Heart,
-  Home,
   Search,
   User,
 } from 'lucide-react';
@@ -17,6 +17,7 @@ import {
 } from './InteractiveMotion';
 
 export type NavLinkKey =
+  | 'cutscene'
   | 'home'
   | 'discover'
   | 'categories'
@@ -34,8 +35,8 @@ interface NavbarProps {
 }
 
 const DESKTOP_CENTER_LINKS: { key: NavLinkKey; page: NavPage; label: string }[] = [
-  { key: 'home', page: 'explore', label: 'Home' },
-  { key: 'discover', page: 'explore', label: 'Discover' },
+  { key: 'cutscene', page: 'cutscene', label: 'Cutscene' },
+  { key: 'home', page: 'explore', label: 'Discover' },
   { key: 'categories', page: 'categories', label: 'Categories' },
   { key: 'creations', page: 'creations', label: 'My Creations' },
 ];
@@ -46,7 +47,7 @@ const MOBILE_LINKS: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { key: 'home', page: 'explore', label: 'Home', icon: Home },
+  { key: 'cutscene', page: 'cutscene', label: 'Cutscene', icon: Film },
   { key: 'discover', page: 'explore', label: 'Discover', icon: Compass },
   { key: 'categories', page: 'categories', label: 'Categories', icon: Grid },
   { key: 'favourites', page: 'favourites', label: 'Saved', icon: Heart },
@@ -72,7 +73,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const resolvedActiveKey: NavLinkKey =
     activeNavKey ||
-    (activePage === 'explore'
+    (activePage === 'cutscene'
+      ? 'cutscene'
+      : activePage === 'explore'
       ? 'home'
       : activePage === 'categories'
       ? 'categories'
@@ -83,6 +86,10 @@ export const Navbar: React.FC<NavbarProps> = ({
       : 'profile');
 
   const handleNavClick = (key: NavLinkKey, page: NavPage) => {
+    if (key === 'cutscene') {
+      onNavigate('cutscene');
+      return;
+    }
     if (key === 'home') {
       onNavigate('explore', 'top');
       return;
@@ -110,7 +117,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             tapScale={0.95}
             rippleTone="lavender"
-            onClick={() => handleNavClick('home', 'explore')}
+            onClick={() => handleNavClick('cutscene', 'cutscene')}
             className="font-display text-2xl font-semibold tracking-[0.06em] text-[#302C2A] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A5F5C]/40 rounded px-1.5 py-0.5"
           >
             CUTSCENE
@@ -207,7 +214,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           type="button"
           tapScale={0.95}
           rippleTone="lavender"
-          onClick={() => handleNavClick('home', 'explore')}
+          onClick={() => handleNavClick('cutscene', 'cutscene')}
           className="font-display text-xl font-semibold tracking-[0.06em] text-[#302C2A] whitespace-nowrap rounded px-1"
         >
           CUTSCENE

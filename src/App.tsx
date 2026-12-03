@@ -8,6 +8,7 @@ import { CaptionMatcherModal } from './components/CaptionMatcherModal';
 import { FabricFrameEditor } from './components/FabricFrameEditor';
 import { BackgroundMusicPlayer } from './components/BackgroundMusicPlayer';
 import { ExplorePage } from './pages/ExplorePage';
+import { CutsceneShowreelPage } from './pages/CutsceneShowreelPage';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { FavouritesPage } from './pages/FavouritesPage';
 import { CreationsPage } from './pages/CreationsPage';
@@ -25,7 +26,7 @@ import {
 } from './types/cutscene';
 
 export default function App() {
-  const [activePage, setActivePage] = useState<NavPage>('explore');
+  const [activePage, setActivePage] = useState<NavPage>('cutscene');
   const [exploreNavKey, setExploreNavKey] = useState<'home' | 'discover'>('home');
   const [exploreCategory, setExploreCategory] = useState<FrameCategoryId | 'All'>('All');
   const [categoriesFilter, setCategoriesFilter] = useState<FrameCategoryId | null>(null);
@@ -176,8 +177,26 @@ export default function App() {
     setCaptionMatcherOpen(true);
   };
 
+  const handleCustomizeFromCutscene = (
+    layoutHint?: string,
+    swappedPhotoUrl?: string
+  ) => {
+    const matched =
+      (layoutHint === 'vintage'
+        ? DISCOVER_FRAME_TEMPLATES.find((t) =>
+            t.categories.includes('Vintage & Retro')
+          )
+        : DISCOVER_FRAME_TEMPLATES.find((t) => t.layoutType === layoutHint)) ||
+      DISCOVER_FRAME_TEMPLATES[0];
+    if (matched) {
+      handleUseFrame(matched, swappedPhotoUrl);
+    }
+  };
+
   const resolvedNavKey: NavLinkKey =
-    activePage === 'explore'
+    activePage === 'cutscene'
+      ? 'cutscene'
+      : activePage === 'explore'
       ? exploreNavKey
       : activePage === 'categories'
       ? 'categories'
@@ -221,7 +240,9 @@ export default function App() {
                   initialDraft={editorSession.initialDraft}
                   savedCaptions={savedCaptions}
                   backLabel={
-                    activePage === 'categories'
+                    activePage === 'cutscene'
+                      ? 'Back to Cutscene'
+                      : activePage === 'categories'
                       ? 'Back to Categories'
                       : activePage === 'favourites'
                       ? 'Back to Favourites'
@@ -241,6 +262,13 @@ export default function App() {
                 exit={{ opacity: 0, y: -8, scale: 0.99, filter: 'blur(4px)' }}
                 transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
               >
+                {activePage === 'cutscene' && (
+                  <CutsceneShowreelPage
+                    onOpenDiscover={() => navigate('explore', 'top')}
+                    onCustomizeInStudio={handleCustomizeFromCutscene}
+                  />
+                )}
+
                 {activePage === 'explore' && (
                   <ExplorePage
                     selectedCategory={exploreCategory}
@@ -339,14 +367,14 @@ export default function App() {
             >
               <button
                 type="button"
-                onClick={() => navigate('explore', 'top')}
+                onClick={() => navigate('cutscene')}
                 className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
               >
-                Home
+                Cutscene
               </button>
               <button
                 type="button"
-                onClick={() => navigate('explore', 'discover')}
+                onClick={() => navigate('explore', 'top')}
                 className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
               >
                 Discover
