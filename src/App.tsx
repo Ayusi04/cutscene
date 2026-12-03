@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { AmbientBackdrop } from './components/AmbientBackdrop';
-import { Navbar } from './components/Navbar';
+import { Navbar, NavLinkKey } from './components/Navbar';
 import { SearchOverlay } from './components/SearchOverlay';
 import { FramePreviewModal } from './components/FramePreviewModal';
 import { CaptionMatcherModal } from './components/CaptionMatcherModal';
@@ -26,6 +26,7 @@ import {
 
 export default function App() {
   const [activePage, setActivePage] = useState<NavPage>('explore');
+  const [exploreNavKey, setExploreNavKey] = useState<'home' | 'discover'>('home');
   const [exploreCategory, setExploreCategory] = useState<FrameCategoryId | 'All'>('All');
   const [categoriesFilter, setCategoriesFilter] = useState<FrameCategoryId | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -75,12 +76,16 @@ export default function App() {
     setEditorSession(null);
     setActivePage(page);
     if (page === 'explore' && sectionTarget === 'discover') {
+      setExploreNavKey('discover');
       setTimeout(() => {
         document
-          .getElementById('explore-gallery')
+          .getElementById('trending-frames')
           ?.scrollIntoView({ behavior: 'smooth' });
       }, 140);
       return;
+    }
+    if (page === 'explore') {
+      setExploreNavKey('home');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -171,13 +176,25 @@ export default function App() {
     setCaptionMatcherOpen(true);
   };
 
+  const resolvedNavKey: NavLinkKey =
+    activePage === 'explore'
+      ? exploreNavKey
+      : activePage === 'categories'
+      ? 'categories'
+      : activePage === 'creations'
+      ? 'creations'
+      : activePage === 'favourites'
+      ? 'favourites'
+      : 'profile';
+
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[var(--color-ivory)] text-[var(--color-espresso)] relative">
+      <div className="min-h-screen flex flex-col bg-[#F8F6F0] text-[#302C2A] relative">
         <AmbientBackdrop />
 
         <Navbar
           activePage={activePage}
+          activeNavKey={resolvedNavKey}
           onNavigate={navigate}
           onOpenSearch={() => setSearchOpen(true)}
           favouritesCount={favouriteIds.length}
@@ -305,42 +322,64 @@ export default function App() {
           </AnimatePresence>
         </main>
 
-        {/* Quiet Editorial Footer */}
-        <footer className="hidden md:block relative z-10 border-t border-[#E8D7C9] py-6 mt-auto bg-[#FAF4F0]/75">
-          <div className="max-w-[1360px] mx-auto px-8 flex items-center justify-between text-xs font-ui text-[#261B1D]/65">
-            <span className="font-display text-sm text-[#261B1D]">
-              Cutscene — A little space for pretty pictures.
-            </span>
-            <div className="flex items-center gap-6">
+        {/* Simple, Organized Minimal Editorial Footer */}
+        <footer className="relative z-10 border-t border-[#DDD5C7] bg-[#EFE9DC]/55 py-7 pb-24 md:pb-7 mt-auto">
+          <div className="max-w-[1280px] mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-ui text-[#6C635E]">
+            <div className="space-y-0.5">
+              <p className="font-display text-base text-[#302C2A] tracking-wide">
+                CUTSCENE
+              </p>
+              <p className="font-decorative italic text-sm text-[#6C635E]">
+                Discover pretty frames. Add your photo. Find your caption &amp; song.
+              </p>
+            </div>
+            <nav
+              aria-label="Footer navigation"
+              className="flex flex-wrap items-center gap-x-5 gap-y-2"
+            >
               <button
                 type="button"
-                onClick={() => navigate('explore')}
-                className="hover:text-[#572632] cursor-pointer transition-colors"
+                onClick={() => navigate('explore', 'top')}
+                className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
               >
-                Explore
+                Home
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('explore', 'discover')}
+                className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
+              >
+                Discover
               </button>
               <button
                 type="button"
                 onClick={() => navigate('categories')}
-                className="hover:text-[#572632] cursor-pointer transition-colors"
+                className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
               >
                 Categories
               </button>
               <button
                 type="button"
                 onClick={() => navigate('favourites')}
-                className="hover:text-[#572632] cursor-pointer transition-colors"
+                className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
               >
-                Favourites & Drafts
+                Saved &amp; Drafts
               </button>
               <button
                 type="button"
                 onClick={() => navigate('creations')}
-                className="hover:text-[#572632] cursor-pointer transition-colors"
+                className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
               >
                 My Creations
               </button>
-            </div>
+              <button
+                type="button"
+                onClick={() => navigate('profile')}
+                className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
+              >
+                Profile
+              </button>
+            </nav>
           </div>
         </footer>
 

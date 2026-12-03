@@ -255,14 +255,45 @@ export const BackgroundMusicPlayer: React.FC = () => {
       if (audio && isPlaying) {
         fadeAudioVolume(audio.volume, 0, 160, () => {
           audio.pause();
-          updatePrefs((prev) => ({ ...prev, selectedTrackId: track.id }));
+          updatePrefs((prev) => ({
+            ...prev,
+            selectedTrackId: track.id,
+            isMinimized: false,
+          }));
         });
       } else {
-        updatePrefs((prev) => ({ ...prev, selectedTrackId: track.id }));
+        updatePrefs((prev) => ({
+          ...prev,
+          selectedTrackId: track.id,
+          isMinimized: false,
+        }));
       }
     },
     [isPlaying, fadeAudioVolume, updatePrefs]
   );
+
+  // Listen for Creative Corner song card selections across the page
+  useEffect(() => {
+    const handleSelectTrackEvent = (e: Event) => {
+      const detail = (e as CustomEvent<{ trackId?: string; autoPlay?: boolean }>)
+        .detail;
+      if (!detail || tracks.length === 0) return;
+      const found =
+        tracks.find((t) => t.id === detail.trackId) || tracks[0];
+      if (!found) return;
+      if (currentTrack?.id === found.id) {
+        if (!isPlaying && (detail.autoPlay ?? true)) {
+          startPlaybackWithFade();
+        }
+        return;
+      }
+      selectTrack(found, detail.autoPlay ?? true);
+    };
+
+    window.addEventListener('cutscene:select-track', handleSelectTrackEvent);
+    return () =>
+      window.removeEventListener('cutscene:select-track', handleSelectTrackEvent);
+  }, [tracks, currentTrack?.id, isPlaying, selectTrack, startPlaybackWithFade]);
 
   const getNextTrack = useCallback((): BackgroundTrack | null => {
     if (stationTracks.length === 0) return null;
@@ -422,13 +453,13 @@ export const BackgroundMusicPlayer: React.FC = () => {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="w-[304px] sm:w-[332px] rounded-2xl bg-[#FAF4F0]/95 backdrop-blur-xl border border-[#EBC9CD] shadow-[0_20px_50px_rgba(87,38,50,0.18)] p-4 text-[#261B1D]"
+              className="w-[304px] sm:w-[332px] rounded-2xl bg-[#FFFEFA]/96 backdrop-blur-xl border border-[#DDD5C7] shadow-[0_20px_50px_rgba(48,44,42,0.16)] p-4 text-[#302C2A]"
             >
               {/* Drawer Header */}
-              <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-[#E8D7C9]">
+              <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-[#DDD5C7]">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="font-decorative italic text-base text-[#572632] leading-tight">
+                    <p className="font-decorative italic text-base text-[#5D4F63] leading-tight">
                       Cutscene Vinyl Radio
                     </p>
                     <SoundWaveIndicator
@@ -436,7 +467,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
                       prefersReduced={Boolean(prefersReduced)}
                     />
                   </div>
-                  <p className="font-ui text-[10px] text-[#261B1D]/60 mt-0.5">
+                  <p className="font-ui text-[10px] text-[#6C635E] mt-0.5">
                     Soft indie, bedroom pop &amp; cozy vocals
                   </p>
                 </div>
@@ -456,8 +487,8 @@ export const BackgroundMusicPlayer: React.FC = () => {
                     title={isShuffled ? 'Shuffle on' : 'Shuffle off'}
                     className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
                       isShuffled
-                        ? 'bg-[#572632] border-[#572632] text-[#FAF4F0]'
-                        : 'bg-[#FFFFFF] border-[#E8D7C9] text-[#572632]/75 hover:bg-[#EBC9CD]/35'
+                        ? 'bg-[#4A5F5C] border-[#4A5F5C] text-[#FAF8F4]'
+                        : 'bg-[#F8F6F0] border-[#DDD5C7] text-[#4A5F5C] hover:bg-[#EFE9DC]'
                     }`}
                   >
                     <Shuffle className="w-3.5 h-3.5" />
@@ -479,8 +510,8 @@ export const BackgroundMusicPlayer: React.FC = () => {
                     title={isRepeating ? 'Repeating current song' : 'Repeat song'}
                     className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
                       isRepeating
-                        ? 'bg-[#572632] border-[#572632] text-[#FAF4F0]'
-                        : 'bg-[#FFFFFF] border-[#E8D7C9] text-[#572632]/75 hover:bg-[#EBC9CD]/35'
+                        ? 'bg-[#4A5F5C] border-[#4A5F5C] text-[#FAF8F4]'
+                        : 'bg-[#F8F6F0] border-[#DDD5C7] text-[#4A5F5C] hover:bg-[#EFE9DC]'
                     }`}
                   >
                     <Repeat1 className="w-3.5 h-3.5" />
@@ -492,7 +523,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
                     rippleTone="dark"
                     onClick={() => setIsExpanded(false)}
                     aria-label="Collapse music playlist"
-                    className="w-7 h-7 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] flex items-center justify-center text-[#572632] hover:bg-[#EBC9CD]/35 cursor-pointer"
+                    className="w-7 h-7 rounded-lg bg-[#F8F6F0] border border-[#DDD5C7] flex items-center justify-center text-[#302C2A] hover:bg-[#EFE9DC] cursor-pointer"
                   >
                     <ChevronDown className="w-3.5 h-3.5" />
                   </TactileButton>
@@ -500,7 +531,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
               </div>
 
               {/* Volume Slider & Mute */}
-              <div className="py-2.5 flex items-center gap-2.5 border-b border-[#E8D7C9]/70">
+              <div className="py-2.5 flex items-center gap-2.5 border-b border-[#DDD5C7]/80">
                 <TactileButton
                   type="button"
                   tapScale={0.88}
@@ -509,7 +540,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
                     updatePrefs((prev) => ({ ...prev, isMuted: !prev.isMuted }))
                   }
                   aria-label={prefs.isMuted ? 'Unmute music' : 'Mute music'}
-                  className="w-7 h-7 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] flex items-center justify-center text-[#572632] hover:bg-[#EBC9CD]/35 cursor-pointer shrink-0"
+                  className="w-7 h-7 rounded-lg bg-[#F8F6F0] border border-[#DDD5C7] flex items-center justify-center text-[#4A5F5C] hover:bg-[#EFE9DC] cursor-pointer shrink-0"
                 >
                   {prefs.isMuted || prefs.volume === 0 ? (
                     <VolumeX className="w-3.5 h-3.5" />
@@ -532,9 +563,9 @@ export const BackgroundMusicPlayer: React.FC = () => {
                     }));
                   }}
                   aria-label="Music volume"
-                  className="flex-1 accent-[#572632] cursor-pointer h-1.5"
+                  className="flex-1 accent-[#4A5F5C] cursor-pointer h-1.5"
                 />
-                <span className="font-ui text-[10px] text-[#261B1D]/65 tabular-nums w-8 text-right">
+                <span className="font-ui text-[10px] text-[#6C635E] tabular-nums w-8 text-right">
                   {effectivePercent}%
                 </span>
               </div>
@@ -543,7 +574,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
               <DraggableHorizontalScroll
                 role="tablist"
                 aria-label="Music mood stations"
-                className="flex items-center gap-1.5 py-2.5 border-b border-[#E8D7C9]/70"
+                className="flex items-center gap-1.5 py-2.5 border-b border-[#DDD5C7]/80"
               >
                 {MOOD_STATIONS.map((mood) => {
                   const active = selectedMood === mood;
@@ -553,20 +584,20 @@ export const BackgroundMusicPlayer: React.FC = () => {
                       type="button"
                       role="tab"
                       tapScale={0.94}
-                      rippleTone={active ? 'light' : 'rose'}
+                      rippleTone={active ? 'light' : 'sage'}
                       aria-selected={active}
                       onClick={() => handleSelectMood(mood)}
                       className={`relative px-2.5 py-1 rounded-lg font-ui text-[10px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                         active
-                          ? 'text-[#FAF4F0]'
-                          : 'bg-[#FFFFFF]/80 text-[#261B1D]/70 hover:text-[#572632] border border-[#E8D7C9]/80'
+                          ? 'text-[#FAF8F4]'
+                          : 'bg-[#F8F6F0] text-[#6C635E] hover:text-[#302C2A] border border-[#DDD5C7]'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="music-mood-highlight"
                           transition={SLIDE_INDICATOR_SPRING}
-                          className="absolute inset-0 rounded-lg bg-[#572632]"
+                          className="absolute inset-0 rounded-lg bg-[#4A5F5C]"
                         />
                       )}
                       <span className="relative z-[1]">{mood}</span>
@@ -578,11 +609,11 @@ export const BackgroundMusicPlayer: React.FC = () => {
               {/* Track List */}
               {loadError ? (
                 <div className="py-5 text-center space-y-2">
-                  <p className="font-body text-xs text-[#572632]">{loadError}</p>
+                  <p className="font-body text-xs text-[#5D4F63]">{loadError}</p>
                   <button
                     type="button"
                     onClick={loadPlaylist}
-                    className="px-3 py-1.5 rounded-lg bg-[#572632] text-[#FAF4F0] font-ui text-[11px] font-semibold cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[#4A5F5C] text-[#FAF8F4] font-ui text-[11px] font-semibold cursor-pointer"
                   >
                     Retry
                   </button>
@@ -596,8 +627,8 @@ export const BackgroundMusicPlayer: React.FC = () => {
                         key={track.id}
                         className={`flex items-center gap-2.5 p-1.5 rounded-xl transition-colors ${
                           active
-                            ? 'bg-[#EBC9CD]/48 border border-[#C58D98]/60'
-                            : 'hover:bg-[#FFFFFF]/85 border border-transparent'
+                            ? 'bg-[#E7DFE9]/55 border border-[#C6B8CD]/75'
+                            : 'hover:bg-[#F8F6F0] border border-transparent'
                         }`}
                       >
                         <button
@@ -611,17 +642,17 @@ export const BackgroundMusicPlayer: React.FC = () => {
                                 src={track.artworkUrl}
                                 alt={track.title}
                                 referrerPolicy="no-referrer"
-                                className="w-8 h-8 rounded-lg object-cover border border-[#E8D7C9]"
+                                className="w-8 h-8 rounded-lg object-cover border border-[#DDD5C7]"
                               />
                             ) : (
-                              <div className="w-8 h-8 rounded-lg bg-[#EBC9CD] flex items-center justify-center">
-                                <Disc3 className="w-4 h-4 text-[#572632]" />
+                              <div className="w-8 h-8 rounded-lg bg-[#E7DFE9] flex items-center justify-center">
+                                <Disc3 className="w-4 h-4 text-[#5D4F63]" />
                               </div>
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
-                              <p className="font-ui text-xs font-semibold text-[#261B1D] truncate">
+                              <p className="font-ui text-xs font-semibold text-[#302C2A] truncate">
                                 {track.title}
                               </p>
                               {active && isPlaying && (
@@ -631,7 +662,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
                                 />
                               )}
                             </div>
-                            <p className="font-body text-[10px] text-[#261B1D]/65 truncate">
+                            <p className="font-body text-[10px] text-[#6C635E] truncate">
                               {track.artist} · {track.vibe}
                             </p>
                           </div>
@@ -643,7 +674,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Listen to full song ${track.title} on Apple Music`}
-                            className="p-1.5 rounded-lg text-[#572632]/70 hover:text-[#572632] hover:bg-[#FFFFFF] shrink-0"
+                            className="p-1.5 rounded-lg text-[#6C635E] hover:text-[#4A5F5C] hover:bg-[#F8F6F0] shrink-0"
                           >
                             <ExternalLink className="w-3 h-3" />
                           </a>
@@ -655,7 +686,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
               )}
 
               {playbackError && (
-                <p className="font-ui text-[10px] text-[#572632] pt-2 text-center">
+                <p className="font-ui text-[10px] text-[#5D4F63] pt-2 text-center">
                   {playbackError}
                 </p>
               )}
@@ -663,7 +694,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
           )}
         </AnimatePresence>
 
-        {/* Quick Inline Volume Popover (for adjusting volume without opening full drawer) */}
+        {/* Quick Inline Volume Popover */}
         <AnimatePresence>
           {showQuickVolume && !isExpanded && !isMinimized && (
             <motion.div
@@ -671,7 +702,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 4, scale: 0.96 }}
               transition={{ duration: 0.16 }}
-              className="w-[228px] rounded-xl bg-[#FAF4F0]/95 backdrop-blur-xl border border-[#EBC9CD] shadow-[0_12px_30px_rgba(87,38,50,0.16)] px-3 py-2 flex items-center gap-2"
+              className="w-[228px] rounded-xl bg-[#FFFEFA]/96 backdrop-blur-xl border border-[#DDD5C7] shadow-[0_12px_30px_rgba(48,44,42,0.14)] px-3 py-2 flex items-center gap-2"
             >
               <button
                 type="button"
@@ -679,7 +710,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
                   updatePrefs((prev) => ({ ...prev, isMuted: !prev.isMuted }))
                 }
                 aria-label={prefs.isMuted ? 'Unmute music' : 'Mute music'}
-                className="w-6 h-6 rounded-md hover:bg-[#EBC9CD]/40 text-[#572632] flex items-center justify-center cursor-pointer shrink-0"
+                className="w-6 h-6 rounded-md hover:bg-[#EFE9DC] text-[#4A5F5C] flex items-center justify-center cursor-pointer shrink-0"
               >
                 {prefs.isMuted || prefs.volume === 0 ? (
                   <VolumeX className="w-3.5 h-3.5" />
@@ -702,9 +733,9 @@ export const BackgroundMusicPlayer: React.FC = () => {
                   }));
                 }}
                 aria-label="Quick music volume"
-                className="flex-1 accent-[#572632] cursor-pointer h-1.5"
+                className="flex-1 accent-[#4A5F5C] cursor-pointer h-1.5"
               />
-              <span className="font-ui text-[10px] text-[#261B1D]/70 tabular-nums w-7 text-right">
+              <span className="font-ui text-[10px] text-[#6C635E] tabular-nums w-7 text-right">
                 {effectivePercent}%
               </span>
             </motion.div>
@@ -716,10 +747,10 @@ export const BackgroundMusicPlayer: React.FC = () => {
           <motion.div
             initial={{ scale: 0.92, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className={`relative flex items-center gap-1.5 p-1.5 rounded-full bg-[#FAF4F0]/92 backdrop-blur-xl border transition-shadow duration-300 ${
+            className={`relative flex items-center gap-1.5 p-1.5 rounded-full bg-[#FFFEFA]/94 backdrop-blur-xl border transition-shadow duration-300 ${
               isPlaying
-                ? 'border-[#C58D98] shadow-[0_0_26px_rgba(235,201,205,0.92),0_8px_24px_rgba(87,38,50,0.18)]'
-                : 'border-[#E8D7C9] shadow-[0_8px_22px_rgba(38,27,29,0.1)]'
+                ? 'border-[#A8B9AB] shadow-[0_0_24px_rgba(168,185,171,0.45),0_8px_24px_rgba(48,44,42,0.12)]'
+                : 'border-[#DDD5C7] shadow-[0_8px_22px_rgba(48,44,42,0.08)]'
             }`}
           >
             <button
@@ -727,7 +758,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
               onClick={handleTogglePlay}
               disabled={loadingTracks || !currentTrack}
               aria-label={isPlaying ? 'Pause background music' : 'Play background music'}
-              className="relative cursor-pointer shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#572632]"
+              className="relative cursor-pointer shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A5F5C]"
             >
               <VinylDisc
                 artworkUrl={currentTrack?.artworkUrl}
@@ -736,7 +767,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
                 sizeClass="w-10 h-10"
               />
               <span className="absolute inset-0 flex items-center justify-center">
-                <span className="w-5 h-5 rounded-full bg-[#572632]/90 text-[#FAF4F0] flex items-center justify-center shadow-xs">
+                <span className="w-5 h-5 rounded-full bg-[#4A5F5C]/92 text-[#FAF8F4] flex items-center justify-center shadow-xs">
                   {isBuffering || loadingTracks ? (
                     <Loader2 className="w-2.5 h-2.5 animate-spin" />
                   ) : isPlaying ? (
@@ -763,7 +794,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
                 updatePrefs((prev) => ({ ...prev, isMinimized: false }))
               }
               aria-label="Expand music player"
-              className="w-7 h-7 rounded-full hover:bg-[#EBC9CD]/40 text-[#572632] flex items-center justify-center cursor-pointer"
+              className="w-7 h-7 rounded-full hover:bg-[#EFE9DC] text-[#4A5F5C] flex items-center justify-center cursor-pointer"
             >
               <ChevronUp className="w-3.5 h-3.5" />
             </button>
@@ -771,10 +802,10 @@ export const BackgroundMusicPlayer: React.FC = () => {
         ) : (
           <motion.div
             layout
-            className={`relative overflow-hidden rounded-2xl bg-[#FAF4F0]/92 backdrop-blur-xl border px-2.5 py-2 flex items-center gap-2 sm:gap-2.5 transition-all duration-300 ${
+            className={`relative overflow-hidden rounded-2xl bg-[#FFFEFA]/94 backdrop-blur-xl border px-2.5 py-2 flex items-center gap-2 sm:gap-2.5 transition-all duration-300 ${
               isPlaying
-                ? 'border-[#C58D98] shadow-[0_0_28px_rgba(235,201,205,0.9),0_10px_28px_rgba(87,38,50,0.16)]'
-                : 'border-[#E8D7C9] shadow-[0_10px_28px_rgba(38,27,29,0.1)]'
+                ? 'border-[#A8B9AB] shadow-[0_0_26px_rgba(168,185,171,0.4),0_10px_28px_rgba(48,44,42,0.12)]'
+                : 'border-[#DDD5C7] shadow-[0_10px_28px_rgba(48,44,42,0.08)]'
             }`}
           >
             {/* Circular Rotating Vinyl Record */}
@@ -785,12 +816,12 @@ export const BackgroundMusicPlayer: React.FC = () => {
                 setIsExpanded((v) => !v);
               }}
               aria-label="Toggle music playlist"
-              className="relative shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#572632]"
+              className="relative shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A5F5C]"
             >
               {isPlaying && !prefersReduced && (
                 <motion.span
                   aria-hidden="true"
-                  className="absolute -inset-1 rounded-full bg-[#EBC9CD]/55 blur-[4px]"
+                  className="absolute -inset-1 rounded-full bg-[#E7DFE9]/70 blur-[4px]"
                   animate={{ opacity: [0.45, 0.85, 0.45], scale: [0.98, 1.05, 0.98] }}
                   transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
                 />
@@ -813,7 +844,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
               className="min-w-0 max-w-[106px] sm:max-w-[144px] text-left cursor-pointer"
             >
               <div className="flex items-center gap-1.5">
-                <p className="font-display text-xs sm:text-[13px] font-semibold text-[#261B1D] truncate">
+                <p className="font-display text-xs sm:text-[13px] font-semibold text-[#302C2A] truncate">
                   {loadingTracks
                     ? 'Tuning vinyl...'
                     : currentTrack?.title || 'Cutscene Radio'}
@@ -823,7 +854,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
                   prefersReduced={Boolean(prefersReduced)}
                 />
               </div>
-              <p className="font-body text-[10px] text-[#572632]/80 truncate">
+              <p className="font-body text-[10px] text-[#5D4F63] truncate">
                 {loadError
                   ? 'Tap to retry'
                   : currentTrack?.artist || 'Dreamy Indie Mix'}
@@ -839,7 +870,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
                 onClick={handlePrevTrack}
                 disabled={stationTracks.length < 2}
                 aria-label="Previous song"
-                className="w-7 h-7 rounded-lg hover:bg-[#EBC9CD]/45 text-[#261B1D]/75 hover:text-[#572632] flex items-center justify-center cursor-pointer disabled:opacity-35"
+                className="w-7 h-7 rounded-lg hover:bg-[#EFE9DC] text-[#6C635E] hover:text-[#4A5F5C] flex items-center justify-center cursor-pointer disabled:opacity-35"
               >
                 <SkipBack className="w-3.5 h-3.5" />
               </TactileButton>
@@ -851,7 +882,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
                 onClick={handleTogglePlay}
                 disabled={loadingTracks || !currentTrack}
                 aria-label={isPlaying ? 'Pause music' : 'Play music'}
-                className="w-8 h-8 rounded-full bg-[#572632] hover:bg-[#572632]/90 text-[#FAF4F0] flex items-center justify-center shadow-xs cursor-pointer disabled:opacity-45"
+                className="w-8 h-8 rounded-full bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] flex items-center justify-center shadow-xs cursor-pointer disabled:opacity-45"
               >
                 {isBuffering || loadingTracks ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -869,14 +900,14 @@ export const BackgroundMusicPlayer: React.FC = () => {
                 onClick={handleNextTrack}
                 disabled={stationTracks.length < 2}
                 aria-label="Next song"
-                className="w-7 h-7 rounded-lg hover:bg-[#EBC9CD]/45 text-[#261B1D]/75 hover:text-[#572632] flex items-center justify-center cursor-pointer disabled:opacity-35"
+                className="w-7 h-7 rounded-lg hover:bg-[#EFE9DC] text-[#6C635E] hover:text-[#4A5F5C] flex items-center justify-center cursor-pointer disabled:opacity-35"
               >
                 <SkipForward className="w-3.5 h-3.5" />
               </TactileButton>
             </div>
 
             {/* Mute, Quick Volume, Drawer & Minimize */}
-            <div className="flex items-center gap-0.5 pl-1 border-l border-[#E8D7C9] shrink-0">
+            <div className="flex items-center gap-0.5 pl-1 border-l border-[#DDD5C7] shrink-0">
               <TactileButton
                 type="button"
                 tapScale={0.86}
@@ -886,7 +917,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
                 }
                 aria-label={prefs.isMuted ? 'Unmute music' : 'Mute music'}
                 title={prefs.isMuted ? 'Unmute' : 'Mute'}
-                className="w-7 h-7 rounded-lg hover:bg-[#EBC9CD]/40 text-[#572632] flex items-center justify-center cursor-pointer"
+                className="w-7 h-7 rounded-lg hover:bg-[#EFE9DC] text-[#4A5F5C] flex items-center justify-center cursor-pointer"
               >
                 {prefs.isMuted || prefs.volume === 0 ? (
                   <VolumeX className="w-3.5 h-3.5" />
@@ -905,8 +936,8 @@ export const BackgroundMusicPlayer: React.FC = () => {
                   title="Volume slider"
                   className={`hidden sm:flex w-7 h-7 rounded-lg items-center justify-center cursor-pointer transition-colors ${
                     showQuickVolume
-                      ? 'bg-[#EBC9CD]/55 text-[#572632]'
-                      : 'hover:bg-[#EBC9CD]/40 text-[#261B1D]/65 hover:text-[#572632]'
+                      ? 'bg-[#E7DFE9] text-[#5D4F63]'
+                      : 'hover:bg-[#EFE9DC] text-[#6C635E] hover:text-[#4A5F5C]'
                   }`}
                 >
                   <SlidersHorizontal className="w-3 h-3" />
@@ -927,7 +958,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
                     : 'Show tracklist and volume'
                 }
                 title="Playlist & mood stations"
-                className="w-7 h-7 rounded-lg hover:bg-[#EBC9CD]/40 text-[#261B1D]/70 flex items-center justify-center cursor-pointer"
+                className="w-7 h-7 rounded-lg hover:bg-[#EFE9DC] text-[#6C635E] flex items-center justify-center cursor-pointer"
               >
                 {isExpanded ? (
                   <ChevronDown className="w-3.5 h-3.5" />
@@ -946,7 +977,7 @@ export const BackgroundMusicPlayer: React.FC = () => {
                   updatePrefs((prev) => ({ ...prev, isMinimized: true }));
                 }}
                 aria-label="Minimize music widget"
-                className="hidden sm:flex w-6 h-7 rounded-lg hover:bg-[#EBC9CD]/40 text-[#261B1D]/55 hover:text-[#261B1D] items-center justify-center cursor-pointer"
+                className="hidden sm:flex w-6 h-7 rounded-lg hover:bg-[#EFE9DC] text-[#6C635E] hover:text-[#302C2A] items-center justify-center cursor-pointer"
                 title="Minimize player"
               >
                 <Minus className="w-3 h-3" />
@@ -956,10 +987,10 @@ export const BackgroundMusicPlayer: React.FC = () => {
             {/* Delicate Bottom Progress Hairline */}
             <div
               aria-hidden="true"
-              className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#E8D7C9]/45"
+              className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#DDD5C7]/60"
             >
               <div
-                className="h-full bg-gradient-to-r from-[#C58D98] to-[#572632] transition-[width] duration-200"
+                className="h-full bg-gradient-to-r from-[#C6B8CD] to-[#4A5F5C] transition-[width] duration-200"
                 style={{ width: `${Math.round(progress * 100)}%` }}
               />
             </div>
@@ -985,12 +1016,12 @@ const VinylDisc: React.FC<VinylDiscProps> = ({
 }) => {
   return (
     <div
-      className={`${sizeClass} rounded-full relative flex items-center justify-center shadow-sm border border-[#572632]/40 overflow-hidden vinyl-grooves vinyl-spin ${
+      className={`${sizeClass} rounded-full relative flex items-center justify-center shadow-sm border border-[#302C2A]/35 overflow-hidden vinyl-grooves vinyl-spin ${
         !isPlaying || prefersReduced ? 'vinyl-paused' : ''
       }`}
     >
       {/* Center Album Label */}
-      <div className="w-[52%] h-[52%] rounded-full overflow-hidden border border-[#EBC9CD] bg-[#EBC9CD] flex items-center justify-center relative">
+      <div className="w-[52%] h-[52%] rounded-full overflow-hidden border border-[#E7DFE9] bg-[#E7DFE9] flex items-center justify-center relative">
         {artworkUrl ? (
           <img
             src={artworkUrl}
@@ -999,9 +1030,9 @@ const VinylDisc: React.FC<VinylDiscProps> = ({
             className="w-full h-full object-cover"
           />
         ) : (
-          <Disc3 className="w-3.5 h-3.5 text-[#572632]" />
+          <Disc3 className="w-3.5 h-3.5 text-[#5D4F63]" />
         )}
-        <span className="absolute w-1.5 h-1.5 rounded-full bg-[#FAF4F0] border border-[#261B1D]/40" />
+        <span className="absolute w-1.5 h-1.5 rounded-full bg-[#FFFEFA] border border-[#302C2A]/35" />
       </div>
     </div>
   );
@@ -1028,7 +1059,7 @@ const SoundWaveIndicator: React.FC<{
       {bars.map((b, i) => (
         <motion.span
           key={i}
-          className="w-[2px] rounded-full bg-[#572632]"
+          className="w-[2px] rounded-full bg-[#4A5F5C]"
           animate={
             isPlaying && !prefersReduced
               ? { height: b.heights }

@@ -111,24 +111,24 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
   };
 
   return (
-    <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-8 pt-8 pb-24 md:pb-16">
+    <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 pt-8 pb-24 md:pb-16">
       {/* Header */}
-      <div className="pb-6 border-b border-[#E8D7C9] flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="pb-6 border-b border-[#DDD5C7] flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="font-decorative italic text-lg text-[#572632] mb-1">
+          <p className="font-decorative italic text-lg text-[#4A5F5C] mb-1">
             12 Distinct Creative Worlds · {DISCOVER_FRAME_TEMPLATES.length} Original Frames
           </p>
-          <h1 className="font-display text-3xl sm:text-5xl text-[#261B1D] [text-wrap:balance]">
-            Browse by Aesthetic & World
+          <h1 className="font-display text-3xl sm:text-5xl text-[#302C2A] text-balance">
+            Browse by Aesthetic &amp; World
           </h1>
-          <p className="font-body text-sm sm:text-base text-[#261B1D]/70 mt-2 max-w-2xl">
+          <p className="font-body text-sm sm:text-base text-[#6C635E] mt-2 max-w-2xl">
             From soft vanilla diaries to marigold saree heirlooms, broadsheet newspapers, and darkroom grain—pick a world and sub-mood.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-[#572632]/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[#4A5F5C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={searchQuery}
@@ -138,23 +138,23 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
               }}
               placeholder="Search across all 12 worlds..."
               aria-label="Search frames in categories"
-              className="h-10 pl-9 pr-3 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-xs font-body text-[#261B1D] placeholder:text-[#261B1D]/45 focus:outline-none focus:ring-2 focus:ring-[#572632]/25 w-52 sm:w-60"
+              className="h-10 pl-9 pr-3 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] text-xs font-body text-[#302C2A] placeholder:text-[#6C635E]/60 focus:outline-none focus:ring-2 focus:ring-[#4A5F5C]/25 w-52 sm:w-60"
             />
           </div>
           <TactileButton
             type="button"
             rippleTone="light"
             onClick={() => onOpenCaptionMatcher()}
-            className="h-10 px-3.5 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-10 px-3.5 rounded-xl bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Wand2 className="w-3.5 h-3.5" />
             <span>Match by Caption</span>
           </TactileButton>
           <TactileButton
             type="button"
-            rippleTone="dark"
+            rippleTone="lavender"
             onClick={handleSurpriseCategory}
-            className="h-10 px-3.5 rounded-xl bg-[#EBC9CD]/80 hover:bg-[#EBC9CD] text-[#572632] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-10 px-3.5 rounded-xl bg-[#E7DFE9]/80 hover:bg-[#E7DFE9] text-[#5D4F63] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Shuffle className="w-3.5 h-3.5" />
             <span>Surprise Me</span>
@@ -186,13 +186,13 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                 style={
                   active
                     ? {
-                        borderColor: cat.accentHex,
-                        boxShadow: `0 14px 34px ${cat.accentHex}44`,
+                        borderColor: '#4A5F5C',
+                        boxShadow: '0 14px 34px rgba(74,95,92,0.22)',
                       }
                     : undefined
                 }
                 className={`group relative rounded-2xl overflow-hidden text-left aspect-[16/11] border transition-shadow cursor-pointer ${
-                  active ? 'ring-2 ring-offset-2 ring-offset-[#FAF4F0]' : 'border-[#E8D7C9] hover:shadow-[0_12px_28px_rgba(38,27,29,0.1)]'
+                  active ? 'ring-2 ring-[#4A5F5C] ring-offset-2 ring-offset-[#F8F6F0]' : 'border-[#DDD5C7] hover:shadow-[0_12px_28px_rgba(48,44,42,0.1)]'
                 }`}
               >
                 <EditorialPhoto
@@ -200,13 +200,13 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                   alt={cat.title}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#181214]/92 via-[#181214]/38 to-transparent p-4 flex flex-col justify-between text-[#FAF4F0]">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#24201F]/92 via-[#24201F]/38 to-transparent p-4 flex flex-col justify-between text-[#FAF8F4]">
                   <div className="flex items-center justify-between">
-                    <span className="font-ui text-[10px] font-semibold tracking-[0.16em] uppercase text-[#FAF4F0]/90 tabular-nums">
+                    <span className="font-ui text-[10px] font-semibold tracking-[0.16em] uppercase text-[#FAF8F4]/90 tabular-nums">
                       {count} frames
                     </span>
                     <span
-                      className="w-2.5 h-2.5 rounded-full border border-[#FAF4F0]/60"
+                      className="w-2.5 h-2.5 rounded-full border border-[#FAF8F4]/60"
                       style={{ backgroundColor: cat.surfaceHex }}
                     />
                   </div>
@@ -214,7 +214,7 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                     <h2 className="font-display text-lg sm:text-xl leading-snug">
                       {cat.title}
                     </h2>
-                    <p className="font-body text-[11px] text-[#FAF4F0]/80 line-clamp-2 mt-0.5">
+                    <p className="font-body text-[11px] text-[#FAF8F4]/80 line-clamp-2 mt-0.5">
                       {cat.subtitle}
                     </p>
                   </div>
@@ -226,13 +226,13 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
       </section>
 
       {/* Filtered Frames Section */}
-      <section ref={framesSectionRef} className="pt-6 border-t border-[#E8D7C9]">
+      <section ref={framesSectionRef} className="pt-6 border-t border-[#DDD5C7]">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h2 className="font-display text-2xl sm:text-3xl text-[#261B1D]">
+            <h2 className="font-display text-2xl sm:text-3xl text-[#302C2A]">
               {selectedCategory ? selectedCategory : 'All 12 Master Categories'}
             </h2>
-            <p className="font-body text-xs sm:text-sm text-[#261B1D]/65 mt-0.5 tabular-nums">
+            <p className="font-body text-xs sm:text-sm text-[#6C635E] mt-0.5 tabular-nums">
               {matchingFrames.length} {matchingFrames.length === 1 ? 'frame' : 'frames'} ready for your photography
             </p>
           </div>
@@ -241,13 +241,13 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
             <TactileButton
               type="button"
               tapScale={0.94}
-              rippleTone="dark"
+              rippleTone="lavender"
               onClick={() => {
                 onSelectCategory(null);
                 setSelectedSubMood(null);
                 setVisibleCount(BATCH_SIZE);
               }}
-              className="px-3.5 py-2 rounded-xl bg-[#EBC9CD] text-[#572632] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-[#E7DFE9] text-[#5D4F63] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <span>{selectedCategory}</span>
               <X className="w-3.5 h-3.5" />
@@ -261,22 +261,22 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
             <TactileButton
               type="button"
               tapScale={0.95}
-              rippleTone={!selectedSubMood ? 'light' : 'rose'}
+              rippleTone={!selectedSubMood ? 'light' : 'sage'}
               onClick={() => {
                 setSelectedSubMood(null);
                 setVisibleCount(BATCH_SIZE);
               }}
               className={`relative px-3 py-1.5 rounded-lg font-ui text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                 !selectedSubMood
-                  ? 'text-[#FAF4F0]'
-                  : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]/75'
+                  ? 'text-[#FAF8F4]'
+                  : 'bg-[#FFFEFA] border border-[#DDD5C7] text-[#6C635E]'
               }`}
             >
               {!selectedSubMood && (
                 <motion.span
                   layoutId="categories-submood-highlight"
                   transition={SLIDE_INDICATOR_SPRING}
-                  className="absolute inset-0 rounded-lg bg-[#572632]"
+                  className="absolute inset-0 rounded-lg bg-[#4A5F5C]"
                 />
               )}
               <span className="relative z-[1]">All {activeCategoryMeta.title}</span>
@@ -288,22 +288,22 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                   key={sm}
                   type="button"
                   tapScale={0.95}
-                  rippleTone="dark"
+                  rippleTone="lavender"
                   onClick={() => {
                     setSelectedSubMood(active ? null : sm);
                     setVisibleCount(BATCH_SIZE);
                   }}
                   className={`relative px-3 py-1.5 rounded-lg font-ui text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'text-[#572632] font-semibold'
-                      : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]/75 hover:border-[#C58D98]'
+                      ? 'text-[#5D4F63] font-semibold'
+                      : 'bg-[#FFFEFA] border border-[#DDD5C7] text-[#6C635E] hover:border-[#A8B9AB]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="categories-submood-highlight"
                       transition={SLIDE_INDICATOR_SPRING}
-                      className="absolute inset-0 rounded-lg bg-[#EBC9CD]"
+                      className="absolute inset-0 rounded-lg bg-[#E7DFE9]"
                     />
                   )}
                   <span className="relative z-[1]">{sm}</span>
@@ -333,15 +333,15 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
           <div ref={sentinelRef} className="pt-6 pb-6 flex flex-col items-center gap-2">
             <TactileButton
               type="button"
-              rippleTone="rose"
+              rippleTone="sage"
               onClick={() =>
                 setVisibleCount((prev) => Math.min(prev + BATCH_SIZE, matchingFrames.length))
               }
-              className="px-6 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#572632]/45 font-ui text-xs font-semibold text-[#572632] cursor-pointer transition-colors"
+              className="px-6 py-2.5 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C] font-ui text-xs font-semibold text-[#4A5F5C] cursor-pointer transition-colors"
             >
               Load More Frames ({matchingFrames.length - visibleFrames.length} remaining)
             </TactileButton>
-            <span className="font-ui text-[11px] text-[#261B1D]/50 tabular-nums">
+            <span className="font-ui text-[11px] text-[#6C635E] tabular-nums">
               Showing {visibleFrames.length} of {matchingFrames.length}
             </span>
           </div>

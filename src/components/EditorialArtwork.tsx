@@ -22,10 +22,10 @@ export const EditorialPhoto: React.FC<EditorialPhotoProps> = ({
   if (hasError || !src) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#FAF4F0] via-[#EBC9CD]/40 to-[#E8D7C9]/55 text-[#261B1D] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#F8F6F0] via-[#E7DFE9]/45 to-[#DED8CC]/60 text-[#302C2A] p-6 text-center ${className}`}
         style={style}
       >
-        <Camera className="w-6 h-6 mb-2 text-[#572632]/65" strokeWidth={1.5} />
+        <Camera className="w-6 h-6 mb-2 text-[#4A5F5C]/70" strokeWidth={1.5} />
         <p className="font-display text-sm italic opacity-80">
           {fallbackTitle || alt}
         </p>

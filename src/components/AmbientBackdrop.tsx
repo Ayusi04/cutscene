@@ -73,7 +73,7 @@ export const AmbientBackdrop: React.FC = () => {
             y: glowY,
             willChange: 'transform',
             background:
-              'radial-gradient(circle, rgba(235,201,205,0.34) 0%, rgba(232,215,201,0.16) 40%, rgba(248,246,240,0) 72%)',
+              'radial-gradient(circle, rgba(231,223,233,0.42) 0%, rgba(168,185,171,0.18) 42%, rgba(248,246,240,0) 72%)',
           }}
         />
       )}

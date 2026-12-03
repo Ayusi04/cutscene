@@ -1534,21 +1534,21 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
       />
 
       {/* Top Studio Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#E8D7C9]">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#DDD5C7]">
         <div className="flex items-center gap-3.5 min-w-0">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] font-ui text-xs font-semibold text-[#261B1D] hover:border-[#C58D98] hover:bg-[#FAF4F0] cursor-pointer shrink-0 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] font-ui text-xs font-semibold text-[#302C2A] hover:border-[#4A5F5C]/50 hover:bg-[#EFE9DC]/60 cursor-pointer shrink-0 transition-colors"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#572632]" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#4A5F5C]" />
             <span>{backLabel}</span>
           </button>
           <div className="min-w-0">
-            <p className="font-decorative italic text-sm text-[#572632] truncate">
+            <p className="font-decorative italic text-sm text-[#5D4F63] truncate">
               {template.categories[0]} · {template.subMood}
             </p>
-            <h1 className="font-display text-xl sm:text-3xl text-[#261B1D] truncate leading-tight">
+            <h1 className="font-display text-xl sm:text-3xl text-[#302C2A] truncate leading-tight">
               {template.name}
             </h1>
           </div>
@@ -1561,7 +1561,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             disabled={!canUndo}
             onClick={() => canUndo && setHistoryIdx((i) => i - 1)}
             aria-label="Undo edit"
-            className="p-2 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] disabled:opacity-35 hover:bg-[#FAF4F0] cursor-pointer"
+            className="p-2 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] text-[#302C2A] disabled:opacity-35 hover:bg-[#EFE9DC]/60 cursor-pointer"
           >
             <Undo2 className="w-4 h-4" />
           </button>
@@ -1570,28 +1570,28 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             disabled={!canRedo}
             onClick={() => canRedo && setHistoryIdx((i) => i + 1)}
             aria-label="Redo edit"
-            className="p-2 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] disabled:opacity-35 hover:bg-[#FAF4F0] cursor-pointer"
+            className="p-2 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] text-[#302C2A] disabled:opacity-35 hover:bg-[#EFE9DC]/60 cursor-pointer"
           >
             <Redo2 className="w-4 h-4" />
           </button>
           <button
             type="button"
             onClick={handleOpenLivePreview}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E8D7C9]/75 text-[#261B1D] font-ui text-xs font-semibold hover:bg-[#E8D7C9] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EFE9DC] text-[#302C2A] font-ui text-xs font-semibold hover:bg-[#DED8CC] cursor-pointer"
           >
-            <Eye className="w-3.5 h-3.5 text-[#572632]" />
+            <Eye className="w-3.5 h-3.5 text-[#4A5F5C]" />
             <span>Preview</span>
           </button>
           {onSaveDraft && (
             <button
               type="button"
               onClick={handleSaveDraftClick}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] font-ui text-xs font-semibold hover:border-[#572632]/40 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] text-[#302C2A] font-ui text-xs font-semibold hover:border-[#4A5F5C]/45 cursor-pointer"
             >
               {draftToast ? (
-                <Check className="w-3.5 h-3.5 text-[#572632]" />
+                <Check className="w-3.5 h-3.5 text-[#4A5F5C]" />
               ) : (
-                <FileCheck2 className="w-3.5 h-3.5 text-[#572632]" />
+                <FileCheck2 className="w-3.5 h-3.5 text-[#4A5F5C]" />
               )}
               <span>{draftToast || 'Save Draft'}</span>
             </button>
@@ -1599,7 +1599,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
           <button
             type="button"
             onClick={handleSaveCreation}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EBC9CD] text-[#572632] font-ui text-xs font-semibold hover:bg-[#EBC9CD]/85 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E7DFE9] text-[#5D4F63] font-ui text-xs font-semibold hover:bg-[#DDD1E0] cursor-pointer"
           >
             {saveToast ? (
               <Check className="w-3.5 h-3.5" />
@@ -1611,7 +1611,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
           <button
             type="button"
             onClick={() => handleExport('png')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold hover:bg-[#572632]/90 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4A5F5C] text-[#FAF8F4] font-ui text-xs font-semibold hover:bg-[#3A4D4A] cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download PNG</span>
@@ -1619,7 +1619,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
           <button
             type="button"
             onClick={() => handleExport('jpeg')}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] font-ui text-xs font-semibold hover:border-[#572632]/40 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] text-[#302C2A] font-ui text-xs font-semibold hover:border-[#4A5F5C]/45 cursor-pointer"
           >
             <span>JPG</span>
           </button>
@@ -1636,14 +1636,14 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
           }}
           onDragLeave={() => setIsDraggingFile(false)}
           onDrop={handleCanvasDrop}
-          className={`lg:col-span-6 bg-[#FFFFFF]/95 rounded-3xl border p-5 sm:p-7 flex flex-col items-center shadow-[0_14px_42px_rgba(38,27,29,0.06)] transition-colors ${
+          className={`lg:col-span-6 bg-[#FFFEFA] rounded-3xl border p-5 sm:p-7 flex flex-col items-center shadow-[0_14px_42px_rgba(48,44,42,0.06)] transition-colors ${
             isDraggingFile
-              ? 'border-[#572632] ring-2 ring-[#EBC9CD] bg-[#FAF4F0]'
-              : 'border-[#E8D7C9]'
+              ? 'border-[#4A5F5C] ring-2 ring-[#A8B9AB] bg-[#F8F6F0]'
+              : 'border-[#DDD5C7]'
           }`}
         >
           <div
-            className="overflow-hidden rounded-xl shadow-[0_18px_42px_rgba(87,38,50,0.14)] border border-[#E8D7C9]"
+            className="overflow-hidden rounded-xl shadow-[0_18px_42px_rgba(48,44,42,0.12)] border border-[#DDD5C7]"
             style={{
               width: `${Math.round(logicalW * displayScale)}px`,
               height: `${Math.round(logicalH * displayScale)}px`,
@@ -1661,14 +1661,14 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             </div>
           </div>
 
-          <p className="font-decorative italic text-sm text-[#7A5B53] mt-3.5 text-center">
+          <p className="font-decorative italic text-sm text-[#6C635E] mt-3.5 text-center">
             Drag &amp; drop a photograph onto the frame, drag inside to crop, or double-click any caption to edit.
           </p>
         </div>
 
         {/* Right: Focused 3-Tab Studio */}
-        <div className="lg:col-span-6 bg-[#FFFFFF]/95 rounded-3xl border border-[#E8D7C9] p-5 sm:p-7 space-y-5 shadow-[0_14px_42px_rgba(38,27,29,0.05)]">
-          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9]">
+        <div className="lg:col-span-6 bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] p-5 sm:p-7 space-y-5 shadow-[0_14px_42px_rgba(48,44,42,0.05)]">
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7]">
             {[
               { id: 'photo' as const, label: '1. Photo & Design' },
               { id: 'captions' as const, label: '2. AI Captions' },
@@ -1680,8 +1680,8 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                 onClick={() => setActiveTab(t.id)}
                 className={`py-2 px-2 rounded-lg font-ui text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === t.id
-                    ? 'bg-[#572632] text-[#FAF4F0]'
-                    : 'text-[#261B1D]/70 hover:text-[#261B1D]'
+                    ? 'bg-[#4A5F5C] text-[#FAF8F4]'
+                    : 'text-[#6C635E] hover:text-[#302C2A]'
                 }`}
               >
                 {t.label}
@@ -1696,7 +1696,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                 <button
                   type="button"
                   onClick={() => singleFileInputRef.current?.click()}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#572632] hover:bg-[#572632]/90 text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] font-ui text-xs font-semibold cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>
@@ -1712,7 +1712,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                   <button
                     type="button"
                     onClick={() => multiFileInputRef.current?.click()}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#EBC9CD] text-[#572632] font-ui text-xs font-semibold cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#E7DFE9] text-[#5D4F63] font-ui text-xs font-semibold cursor-pointer"
                   >
                     <ImagePlus className="w-3.5 h-3.5" />
                     <span>Upload All ({template.slots.length})</span>
@@ -1722,7 +1722,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
 
               {template.slots.length > 1 && (
                 <div>
-                  <p className="font-ui text-xs font-semibold text-[#261B1D]/75 mb-2">
+                  <p className="font-ui text-xs font-semibold text-[#302C2A]/80 mb-2">
                     Select Photo Slot
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-44 overflow-y-auto pr-1">
@@ -1737,13 +1737,13 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                           onClick={() => setSelectedSlotId(slot.id)}
                           className={`p-2 rounded-xl border text-left flex items-center gap-2.5 cursor-pointer transition-colors ${
                             active
-                              ? 'bg-[#FAF4F0] border-[#572632]'
-                              : 'bg-[#FFFFFF] border-[#E8D7C9] hover:bg-[#FAF4F0]'
+                              ? 'bg-[#DFE7E0]/60 border-[#4A5F5C]'
+                              : 'bg-[#FFFEFA] border-[#DDD5C7] hover:bg-[#F8F6F0]'
                           }`}
                         >
                           {slotState?.isEmpty ? (
-                            <div className="w-9 h-9 rounded-lg bg-[#FAF4F0] border border-dashed border-[#572632]/40 flex items-center justify-center shrink-0">
-                              <ImageOff className="w-3.5 h-3.5 text-[#572632]/60" />
+                            <div className="w-9 h-9 rounded-lg bg-[#F8F6F0] border border-dashed border-[#4A5F5C]/45 flex items-center justify-center shrink-0">
+                              <ImageOff className="w-3.5 h-3.5 text-[#4A5F5C]/70" />
                             </div>
                           ) : (
                             <img
@@ -1753,10 +1753,10 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                             />
                           )}
                           <div className="min-w-0">
-                            <p className="font-ui text-[11px] font-semibold text-[#261B1D] truncate">
+                            <p className="font-ui text-[11px] font-semibold text-[#302C2A] truncate">
                               Photo {idx + 1}
                             </p>
-                            <p className="font-body text-[10px] text-[#261B1D]/60 truncate">
+                            <p className="font-body text-[10px] text-[#6C635E] truncate">
                               {slotState?.isEmpty ? 'Empty slot' : slot.label}
                             </p>
                           </div>
@@ -1768,11 +1768,11 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
               )}
 
               {activeSlotState && (
-                <div className="space-y-4 pt-3 border-t border-[#E8D7C9]">
+                <div className="space-y-4 pt-3 border-t border-[#DDD5C7]">
                   {/* Photo Mood Filter */}
                   <div>
-                    <p className="font-ui text-xs font-semibold text-[#261B1D]/75 mb-2 flex items-center gap-1.5">
-                      <Sliders className="w-3.5 h-3.5 text-[#572632]" />
+                    <p className="font-ui text-xs font-semibold text-[#302C2A]/80 mb-2 flex items-center gap-1.5">
+                      <Sliders className="w-3.5 h-3.5 text-[#4A5F5C]" />
                       <span>Photo Tone</span>
                     </p>
                     <div className="flex flex-wrap gap-1.5">
@@ -1796,8 +1796,8 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                             }
                             className={`px-2.5 py-1.5 rounded-lg font-ui text-[11px] font-semibold cursor-pointer transition-colors ${
                               active
-                                ? 'bg-[#572632] text-[#FAF4F0]'
-                                : 'bg-[#FAF4F0] border border-[#E8D7C9] text-[#261B1D]/80 hover:border-[#C58D98]'
+                                ? 'bg-[#4A5F5C] text-[#FAF8F4]'
+                                : 'bg-[#F8F6F0] border border-[#DDD5C7] text-[#302C2A]/85 hover:border-[#4A5F5C]/45'
                             }`}
                           >
                             {f.label}
@@ -1809,7 +1809,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
 
                   {/* Zoom / Crop */}
                   <label className="block">
-                    <div className="flex justify-between text-xs font-ui text-[#261B1D]/75 mb-1">
+                    <div className="flex justify-between text-xs font-ui text-[#302C2A]/80 mb-1">
                       <span>Zoom & Crop</span>
                       <span className="tabular-nums">
                         {activeSlotState.zoom.toFixed(2)}x
@@ -1834,14 +1834,14 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                           },
                         }));
                       }}
-                      className="w-full accent-[#572632]"
+                      className="w-full accent-[#4A5F5C]"
                     />
                   </label>
 
                   {/* Pan X / Pan Y */}
                   <div className="grid grid-cols-2 gap-4">
                     <label className="block">
-                      <div className="flex justify-between text-xs font-ui text-[#261B1D]/75 mb-1">
+                      <div className="flex justify-between text-xs font-ui text-[#302C2A]/80 mb-1">
                         <span>Move Horizontal</span>
                         <span className="tabular-nums">{activeSlotState.offsetX}px</span>
                       </div>
@@ -1864,12 +1864,12 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                             },
                           }));
                         }}
-                        className="w-full accent-[#572632]"
+                        className="w-full accent-[#4A5F5C]"
                       />
                     </label>
 
                     <label className="block">
-                      <div className="flex justify-between text-xs font-ui text-[#261B1D]/75 mb-1">
+                      <div className="flex justify-between text-xs font-ui text-[#302C2A]/80 mb-1">
                         <span>Move Vertical</span>
                         <span className="tabular-nums">{activeSlotState.offsetY}px</span>
                       </div>
@@ -1892,7 +1892,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                             },
                           }));
                         }}
-                        className="w-full accent-[#572632]"
+                        className="w-full accent-[#4A5F5C]"
                       />
                     </label>
                   </div>
@@ -1913,7 +1913,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                           },
                         }))
                       }
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] font-ui text-xs font-medium text-[#261B1D] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] font-ui text-xs font-medium text-[#302C2A] cursor-pointer hover:bg-[#EFE9DC]/65"
                     >
                       <RotateCw className="w-3.5 h-3.5" />
                       <span>Rotate 90°</span>
@@ -1935,8 +1935,8 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                       }
                       className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border font-ui text-xs font-medium cursor-pointer ${
                         activeSlotState.flipX
-                          ? 'bg-[#EBC9CD] border-[#C58D98] text-[#572632]'
-                          : 'bg-[#FAF4F0] border-[#E8D7C9] text-[#261B1D]'
+                          ? 'bg-[#E7DFE9] border-[#C6B8CD] text-[#5D4F63]'
+                          : 'bg-[#F8F6F0] border-[#DDD5C7] text-[#302C2A]'
                       }`}
                     >
                       <FlipHorizontal className="w-3.5 h-3.5" />
@@ -1946,7 +1946,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                     <button
                       type="button"
                       onClick={handleToggleSlotEmpty}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] font-ui text-xs font-medium text-[#572632] cursor-pointer hover:bg-[#EBC9CD]/35"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] font-ui text-xs font-medium text-[#4A5F5C] cursor-pointer hover:bg-[#EFE9DC]/65"
                     >
                       <ImageOff className="w-3.5 h-3.5" />
                       <span>{activeSlotState.isEmpty ? 'Restore Photo' : 'Remove Photo'}</span>
@@ -1971,7 +1971,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                           },
                         }))
                       }
-                      className="px-3 py-2 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] font-ui text-xs font-medium text-[#261B1D] cursor-pointer"
+                      className="px-3 py-2 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] font-ui text-xs font-medium text-[#302C2A] cursor-pointer hover:bg-[#EFE9DC]/65"
                     >
                       Center & Reset
                     </button>
@@ -1980,23 +1980,23 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
               )}
 
               {/* Frame Paper Background Color & Pattern */}
-              <div className="space-y-2.5 pt-4 border-t border-[#E8D7C9]">
+              <div className="space-y-2.5 pt-4 border-t border-[#DDD5C7]">
                 <div className="flex items-center justify-between">
-                  <p className="font-ui text-xs font-semibold text-[#261B1D]/75 flex items-center gap-1.5">
-                    <Palette className="w-3.5 h-3.5 text-[#572632]" />
+                  <p className="font-ui text-xs font-semibold text-[#302C2A]/80 flex items-center gap-1.5">
+                    <Palette className="w-3.5 h-3.5 text-[#4A5F5C]" />
                     <span>Frame Paper & Pattern</span>
                   </p>
                   <button
                     type="button"
                     onClick={() => setShowBgTools((v) => !v)}
-                    className="font-ui text-[11px] font-semibold text-[#572632] hover:underline cursor-pointer"
+                    className="font-ui text-[11px] font-semibold text-[#4A5F5C] hover:underline cursor-pointer"
                   >
                     {showBgTools ? 'Hide Paper' : 'Customize Paper'}
                   </button>
                 </div>
 
                 {showBgTools && (
-                  <div className="p-3.5 rounded-2xl bg-[#FAF4F0] border border-[#E8D7C9] space-y-3">
+                  <div className="p-3.5 rounded-2xl bg-[#F8F6F0] border border-[#DDD5C7] space-y-3">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {FRAME_BACKGROUND_SWATCHES.map((sw) => (
                         <button
@@ -2012,8 +2012,8 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                           }
                           className={`w-6 h-6 rounded-full border cursor-pointer ${
                             currentState.bgColor === sw.hex
-                              ? 'ring-2 ring-[#572632] ring-offset-1 border-[#261B1D]'
-                              : 'border-[#261B1D]/25'
+                              ? 'ring-2 ring-[#4A5F5C] ring-offset-1 border-[#302C2A]'
+                              : 'border-[#302C2A]/25'
                           }`}
                           style={{ backgroundColor: sw.hex }}
                         />
@@ -2033,8 +2033,8 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                           }
                           className={`px-2 py-1 rounded-lg font-ui text-[10px] font-semibold cursor-pointer transition-colors ${
                             currentState.bgPattern === pat.id
-                              ? 'bg-[#572632] text-[#FAF4F0]'
-                              : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]'
+                              ? 'bg-[#4A5F5C] text-[#FAF8F4]'
+                              : 'bg-[#FFFEFA] border border-[#DDD5C7] text-[#302C2A]'
                           }`}
                         >
                           {pat.label}
@@ -2046,24 +2046,24 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
               </div>
 
               {/* Frame Caption & Typography Controls */}
-              <div className="space-y-3 pt-4 border-t border-[#E8D7C9]">
+              <div className="space-y-3 pt-4 border-t border-[#DDD5C7]">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-ui text-xs font-semibold text-[#261B1D]/75 flex items-center gap-1.5">
-                    <Type className="w-3.5 h-3.5 text-[#572632]" />
+                  <p className="font-ui text-xs font-semibold text-[#302C2A]/80 flex items-center gap-1.5">
+                    <Type className="w-3.5 h-3.5 text-[#4A5F5C]" />
                     <span>Frame Captions & Stickers</span>
                   </p>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setShowTextStyleTools((s) => !s)}
-                      className="font-ui text-[11px] font-semibold text-[#572632] hover:underline cursor-pointer"
+                      className="font-ui text-[11px] font-semibold text-[#4A5F5C] hover:underline cursor-pointer"
                     >
                       {showTextStyleTools ? 'Hide Styles' : 'Text & Stickers'}
                     </button>
                     <button
                       type="button"
                       onClick={handleAddCaptionLine}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#FAF4F0] border border-[#E8D7C9] font-ui text-[11px] font-semibold text-[#261B1D] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F8F6F0] border border-[#DDD5C7] font-ui text-[11px] font-semibold text-[#302C2A] cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
                       <span>Add Text</span>
@@ -2087,10 +2087,10 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                         }));
                       }}
                       aria-label={`Frame label ${idx + 1}`}
-                      className={`flex-1 px-3.5 py-2 rounded-xl bg-[#FAF4F0] border font-body text-sm text-[#261B1D] focus:outline-none focus:ring-2 focus:ring-[#572632]/25 ${
+                      className={`flex-1 px-3.5 py-2 rounded-xl bg-[#F8F6F0] border font-body text-sm text-[#302C2A] focus:outline-none focus:ring-2 focus:ring-[#4A5F5C]/25 ${
                         selectedTextIdx === idx
-                          ? 'border-[#572632]'
-                          : 'border-[#E8D7C9]'
+                          ? 'border-[#4A5F5C]'
+                          : 'border-[#DDD5C7]'
                       }`}
                     />
                     {currentState.texts.length > 1 && (
@@ -2104,7 +2104,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                           }));
                         }}
                         aria-label="Remove caption line"
-                        className="p-2 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] text-[#572632] hover:bg-[#EBC9CD]/40 cursor-pointer"
+                        className="p-2 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] text-[#4A5F5C] hover:bg-[#EFE9DC] cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -2113,9 +2113,9 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                 ))}
 
                 {showTextStyleTools && activeTextItem && (
-                  <div className="p-3.5 rounded-2xl bg-[#FAF4F0] border border-[#E8D7C9] space-y-3">
+                  <div className="p-3.5 rounded-2xl bg-[#F8F6F0] border border-[#DDD5C7] space-y-3">
                     <div>
-                      <p className="font-ui text-[11px] font-semibold text-[#261B1D]/70 mb-1.5">
+                      <p className="font-ui text-[11px] font-semibold text-[#6C635E] mb-1.5">
                         Font Family
                       </p>
                       <div className="grid grid-cols-2 gap-1.5">
@@ -2135,8 +2135,8 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                             }
                             className={`px-2.5 py-1.5 rounded-lg text-xs cursor-pointer transition-colors ${
                               activeTextItem.fontFamily === font.value
-                                ? 'bg-[#572632] text-[#FAF4F0] font-semibold'
-                                : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]'
+                                ? 'bg-[#4A5F5C] text-[#FAF8F4] font-semibold'
+                                : 'bg-[#FFFEFA] border border-[#DDD5C7] text-[#302C2A]'
                             }`}
                           >
                             {font.label}
@@ -2147,7 +2147,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
 
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-ui text-[11px] text-[#261B1D]/70 mr-1">
+                        <span className="font-ui text-[11px] text-[#6C635E] mr-1">
                           Color:
                         </span>
                         {TEXT_COLOR_SWATCHES.map((hex) => (
@@ -2165,8 +2165,8 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                             aria-label={`Set text color ${hex}`}
                             className={`w-5 h-5 rounded-full border cursor-pointer ${
                               activeTextItem.color === hex
-                                ? 'ring-2 ring-[#572632] ring-offset-1 border-[#261B1D]'
-                                : 'border-[#261B1D]/25'
+                                ? 'ring-2 ring-[#4A5F5C] ring-offset-1 border-[#302C2A]'
+                                : 'border-[#302C2A]/25'
                             }`}
                             style={{ backgroundColor: hex }}
                           />
@@ -2196,8 +2196,8 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                               }
                               className={`p-1.5 rounded-lg border cursor-pointer ${
                                 active
-                                  ? 'bg-[#572632] text-[#FAF4F0] border-[#572632]'
-                                  : 'bg-[#FFFFFF] text-[#261B1D] border-[#E8D7C9]'
+                                  ? 'bg-[#4A5F5C] text-[#FAF8F4] border-[#4A5F5C]'
+                                  : 'bg-[#FFFEFA] text-[#302C2A] border-[#DDD5C7]'
                               }`}
                             >
                               <Icon className="w-3.5 h-3.5" />
@@ -2207,7 +2207,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className="font-ui text-[11px] text-[#261B1D]/70">
+                        <span className="font-ui text-[11px] text-[#6C635E]">
                           Size:
                         </span>
                         <input
@@ -2224,14 +2224,14 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                               ),
                             }));
                           }}
-                          className="w-24 accent-[#572632]"
+                          className="w-24 accent-[#4A5F5C]"
                         />
                       </div>
                     </div>
 
                     {/* Add & Remove Stickers */}
-                    <div className="pt-2 border-t border-[#E8D7C9]/70 space-y-2">
-                      <p className="font-ui text-[11px] font-semibold text-[#261B1D]/70">
+                    <div className="pt-2 border-t border-[#DDD5C7]/80 space-y-2">
+                      <p className="font-ui text-[11px] font-semibold text-[#6C635E]">
                         Stickers (drag on canvas to reposition)
                       </p>
                       <div className="flex flex-wrap gap-1.5">
@@ -2240,7 +2240,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                             key={st.id}
                             type="button"
                             onClick={() => handleAddSticker(st.id)}
-                            className="px-2 py-1 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#C58D98] font-ui text-[10px] font-semibold text-[#261B1D] cursor-pointer"
+                            className="px-2 py-1 rounded-lg bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C]/50 font-ui text-[10px] font-semibold text-[#302C2A] cursor-pointer"
                           >
                             + {st.label}
                           </button>
@@ -2259,7 +2259,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                                 type="button"
                                 onClick={() => handleRemoveSticker(st.id)}
                                 title="Click to remove sticker"
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#EBC9CD]/45 text-[#572632] font-ui text-[10px] font-semibold cursor-pointer hover:bg-[#EBC9CD]"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#E7DFE9] text-[#5D4F63] font-ui text-[10px] font-semibold cursor-pointer hover:bg-[#DDD1E0]"
                               >
                                 <span>{label}</span>
                                 <X className="w-2.5 h-2.5" />
@@ -2280,10 +2280,10 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-display text-xl text-[#261B1D]">
+                  <h2 className="font-display text-xl text-[#302C2A]">
                     Captions for this frame
                   </h2>
-                  <p className="font-body text-xs text-[#261B1D]/65">
+                  <p className="font-body text-xs text-[#6C635E]">
                     Auto-written from the {template.categories[0]} aesthetic—apply, bookmark, or copy.
                   </p>
                 </div>
@@ -2291,7 +2291,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                   type="button"
                   disabled={assistLoading}
                   onClick={loadCaptionsAndSongs}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] hover:border-[#C58D98] font-ui text-xs font-semibold text-[#572632] cursor-pointer shrink-0 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] hover:border-[#4A5F5C]/50 font-ui text-xs font-semibold text-[#4A5F5C] cursor-pointer shrink-0 disabled:opacity-50"
                 >
                   <RefreshCw
                     className={`w-3.5 h-3.5 ${assistLoading ? 'animate-spin' : ''}`}
@@ -2302,23 +2302,23 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
 
               {assistLoading && !storyAssist && (
                 <div className="py-10 flex flex-col items-center justify-center gap-2 text-center">
-                  <Loader2 className="w-5 h-5 animate-spin text-[#572632]" />
-                  <p className="font-body text-xs text-[#261B1D]/70">
+                  <Loader2 className="w-5 h-5 animate-spin text-[#4A5F5C]" />
+                  <p className="font-body text-xs text-[#6C635E]">
                     Writing 7 caption styles for your frame...
                   </p>
                 </div>
               )}
 
               {assistError && (
-                <div className="p-4 rounded-2xl bg-[#EBC9CD]/40 border border-[#572632]/20 space-y-2.5">
-                  <div className="flex items-start gap-2 text-xs font-body text-[#261B1D]">
-                    <AlertCircle className="w-4 h-4 text-[#572632] shrink-0 mt-0.5" />
+                <div className="p-4 rounded-2xl bg-[#E7DFE9]/50 border border-[#C6B8CD] space-y-2.5">
+                  <div className="flex items-start gap-2 text-xs font-body text-[#302C2A]">
+                    <AlertCircle className="w-4 h-4 text-[#5D4F63] shrink-0 mt-0.5" />
                     <span>{assistError}</span>
                   </div>
                   <button
                     type="button"
                     onClick={loadCaptionsAndSongs}
-                    className="px-3 py-1.5 rounded-lg bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[#4A5F5C] text-[#FAF8F4] font-ui text-xs font-semibold cursor-pointer"
                   >
                     Try Again
                   </button>
@@ -2336,8 +2336,8 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                         key={idx}
                         className={`p-3.5 rounded-2xl border flex items-start justify-between gap-3 transition-colors ${
                           isSelected
-                            ? 'bg-[#EBC9CD]/30 border-[#572632]'
-                            : 'bg-[#FAF4F0]/75 border-[#E8D7C9]'
+                            ? 'bg-[#DFE7E0]/45 border-[#4A5F5C]'
+                            : 'bg-[#F8F6F0] border-[#DDD5C7]'
                         }`}
                       >
                         <button
@@ -2345,10 +2345,10 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                           onClick={() => setSelectedCaption(cap.text)}
                           className="text-left flex-1 cursor-pointer"
                         >
-                          <p className="font-ui text-[10px] font-semibold tracking-wider uppercase text-[#572632]">
+                          <p className="font-ui text-[10px] font-semibold tracking-wider uppercase text-[#5D4F63]">
                             {cap.style}
                           </p>
-                          <p className="font-decorative italic text-lg text-[#261B1D] mt-0.5 leading-snug">
+                          <p className="font-decorative italic text-lg text-[#302C2A] mt-0.5 leading-snug">
                             “{cap.text}”
                           </p>
                         </button>
@@ -2364,7 +2364,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                                 ),
                               }));
                             }}
-                            className="px-2.5 py-1 rounded-lg bg-[#572632] text-[#FAF4F0] font-ui text-[10px] font-semibold cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-[#4A5F5C] text-[#FAF8F4] font-ui text-[10px] font-semibold cursor-pointer"
                           >
                             Use on Frame
                           </button>
@@ -2377,11 +2377,11 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                                 setTimeout(() => setCopiedCaption(null), 1500);
                               }}
                               aria-label={`Copy ${cap.style} caption`}
-                              className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#572632]/40 font-ui text-[10px] font-semibold text-[#261B1D] cursor-pointer"
+                              className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C]/45 font-ui text-[10px] font-semibold text-[#302C2A] cursor-pointer"
                             >
                               {isCopied ? (
                                 <>
-                                  <Check className="w-3 h-3 text-[#572632]" />
+                                  <Check className="w-3 h-3 text-[#4A5F5C]" />
                                   <span>Copied</span>
                                 </>
                               ) : (
@@ -2403,13 +2403,13 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                                 aria-label="Bookmark caption"
                                 className={`p-1 rounded-lg border cursor-pointer ${
                                   isBookmarked
-                                    ? 'bg-[#EBC9CD] border-[#572632] text-[#572632]'
-                                    : 'bg-[#FFFFFF] border-[#E8D7C9] text-[#261B1D]/70 hover:border-[#572632]/40'
+                                    ? 'bg-[#E7DFE9] border-[#5D4F63]/50 text-[#5D4F63]'
+                                    : 'bg-[#FFFEFA] border-[#DDD5C7] text-[#6C635E] hover:border-[#4A5F5C]/45'
                                 }`}
                               >
                                 <Bookmark
                                   className={`w-3 h-3 ${
-                                    isBookmarked ? 'fill-[#572632]' : ''
+                                    isBookmarked ? 'fill-[#5D4F63]' : ''
                                   }`}
                                 />
                               </button>
@@ -2429,10 +2429,10 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-display text-xl text-[#261B1D]">
+                  <h2 className="font-display text-xl text-[#302C2A]">
                     Soundtrack Pairings
                   </h2>
-                  <p className="font-body text-xs text-[#261B1D]/65">
+                  <p className="font-body text-xs text-[#6C635E]">
                     Curated Indian & international songs matching this frame’s mood.
                   </p>
                 </div>
@@ -2440,7 +2440,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                   type="button"
                   disabled={assistLoading}
                   onClick={loadCaptionsAndSongs}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] hover:border-[#C58D98] font-ui text-xs font-semibold text-[#572632] cursor-pointer shrink-0 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] hover:border-[#4A5F5C]/50 font-ui text-xs font-semibold text-[#4A5F5C] cursor-pointer shrink-0 disabled:opacity-50"
                 >
                   <RefreshCw
                     className={`w-3.5 h-3.5 ${assistLoading ? 'animate-spin' : ''}`}
@@ -2451,23 +2451,23 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
 
               {assistLoading && !storyAssist && (
                 <div className="py-10 flex flex-col items-center justify-center gap-2 text-center">
-                  <Loader2 className="w-5 h-5 animate-spin text-[#572632]" />
-                  <p className="font-body text-xs text-[#261B1D]/70">
+                  <Loader2 className="w-5 h-5 animate-spin text-[#4A5F5C]" />
+                  <p className="font-body text-xs text-[#6C635E]">
                     Matching Indian & international tracks...
                   </p>
                 </div>
               )}
 
               {assistError && (
-                <div className="p-4 rounded-2xl bg-[#EBC9CD]/40 border border-[#572632]/20 space-y-2.5">
-                  <div className="flex items-start gap-2 text-xs font-body text-[#261B1D]">
-                    <AlertCircle className="w-4 h-4 text-[#572632] shrink-0 mt-0.5" />
+                <div className="p-4 rounded-2xl bg-[#E7DFE9]/50 border border-[#C6B8CD] space-y-2.5">
+                  <div className="flex items-start gap-2 text-xs font-body text-[#302C2A]">
+                    <AlertCircle className="w-4 h-4 text-[#5D4F63] shrink-0 mt-0.5" />
                     <span>{assistError}</span>
                   </div>
                   <button
                     type="button"
                     onClick={loadCaptionsAndSongs}
-                    className="px-3 py-1.5 rounded-lg bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[#4A5F5C] text-[#FAF8F4] font-ui text-xs font-semibold cursor-pointer"
                   >
                     Try Again
                   </button>
@@ -2483,8 +2483,8 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                         key={idx}
                         className={`p-3.5 rounded-2xl border transition-colors ${
                           active
-                            ? 'bg-[#EBC9CD]/30 border-[#572632]'
-                            : 'bg-[#FAF4F0]/75 border-[#E8D7C9]'
+                            ? 'bg-[#E7DFE9]/50 border-[#5D4F63]/60'
+                            : 'bg-[#F8F6F0] border-[#DDD5C7]'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">
@@ -2510,13 +2510,13 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                             }}
                             className="text-left flex-1 cursor-pointer min-w-0"
                           >
-                            <p className="font-ui text-[10px] font-semibold tracking-wider uppercase text-[#572632]">
+                            <p className="font-ui text-[10px] font-semibold tracking-wider uppercase text-[#5D4F63]">
                               {song.origin} · {song.mood}
                             </p>
-                            <p className="font-display text-base text-[#261B1D] mt-0.5 truncate">
+                            <p className="font-display text-base text-[#302C2A] mt-0.5 truncate">
                               {song.title}
                             </p>
-                            <p className="font-body text-xs text-[#261B1D]/70 truncate">
+                            <p className="font-body text-xs text-[#6C635E] truncate">
                               {song.artist}
                             </p>
                           </button>
@@ -2526,19 +2526,19 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                               href={song.spotifyUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#572632]/45 font-ui text-[11px] font-semibold text-[#261B1D]"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C]/50 font-ui text-[11px] font-semibold text-[#302C2A]"
                             >
                               <span>Spotify</span>
-                              <ExternalLink className="w-3 h-3 text-[#572632]" />
+                              <ExternalLink className="w-3 h-3 text-[#4A5F5C]" />
                             </a>
                             <a
                               href={song.youtubeMusicUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#572632]/45 font-ui text-[11px] font-semibold text-[#261B1D]"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C]/50 font-ui text-[11px] font-semibold text-[#302C2A]"
                             >
                               <span>YT Music</span>
-                              <ExternalLink className="w-3 h-3 text-[#572632]" />
+                              <ExternalLink className="w-3 h-3 text-[#4A5F5C]" />
                             </a>
                           </div>
                         </div>
@@ -2555,32 +2555,32 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
       {/* Live Preview Modal */}
       {previewUrl && (
         <div
-          className="fixed inset-0 z-50 bg-[#261B1D]/70 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#302C2A]/65 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setPreviewUrl(null)}
         >
           <div
-            className="bg-[#FAF4F0] rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-[#E8D7C9]"
+            className="bg-[#F8F6F0] rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-[#DDD5C7]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
               <div>
-                <p className="font-ui text-[11px] text-[#572632]">Live Frame Preview</p>
-                <h3 className="font-display text-xl text-[#261B1D]">{template.name}</h3>
+                <p className="font-ui text-[11px] text-[#5D4F63] font-semibold">Live Frame Preview</p>
+                <h3 className="font-display text-xl text-[#302C2A]">{template.name}</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewUrl(null)}
                 aria-label="Close live preview"
-                className="w-8 h-8 rounded-full bg-[#FFFFFF] border border-[#E8D7C9] flex items-center justify-center text-[#261B1D] cursor-pointer"
+                className="w-8 h-8 rounded-full bg-[#FFFEFA] border border-[#DDD5C7] flex items-center justify-center text-[#302C2A] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="mx-auto w-full max-w-[300px] rounded-2xl bg-[#EBC9CD]/35 p-4 flex flex-col gap-3 border border-[#E8D7C9]">
+            <div className="mx-auto w-full max-w-[300px] rounded-2xl bg-[#EFE9DC]/65 p-4 flex flex-col gap-3 border border-[#DDD5C7]">
               {selectedSong && (
-                <div className="bg-[#FFFFFF]/90 rounded-xl px-3 py-2 flex items-center gap-2 text-[#261B1D] shadow-xs">
-                  <Music className="w-3.5 h-3.5 text-[#572632] shrink-0" />
+                <div className="bg-[#FFFEFA] rounded-xl px-3 py-2 flex items-center gap-2 text-[#302C2A] shadow-xs">
+                  <Music className="w-3.5 h-3.5 text-[#5D4F63] shrink-0" />
                   <p className="font-ui text-[11px] font-semibold truncate">
                     {selectedSong.title} · {selectedSong.artist}
                   </p>
@@ -2594,7 +2594,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
               />
 
               {selectedCaption && (
-                <p className="font-decorative italic text-base text-center text-[#261B1D] line-clamp-2">
+                <p className="font-decorative italic text-base text-center text-[#302C2A] line-clamp-2">
                   “{selectedCaption}”
                 </p>
               )}
@@ -2607,7 +2607,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
                   handleSaveCreation();
                   setPreviewUrl(null);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#EBC9CD] text-[#572632] font-ui text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#E7DFE9] text-[#5D4F63] font-ui text-xs font-semibold cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Save</span>
@@ -2615,7 +2615,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
               <button
                 type="button"
                 onClick={() => handleExport('png')}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#4A5F5C] text-[#FAF8F4] font-ui text-xs font-semibold cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>PNG</span>
@@ -2623,7 +2623,7 @@ export const FabricFrameEditor: React.FC<FabricFrameEditorProps> = ({
               <button
                 type="button"
                 onClick={() => handleExport('jpeg')}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] font-ui text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] text-[#302C2A] font-ui text-xs font-semibold cursor-pointer"
               >
                 <span>JPG</span>
               </button>

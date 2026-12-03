@@ -68,24 +68,30 @@ export function useTouchRipple(disabled?: boolean) {
   };
 }
 
+export type RippleTone = 'rose' | 'sage' | 'lavender' | 'light' | 'dark';
+
 interface RippleLayerProps {
   ripples: TouchRippleItem[];
   onComplete: (id: number) => void;
-  tone?: 'rose' | 'light' | 'dark';
+  tone?: RippleTone;
 }
 
 export const RippleLayer: React.FC<RippleLayerProps> = ({
   ripples,
   onComplete,
-  tone = 'rose',
+  tone = 'sage',
 }) => {
   if (ripples.length === 0) return null;
 
   const color =
     tone === 'light'
-      ? 'rgba(250, 244, 240, 0.34)'
+      ? 'rgba(250, 248, 244, 0.36)'
       : tone === 'dark'
-      ? 'rgba(87, 38, 50, 0.18)'
+      ? 'rgba(74, 95, 92, 0.2)'
+      : tone === 'lavender'
+      ? 'rgba(198, 184, 205, 0.42)'
+      : tone === 'sage'
+      ? 'rgba(168, 185, 171, 0.36)'
       : 'rgba(197, 141, 152, 0.36)';
 
   return (
@@ -118,7 +124,7 @@ export const RippleLayer: React.FC<RippleLayerProps> = ({
 
 interface TactileButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'> {
   children?: React.ReactNode;
-  rippleTone?: 'rose' | 'light' | 'dark';
+  rippleTone?: RippleTone;
   tapScale?: number;
   hoverScale?: number;
   disableRipple?: boolean;
@@ -130,7 +136,7 @@ interface TactileButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'>
 export const TactileButton: React.FC<TactileButtonProps> = ({
   children,
   className = '',
-  rippleTone = 'rose',
+  rippleTone = 'sage',
   tapScale = 0.955,
   hoverScale,
   disableRipple = false,

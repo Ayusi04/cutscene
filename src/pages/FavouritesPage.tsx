@@ -93,21 +93,21 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
   };
 
   return (
-    <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-8 pt-8 pb-24 md:pb-16">
-      <div className="pb-6 border-b border-[#E8D7C9] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 pt-8 pb-24 md:pb-16">
+      <div className="pb-6 border-b border-[#DDD5C7] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="font-decorative italic text-lg text-[#572632] mb-1">
+          <p className="font-decorative italic text-lg text-[#4A5F5C] mb-1">
             Personal Studio Library
           </p>
-          <h1 className="font-display text-3xl sm:text-5xl text-[#261B1D]">
-            Saved & Drafts
+          <h1 className="font-display text-3xl sm:text-5xl text-[#302C2A]">
+            Saved &amp; Drafts
           </h1>
-          <p className="font-body text-sm sm:text-base text-[#261B1D]/70 mt-2">
+          <p className="font-body text-sm sm:text-base text-[#6C635E] mt-2">
             Your favourite frames, custom collections, unfinished drafts, and bookmarked captions.
           </p>
         </div>
 
-        <span className="font-ui text-xs text-[#261B1D]/65 tabular-nums">
+        <span className="font-ui text-xs text-[#6C635E] tabular-nums">
           {savedFrames.length} saved · {collections.length} collections · {drafts.length} drafts
         </span>
       </div>
@@ -128,19 +128,19 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
               key={t.id}
               type="button"
               tapScale={0.95}
-              rippleTone={active ? 'light' : 'rose'}
+              rippleTone={active ? 'light' : 'sage'}
               onClick={() => setActiveTab(t.id)}
               className={`relative px-3.5 py-2 rounded-xl font-ui text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 active
-                  ? 'text-[#FAF4F0]'
-                  : 'bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D]/80 hover:border-[#C58D98]'
+                  ? 'text-[#FAF8F4]'
+                  : 'bg-[#FFFEFA] border border-[#DDD5C7] text-[#6C635E] hover:border-[#A8B9AB] hover:text-[#302C2A]'
               }`}
             >
               {active && (
                 <motion.span
                   layoutId="favourites-tab-highlight"
                   transition={SLIDE_INDICATOR_SPRING}
-                  className="absolute inset-0 rounded-xl bg-[#572632] shadow-xs"
+                  className="absolute inset-0 rounded-xl bg-[#4A5F5C] shadow-xs"
                 />
               )}
               <span className="relative z-[1] inline-flex items-center gap-1.5">
@@ -195,12 +195,12 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
               value={newColName}
               onChange={(e) => setNewColName(e.target.value)}
               placeholder="New moodboard collection name..."
-              className="flex-1 h-10 px-3.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] font-body text-sm text-[#261B1D] focus:outline-none focus:ring-2 focus:ring-[#572632]/25"
+              className="flex-1 h-10 px-3.5 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] font-body text-sm text-[#302C2A] focus:outline-none focus:ring-2 focus:ring-[#4A5F5C]/25"
             />
             <TactileButton
               type="submit"
               rippleTone="light"
-              className="h-10 px-4 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              className="h-10 px-4 rounded-xl bg-[#4A5F5C] text-[#FAF8F4] font-ui text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Create Collection</span>
@@ -224,31 +224,31 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
                 return (
                   <div
                     key={col.id}
-                    className="bg-[#FFFFFF] rounded-3xl border border-[#E8D7C9] p-5 sm:p-6 space-y-4"
+                    className="bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] p-5 sm:p-6 space-y-4"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <h2 className="font-display text-2xl text-[#261B1D]">
+                        <h2 className="font-display text-2xl text-[#302C2A]">
                           {col.name}
                         </h2>
-                        <p className="font-ui text-xs text-[#261B1D]/60">
+                        <p className="font-ui text-xs text-[#6C635E]">
                           {items.length} {items.length === 1 ? 'frame' : 'frames'}
                         </p>
                       </div>
                       <TactileButton
                         type="button"
                         tapScale={0.9}
-                        rippleTone="dark"
+                        rippleTone="lavender"
                         onClick={() => onDeleteCollection(col.id)}
                         aria-label={`Delete collection ${col.name}`}
-                        className="p-2 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] text-[#572632] hover:bg-[#EBC9CD]/40 cursor-pointer"
+                        className="p-2 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] text-[#5D4F63] hover:bg-[#E7DFE9] cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </TactileButton>
                     </div>
 
                     {items.length === 0 ? (
-                      <p className="font-body text-xs text-[#261B1D]/60 py-2">
+                      <p className="font-body text-xs text-[#6C635E] py-2">
                         Open any frame preview and click “Add to Collection” to pin designs here.
                       </p>
                     ) : (
@@ -295,20 +295,20 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
               {drafts.map((draft) => (
                 <div
                   key={draft.id}
-                  className="bg-[#FFFFFF] rounded-2xl border border-[#E8D7C9] p-3.5 flex flex-col justify-between gap-3"
+                  className="bg-[#FFFEFA] rounded-2xl border border-[#DDD5C7] p-3.5 flex flex-col justify-between gap-3"
                 >
                   <div>
-                    <div className="aspect-[4/5] rounded-xl overflow-hidden bg-[#FAF4F0] mb-3">
+                    <div className="aspect-[4/5] rounded-xl overflow-hidden bg-[#F8F6F0] mb-3">
                       <img
                         src={draft.previewThumb}
                         alt={draft.templateName}
                         className="w-full h-full object-contain"
                       />
                     </div>
-                    <p className="font-ui text-[10px] text-[#572632]">
+                    <p className="font-ui text-[10px] text-[#4A5F5C]">
                       {draft.category} · Updated {draft.updatedAt}
                     </p>
-                    <h3 className="font-display text-base text-[#261B1D] truncate mt-0.5">
+                    <h3 className="font-display text-base text-[#302C2A] truncate mt-0.5">
                       {draft.templateName}
                     </h3>
                   </div>
@@ -318,17 +318,17 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
                       type="button"
                       rippleTone="light"
                       onClick={() => onResumeDraft(draft)}
-                      className="flex-1 py-2 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
+                      className="flex-1 py-2 rounded-xl bg-[#4A5F5C] text-[#FAF8F4] font-ui text-xs font-semibold cursor-pointer"
                     >
                       Resume Edit
                     </TactileButton>
                     <TactileButton
                       type="button"
                       tapScale={0.9}
-                      rippleTone="dark"
+                      rippleTone="lavender"
                       onClick={() => onDeleteDraft(draft.id)}
                       aria-label="Delete draft"
-                      className="p-2 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] text-[#572632] cursor-pointer"
+                      className="p-2 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] text-[#5D4F63] cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </TactileButton>
@@ -389,36 +389,36 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
                 return (
                   <div
                     key={cap.id}
-                    className="bg-[#FFFFFF] rounded-2xl border border-[#E8D7C9] p-4 flex flex-col justify-between gap-3"
+                    className="bg-[#FFFEFA] rounded-2xl border border-[#DDD5C7] p-4 flex flex-col justify-between gap-3"
                   >
                     <div>
-                      <p className="font-ui text-[10px] uppercase tracking-wider text-[#572632]/75">
+                      <p className="font-ui text-[10px] uppercase tracking-wider text-[#4A5F5C]">
                         {cap.theme || 'Saved Line'} · {cap.savedAt}
                       </p>
-                      <p className="font-decorative italic text-xl text-[#261B1D] mt-1 leading-snug">
+                      <p className="font-decorative italic text-xl text-[#302C2A] mt-1 leading-snug">
                         “{cap.text}”
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2 pt-2 border-t border-[#E8D7C9]/70">
+                    <div className="flex items-center gap-2 pt-2 border-t border-[#DDD5C7]/70">
                       <TactileButton
                         type="button"
                         rippleTone="light"
                         onClick={() => onMatchCaption(cap.text)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#4A5F5C] text-[#FAF8F4] font-ui text-xs font-semibold cursor-pointer"
                       >
                         <Wand2 className="w-3 h-3" />
                         <span>Find Frame</span>
                       </TactileButton>
                       <TactileButton
                         type="button"
-                        rippleTone="rose"
+                        rippleTone="sage"
                         onClick={() => {
                           navigator.clipboard?.writeText(cap.text);
                           setCopiedId(cap.id);
                           setTimeout(() => setCopiedId(null), 1500);
                         }}
-                        className="px-3 py-2 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] font-ui text-xs font-semibold text-[#261B1D] inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-2 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] font-ui text-xs font-semibold text-[#302C2A] inline-flex items-center gap-1 cursor-pointer"
                       >
                         {isCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                         <span>{isCopied ? 'Copied' : 'Copy'}</span>
@@ -426,10 +426,10 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
                       <TactileButton
                         type="button"
                         tapScale={0.9}
-                        rippleTone="dark"
+                        rippleTone="lavender"
                         onClick={() => onDeleteSavedCaption(cap.id)}
                         aria-label="Delete saved caption"
-                        className="p-2 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] text-[#572632] cursor-pointer"
+                        className="p-2 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] text-[#5D4F63] cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </TactileButton>
@@ -460,15 +460,15 @@ const EmptyBox: React.FC<EmptyBoxProps> = ({
   ctaLabel,
   onAction,
 }) => (
-  <div className="bg-[#FFFFFF] rounded-3xl border border-[#E8D7C9] p-12 text-center max-w-xl mx-auto">
-    <Icon className="w-8 h-8 text-[#C58D98] mx-auto mb-3" />
-    <h2 className="font-display text-2xl text-[#261B1D] mb-2">{title}</h2>
-    <p className="font-body text-sm text-[#261B1D]/65 mb-6">{body}</p>
+  <div className="bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] p-12 text-center max-w-xl mx-auto">
+    <Icon className="w-8 h-8 text-[#A8B9AB] mx-auto mb-3" />
+    <h2 className="font-display text-2xl text-[#302C2A] mb-2">{title}</h2>
+    <p className="font-body text-sm text-[#6C635E] mb-6">{body}</p>
     <TactileButton
       type="button"
       rippleTone="light"
       onClick={onAction}
-      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#572632] text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
+      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A5F5C] text-[#FAF8F4] font-ui text-xs font-semibold cursor-pointer"
     >
       <Sparkles className="w-3.5 h-3.5" />
       <span>{ctaLabel}</span>

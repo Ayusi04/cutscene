@@ -33,13 +33,11 @@ interface NavbarProps {
   creationsCount: number;
 }
 
-const DESKTOP_LINKS: { key: NavLinkKey; page: NavPage; label: string }[] = [
+const DESKTOP_CENTER_LINKS: { key: NavLinkKey; page: NavPage; label: string }[] = [
   { key: 'home', page: 'explore', label: 'Home' },
   { key: 'discover', page: 'explore', label: 'Discover' },
   { key: 'categories', page: 'categories', label: 'Categories' },
   { key: 'creations', page: 'creations', label: 'My Creations' },
-  { key: 'favourites', page: 'favourites', label: 'Favourites' },
-  { key: 'profile', page: 'profile', label: 'Profile' },
 ];
 
 const MOBILE_LINKS: {
@@ -66,7 +64,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
+    const onScroll = () => setScrolled(window.scrollY > 32);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -98,54 +96,50 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      {/* Desktop Minimal Translucent Ivory Editorial Navigation */}
+      {/* Desktop Minimal Warm Cream Editorial Navigation */}
       <header className="sticky top-3 z-40 hidden md:block px-6 pointer-events-none">
         <div
-          className={`max-w-[1280px] mx-auto h-14 px-6 rounded-2xl backdrop-blur-xl flex items-center justify-between gap-8 pointer-events-auto transition-all duration-300 ${
+          className={`max-w-[1280px] mx-auto h-14 px-6 rounded-2xl backdrop-blur-xl flex items-center justify-between gap-6 pointer-events-auto transition-all duration-300 ${
             scrolled
-              ? 'bg-[#FAF4F0]/92 border border-[#E8D7C9] shadow-[0_12px_36px_rgba(38,27,29,0.08)]'
-              : 'bg-[#FAF4F0]/72 border border-[#E8D7C9]/65 shadow-[0_8px_28px_rgba(38,27,29,0.04)]'
+              ? 'bg-[#FFFEFA]/94 border border-[#DDD5C7] shadow-[0_10px_30px_rgba(48,44,42,0.07)]'
+              : 'bg-[#FFFEFA]/78 border border-[#DDD5C7]/75 shadow-[0_6px_20px_rgba(48,44,42,0.035)]'
           }`}
         >
-          {/* Zone 1: Single-element Brand Wordmark */}
+          {/* Zone 1: Brand Wordmark */}
           <TactileButton
             type="button"
             tapScale={0.95}
-            rippleTone="rose"
+            rippleTone="lavender"
             onClick={() => handleNavClick('home', 'explore')}
-            className="font-display text-2xl font-semibold tracking-[0.06em] text-[#261B1D] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#572632]/40 rounded px-1.5 py-0.5"
+            className="font-display text-2xl font-semibold tracking-[0.06em] text-[#302C2A] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A5F5C]/40 rounded px-1.5 py-0.5"
           >
             CUTSCENE
           </TactileButton>
 
-          {/* Zone 2: Clean Editorial Links */}
+          {/* Zone 2: Clean Center Links */}
           <nav
             aria-label="Main navigation"
-            className="flex items-center gap-5 lg:gap-7"
+            className="flex items-center gap-6 lg:gap-8"
           >
-            {DESKTOP_LINKS.map((link) => {
+            {DESKTOP_CENTER_LINKS.map((link) => {
               const isActive = resolvedActiveKey === link.key;
               const badgeCount =
-                link.key === 'favourites'
-                  ? favouritesCount
-                  : link.key === 'creations'
-                  ? creationsCount
-                  : 0;
+                link.key === 'creations' ? creationsCount : 0;
               return (
                 <motion.button
                   key={link.key}
                   type="button"
                   whileTap={{ scale: 0.94, transition: TACTILE_SPRING }}
                   onClick={() => handleNavClick(link.key, link.page)}
-                  className={`relative font-ui text-[13px] tracking-wide whitespace-nowrap shrink-0 py-1.5 transition-colors duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#572632]/35 rounded inline-flex items-center gap-1 ${
+                  className={`relative font-ui text-[13px] tracking-wide whitespace-nowrap shrink-0 py-1.5 transition-colors duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A5F5C]/35 rounded inline-flex items-center gap-1 ${
                     isActive
-                      ? 'text-[#572632] font-semibold'
-                      : 'text-[#261B1D]/72 hover:text-[#261B1D] font-medium'
+                      ? 'text-[#4A5F5C] font-semibold'
+                      : 'text-[#302C2A]/72 hover:text-[#302C2A] font-medium'
                   }`}
                 >
                   <span>{link.label}</span>
                   {badgeCount > 0 && (
-                    <span className="text-[11px] opacity-60 tabular-nums">
+                    <span className="text-[11px] opacity-65 tabular-nums">
                       ({badgeCount})
                     </span>
                   )}
@@ -153,7 +147,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <motion.span
                       layoutId="nav-active-underline"
                       transition={SLIDE_INDICATOR_SPRING}
-                      className="absolute left-0 right-0 -bottom-[2px] h-[2px] bg-[#572632] rounded-full"
+                      className="absolute left-0 right-0 -bottom-[2px] h-[2px] bg-[#4A5F5C] rounded-full"
                     />
                   )}
                 </motion.button>
@@ -161,32 +155,60 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </nav>
 
-          {/* Zone 3: 1 Primary Search Action */}
-          <div className="flex items-center shrink-0">
+          {/* Zone 3: Search & Profile Actions */}
+          <div className="flex items-center gap-2.5 shrink-0">
             <TactileButton
               type="button"
               tapScale={0.94}
-              hoverScale={1.03}
-              rippleTone="rose"
+              hoverScale={1.02}
+              rippleTone="sage"
               onClick={onOpenSearch}
               aria-label="Search frames"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FFFFFF]/90 border border-[#E8D7C9] text-[#261B1D]/85 hover:text-[#261B1D] hover:border-[#C58D98] font-ui text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 h-9 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] text-[#302C2A]/85 hover:text-[#302C2A] hover:border-[#A8B9AB] font-ui text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
-              <Search className="w-3.5 h-3.5 text-[#572632]" />
+              <Search className="w-3.5 h-3.5 text-[#4A5F5C]" />
               <span>Search</span>
+            </TactileButton>
+
+            <TactileButton
+              type="button"
+              tapScale={0.94}
+              hoverScale={1.02}
+              rippleTone={resolvedActiveKey === 'profile' ? 'light' : 'lavender'}
+              onClick={() => handleNavClick('profile', 'profile')}
+              aria-label="Open studio profile"
+              className={`inline-flex items-center gap-1.5 px-3 h-9 rounded-xl border font-ui text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                resolvedActiveKey === 'profile' || resolvedActiveKey === 'favourites'
+                  ? 'bg-[#4A5F5C] border-[#4A5F5C] text-[#FAF8F4]'
+                  : 'bg-[#FFFEFA] border-[#DDD5C7] text-[#302C2A] hover:border-[#A8B9AB] hover:bg-[#F8F6F0]'
+              }`}
+            >
+              <User className="w-3.5 h-3.5" />
+              <span>Profile</span>
+              {favouritesCount > 0 && (
+                <span
+                  className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded-md ${
+                    resolvedActiveKey === 'profile' || resolvedActiveKey === 'favourites'
+                      ? 'bg-[#FAF8F4]/18 text-[#FAF8F4]'
+                      : 'bg-[#E7DFE9] text-[#5D4F63]'
+                  }`}
+                >
+                  {favouritesCount}
+                </span>
+              )}
             </TactileButton>
           </div>
         </div>
       </header>
 
-      {/* Mobile Non-Sticky Top Brand Strip */}
-      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-[#FAF4F0]/90 backdrop-blur-md border-b border-[#E8D7C9]">
+      {/* Mobile Compact Top Bar */}
+      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-[#FFFEFA]/92 backdrop-blur-md border-b border-[#DDD5C7]">
         <TactileButton
           type="button"
           tapScale={0.95}
-          rippleTone="rose"
+          rippleTone="lavender"
           onClick={() => handleNavClick('home', 'explore')}
-          className="font-display text-xl font-semibold tracking-[0.06em] text-[#261B1D] whitespace-nowrap rounded px-1"
+          className="font-display text-xl font-semibold tracking-[0.06em] text-[#302C2A] whitespace-nowrap rounded px-1"
         >
           CUTSCENE
         </TactileButton>
@@ -195,25 +217,25 @@ export const Navbar: React.FC<NavbarProps> = ({
           <TactileButton
             type="button"
             tapScale={0.93}
-            rippleTone="rose"
+            rippleTone="sage"
             onClick={onOpenSearch}
             aria-label="Search frames"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9] text-[#261B1D] font-ui text-xs font-medium cursor-pointer min-h-[36px]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] text-[#302C2A] font-ui text-xs font-medium cursor-pointer min-h-[36px]"
           >
-            <Search className="w-3.5 h-3.5 text-[#572632]" />
+            <Search className="w-3.5 h-3.5 text-[#4A5F5C]" />
             <span>Search</span>
           </TactileButton>
 
           <TactileButton
             type="button"
             tapScale={0.9}
-            rippleTone={resolvedActiveKey === 'profile' ? 'light' : 'dark'}
+            rippleTone={resolvedActiveKey === 'profile' ? 'light' : 'lavender'}
             onClick={() => handleNavClick('profile', 'profile')}
             aria-label="Open studio profile"
             className={`w-9 h-9 rounded-xl border flex items-center justify-center cursor-pointer transition-colors ${
               resolvedActiveKey === 'profile'
-                ? 'bg-[#572632] border-[#572632] text-[#FAF4F0]'
-                : 'bg-[#FFFFFF] border-[#E8D7C9] text-[#572632]'
+                ? 'bg-[#4A5F5C] border-[#4A5F5C] text-[#FAF8F4]'
+                : 'bg-[#FFFEFA] border-[#DDD5C7] text-[#4A5F5C]'
             }`}
           >
             <User className="w-4 h-4" />
@@ -224,7 +246,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Mobile Compact Bottom Navigation Bar with Sliding Highlight */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-2.5 left-3 right-3 z-50 h-14 rounded-2xl bg-[#FAF4F0]/95 backdrop-blur-xl border border-[#E8D7C9] shadow-[0_10px_30px_rgba(38,27,29,0.14)] px-1.5 flex items-center justify-around"
+        className="md:hidden fixed bottom-2.5 left-3 right-3 z-50 h-14 rounded-2xl bg-[#FFFEFA]/95 backdrop-blur-xl border border-[#DDD5C7] shadow-[0_10px_28px_rgba(48,44,42,0.12)] px-1.5 flex items-center justify-around"
       >
         {MOBILE_LINKS.map((item) => {
           const Icon = item.icon;
@@ -234,17 +256,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               key={item.key}
               type="button"
               tapScale={0.9}
-              rippleTone="dark"
+              rippleTone="sage"
               onClick={() => handleNavClick(item.key, item.page)}
               className={`relative flex flex-col items-center justify-center min-w-[52px] min-h-[44px] px-2.5 rounded-xl transition-colors ${
-                isActive ? 'text-[#572632]' : 'text-[#261B1D]/55'
+                isActive ? 'text-[#4A5F5C]' : 'text-[#302C2A]/55'
               }`}
             >
               {isActive && (
                 <motion.span
                   layoutId="mobile-nav-active-pill"
                   transition={SLIDE_INDICATOR_SPRING}
-                  className="absolute inset-0 rounded-xl bg-[#EBC9CD]/45"
+                  className="absolute inset-0 rounded-xl bg-[#E7DFE9]/70"
                 />
               )}
               <Icon className="relative z-[1] w-4 h-4 mb-0.5" />

@@ -126,7 +126,7 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-[#261B1D]/65 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+          className="fixed inset-0 z-50 bg-[#302C2A]/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
         >
           <motion.div
             initial={
@@ -142,16 +142,16 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
             }
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-5xl max-h-[92vh] overflow-y-auto bg-[#FAF4F0] text-[#261B1D] rounded-3xl border border-[#E8D7C9] shadow-[0_28px_80px_rgba(38,27,29,0.28)]"
+            className="w-full max-w-5xl max-h-[92vh] overflow-y-auto bg-[#F8F6F0] text-[#302C2A] rounded-3xl border border-[#DDD5C7] shadow-[0_28px_80px_rgba(48,44,42,0.26)]"
           >
             {/* Header */}
-            <div className="p-5 sm:p-7 bg-[#FFFFFF]/85 border-b border-[#E8D7C9] space-y-4">
+            <div className="p-5 sm:p-7 bg-[#FFFEFA] border-b border-[#DDD5C7] space-y-4">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="font-decorative italic text-lg text-[#572632]">
+                  <p className="font-decorative italic text-lg text-[#5D4F63]">
                     Smart Caption-to-Frame Discovery
                   </p>
-                  <h2 className="font-display text-2xl sm:text-3xl text-[#261B1D]">
+                  <h2 className="font-display text-2xl sm:text-3xl text-[#302C2A] text-balance">
                     Find a frame for my caption
                   </h2>
                 </div>
@@ -161,7 +161,7 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                   rippleTone="dark"
                   onClick={onClose}
                   aria-label="Close caption matcher"
-                  className="w-9 h-9 rounded-full bg-[#FAF4F0] border border-[#E8D7C9] hover:bg-[#EBC9CD]/40 flex items-center justify-center cursor-pointer"
+                  className="w-9 h-9 rounded-full bg-[#F8F6F0] border border-[#DDD5C7] hover:bg-[#EFE9DC] flex items-center justify-center cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </TactileButton>
@@ -169,20 +169,20 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
 
               <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2.5">
                 <div className="relative flex-1">
-                  <Wand2 className="w-4 h-4 text-[#572632] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Wand2 className="w-4 h-4 text-[#4A5F5C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={captionInput}
                     onChange={(e) => setCaptionInput(e.target.value)}
                     placeholder="Type a caption or feeling (e.g. 'Some memories stay forever' or 'saree sunset')..."
-                    className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#FAF4F0] border border-[#E8D7C9] font-body text-sm text-[#261B1D] focus:outline-none focus:ring-2 focus:ring-[#572632]/30"
+                    className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] font-body text-sm text-[#302C2A] placeholder:text-[#6C635E]/65 focus:outline-none focus:ring-2 focus:ring-[#4A5F5C]/25"
                   />
                 </div>
                 <TactileButton
                   type="submit"
                   rippleTone="light"
                   disabled={isMatching || !captionInput.trim()}
-                  className="h-11 px-5 rounded-xl bg-[#572632] hover:bg-[#572632]/90 text-[#FAF4F0] font-ui text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+                  className="h-11 px-5 rounded-xl bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] font-ui text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap"
                 >
                   {isMatching ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -193,9 +193,9 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                 </TactileButton>
                 <TactileButton
                   type="button"
-                  rippleTone="dark"
+                  rippleTone="lavender"
                   onClick={handleRandomCaption}
-                  className="h-11 px-4 rounded-xl bg-[#EBC9CD]/75 hover:bg-[#EBC9CD] text-[#572632] font-ui text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                  className="h-11 px-4 rounded-xl bg-[#E7DFE9]/80 hover:bg-[#E7DFE9] text-[#5D4F63] font-ui text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   <Dice5 className="w-4 h-4" />
                   <span>Random Caption</span>
@@ -205,7 +205,7 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
               {/* Photo Count Selector + Trending Captions */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-ui text-[11px] text-[#261B1D]/60 mr-1">
+                  <span className="font-ui text-[11px] text-[#6C635E] mr-1">
                     Photos:
                   </span>
                   {PHOTO_COUNT_OPTIONS.map((opt) => {
@@ -215,22 +215,22 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                         key={opt.id}
                         type="button"
                         tapScale={0.94}
-                        rippleTone={active ? 'light' : 'rose'}
+                        rippleTone={active ? 'light' : 'sage'}
                         onClick={() => {
                           setPhotoFilter(opt.id);
                           runCaptionMatch(captionInput, opt.id);
                         }}
-                        className={`relative px-2.5 py-1 rounded-lg font-ui text-[11px] font-semibold cursor-pointer transition-colors ${
+                        className={`relative px-2.5 py-1 rounded-lg font-ui text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap ${
                           active
-                            ? 'text-[#FAF4F0]'
-                            : 'bg-[#FAF4F0] border border-[#E8D7C9] text-[#261B1D]'
+                            ? 'text-[#FAF8F4]'
+                            : 'bg-[#F8F6F0] border border-[#DDD5C7] text-[#302C2A]'
                         }`}
                       >
                         {active && (
                           <motion.span
                             layoutId="caption-matcher-photo-pill"
                             transition={SLIDE_INDICATOR_SPRING}
-                            className="absolute inset-0 rounded-lg bg-[#572632]"
+                            className="absolute inset-0 rounded-lg bg-[#4A5F5C]"
                           />
                         )}
                         <span className="relative z-[1]">{opt.label}</span>
@@ -240,7 +240,7 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                 </div>
 
                 <DraggableHorizontalScroll className="flex items-center gap-1.5 max-w-full py-0.5">
-                  <span className="font-ui text-[11px] text-[#572632]/80 whitespace-nowrap">
+                  <span className="font-ui text-[11px] text-[#5D4F63] whitespace-nowrap">
                     Try:
                   </span>
                   {TRENDING_CAPTIONS.slice(0, 5).map((cap) => (
@@ -248,12 +248,12 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                       key={cap}
                       type="button"
                       tapScale={0.95}
-                      rippleTone="rose"
+                      rippleTone="sage"
                       onClick={() => {
                         setCaptionInput(cap);
                         runCaptionMatch(cap, photoFilter);
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-[#FFFFFF] border border-[#E8D7C9] hover:border-[#C58D98] font-decorative italic text-xs text-[#261B1D] whitespace-nowrap shrink-0 cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C]/50 font-decorative italic text-xs text-[#302C2A] whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       “{cap}”
                     </TactileButton>
@@ -265,12 +265,12 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
             {/* Results Body */}
             <div className="p-5 sm:p-7 space-y-6">
               {/* Detected Mood & Categories Summary */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E8D7C9]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#DDD5C7]">
                 <div>
-                  <p className="font-ui text-[11px] uppercase tracking-wider text-[#572632]">
+                  <p className="font-ui text-[11px] uppercase tracking-wider text-[#5D4F63] font-semibold">
                     {result.detectedFeeling} · {result.matchedMood}
                   </p>
-                  <p className="font-body text-xs text-[#261B1D]/70 mt-0.5">
+                  <p className="font-body text-xs text-[#6C635E] mt-0.5">
                     Recommended categories: {result.recommendedCategories.join(' · ')}
                   </p>
                 </div>
@@ -280,16 +280,16 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                   onClick={() =>
                     onToggleSaveCaption(captionInput, result.detectedFeeling)
                   }
-                  className={`px-3 py-1.5 rounded-xl border font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-xl border font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                     savedSet.has(captionInput.trim().toLowerCase())
-                      ? 'bg-[#EBC9CD] border-[#572632] text-[#572632]'
-                      : 'bg-[#FFFFFF] border-[#E8D7C9] text-[#261B1D]'
+                      ? 'bg-[#E7DFE9] border-[#5D4F63]/50 text-[#5D4F63]'
+                      : 'bg-[#FFFEFA] border-[#DDD5C7] text-[#302C2A]'
                   }`}
                 >
                   <Bookmark
                     className={`w-3.5 h-3.5 ${
                       savedSet.has(captionInput.trim().toLowerCase())
-                        ? 'fill-[#572632]'
+                        ? 'fill-[#5D4F63]'
                         : ''
                     }`}
                   />
@@ -303,19 +303,19 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
 
               {/* Matching Frames Grid */}
               <div>
-                <h3 className="font-display text-xl text-[#261B1D] mb-3">
+                <h3 className="font-display text-xl text-[#302C2A] mb-3">
                   Recommended Frames ({result.frames.length})
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-4">
                   {result.frames.map((tpl) => (
                     <div
                       key={tpl.id}
-                      className="bg-[#FFFFFF] rounded-2xl border border-[#E8D7C9] p-3 flex flex-col justify-between gap-3 shadow-xs hover:shadow-md transition-shadow"
+                      className="bg-[#FFFEFA] rounded-2xl border border-[#DDD5C7] p-3 flex flex-col justify-between gap-3 shadow-xs hover:shadow-md transition-shadow"
                     >
                       <TactileButton
                         type="button"
                         tapScale={0.965}
-                        rippleTone="rose"
+                        rippleTone="sage"
                         onClick={() => {
                           onPreviewFrame(tpl);
                           onClose();
@@ -330,11 +330,11 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                       </TactileButton>
 
                       <div>
-                        <p className="font-ui text-[10px] text-[#572632]/80 truncate">
+                        <p className="font-ui text-[10px] text-[#5D4F63] truncate">
                           {tpl.categories[0]} · {tpl.photoSlotsCount}{' '}
                           {tpl.photoSlotsCount === 1 ? 'photo' : 'photos'}
                         </p>
-                        <p className="font-display text-sm text-[#261B1D] truncate mt-0.5">
+                        <p className="font-display text-sm text-[#302C2A] truncate mt-0.5">
                           {tpl.name}
                         </p>
                         <TactileButton
@@ -344,9 +344,9 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                             onUseFrame(tpl);
                             onClose();
                           }}
-                          className="mt-2.5 w-full py-2 rounded-xl bg-[#572632] hover:bg-[#572632]/90 text-[#FAF4F0] font-ui text-xs font-semibold cursor-pointer"
+                          className="mt-2.5 w-full py-2 rounded-xl bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] font-ui text-xs font-semibold cursor-pointer"
                         >
-                          Use This Frame
+                          Select Frame
                         </TactileButton>
                       </div>
                     </div>
@@ -356,8 +356,8 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
 
               {/* Alternative Caption Suggestions */}
               {result.alternativeCaptions.length > 0 && (
-                <div className="pt-4 border-t border-[#E8D7C9]">
-                  <p className="font-ui text-[11px] font-semibold uppercase tracking-wider text-[#572632]/80 mb-2.5">
+                <div className="pt-4 border-t border-[#DDD5C7]">
+                  <p className="font-ui text-[11px] font-semibold uppercase tracking-wider text-[#5D4F63] mb-2.5">
                     Similar Captions You Might Love
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -366,7 +366,7 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                       return (
                         <div
                           key={alt}
-                          className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E8D7C9]"
+                          className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7]"
                         >
                           <button
                             type="button"
@@ -374,7 +374,7 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                               setCaptionInput(alt);
                               runCaptionMatch(alt, photoFilter);
                             }}
-                            className="font-decorative italic text-sm text-[#261B1D] hover:text-[#572632] cursor-pointer"
+                            className="font-decorative italic text-sm text-[#302C2A] hover:text-[#4A5F5C] cursor-pointer"
                           >
                             “{alt}”
                           </button>
@@ -386,7 +386,7 @@ export const CaptionMatcherModal: React.FC<CaptionMatcherModalProps> = ({
                               setTimeout(() => setCopiedText(null), 1400);
                             }}
                             aria-label="Copy caption"
-                            className="p-1 rounded-lg hover:bg-[#FAF4F0] text-[#572632] cursor-pointer"
+                            className="p-1 rounded-lg hover:bg-[#F8F6F0] text-[#4A5F5C] cursor-pointer"
                           >
                             {copied ? (
                               <Check className="w-3 h-3" />

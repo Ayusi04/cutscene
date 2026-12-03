@@ -5,7 +5,7 @@
     --color-ivory: #F8F6F0;
     --color-blush: #E7DFE9;
     --color-dusty-rose: #A8B9AB;
-    --color-burgundy: #596C6B;
+    --color-burgundy: #4E6360;
     --color-champagne: #DED8CC;
     --color-espresso: #302C2A;
     --color-white: #FFFEFA;
@@ -15,8 +15,20 @@
     --color-lavender: #E7DFE9;
     --color-background: #F8F6F0;
     --color-foreground: #302C2A;
-    --color-muted: #81786F;
+    --color-muted: #6E655F;
     --color-surface: #FFFEFA;
+
+    /* Semantic editorial tokens */
+    --cs-cream: #F8F6F0;
+    --cs-paper: #FFFEFA;
+    --cs-beige: #EAE4D8;
+    --cs-border: #DDD5C7;
+    --cs-lavender: #E7DFE9;
+    --cs-lavender-deep: #5D4F63;
+    --cs-sage: #DFE7E0;
+    --cs-sage-deep: #4A5F5C;
+    --cs-ink: #302C2A;
+    --cs-ink-muted: #6C635E;
   }
 
   html {
@@ -57,10 +69,14 @@
   font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+.text-balance {
+  text-wrap: balance;
+}
+
 /* Subtle archival film grain texture */
 .film-grain-overlay {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
-  opacity: 0.3;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.28;
 }
 
 .ambient-wash {
@@ -86,10 +102,10 @@
 .vinyl-grooves {
   background: repeating-radial-gradient(
     circle,
-    #261B1D 0px,
-    #261B1D 2px,
-    #3A292C 3px,
-    #261B1D 4px
+    #302C2A 0px,
+    #302C2A 2px,
+    #453F3D 3px,
+    #302C2A 4px
   );
 }
 
