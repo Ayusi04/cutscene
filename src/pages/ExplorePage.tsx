@@ -13,11 +13,8 @@ import {
   ChevronUp,
   Copy,
   Dice5,
-  Disc3,
   Film,
   Loader2,
-  Music,
-  Play,
   Search,
   Shuffle,
   Sparkles,
@@ -30,10 +27,8 @@ import {
   FRAME_CATEGORY_LIST,
   SCENE_IMAGES,
 } from '../data/discoverFrames';
-import { getSoftMusicTracks } from '../services/sceneApi';
 import { getRandomFeelingCaption } from '../data/captionLibrary';
 import {
-  BackgroundTrack,
   CaptionFeelingTheme,
   DiscoverFrameTemplate,
   FrameCategoryId,
@@ -413,8 +408,6 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   const [activeFeelingTheme, setActiveFeelingTheme] =
     useState<CaptionFeelingTheme>('Love & Romance');
   const [copiedCaption, setCopiedCaption] = useState<string | null>(null);
-  const [activeSongId, setActiveSongId] = useState<string | null>(null);
-  const softMusicList = useMemo(() => getSoftMusicTracks(), []);
 
   useEffect(() => {
     if (selectedCategory !== 'All') {
@@ -627,23 +620,12 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     [activeFeelingTheme]
   );
 
-  const displayedSoftTracks = softMusicList.slice(0, 4);
-
   const hasActiveFilter =
     selectedCategory !== 'All' ||
     selectedSubMood !== null ||
     selectedChipId !== 'all' ||
     selectedLayoutFilter !== 'all' ||
     Boolean(searchQuery.trim());
-
-  const handlePlayTrack = (track: BackgroundTrack) => {
-    setActiveSongId(track.id);
-    window.dispatchEvent(
-      new CustomEvent('cutscene:select-track', {
-        detail: { trackId: track.id, autoPlay: true },
-      })
-    );
-  };
 
   return (
     <div className="relative z-10 pb-8">
@@ -1680,93 +1662,6 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                 })}
               </motion.div>
             </AnimatePresence>
-          </div>
-        </div>
-      </section>
-
-      {/* 5B. QUICK ACCESS — Separate Clean Section for Soft Ambient Music */}
-      <section
-        id="quick-songs"
-        className="py-14 sm:py-16 border-t border-[#DDD5C7] bg-[#EFE9DC]/40"
-      >
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-8">
-          <motion.div
-            initial={prefersReduced ? false : { opacity: 0, x: -16, y: 10 }}
-            whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8"
-          >
-            <div>
-              <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#4A5F5C]">
-                Quick Access · Ambience
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl text-[#302C2A] mt-1 text-balance">
-                Soft Background Music
-              </h2>
-              <p className="font-body text-sm text-[#6C635E] mt-1">
-                Tap a gentle instrumental piece below to play calm background
-                music while you browse or edit.
-              </p>
-            </div>
-
-            <span className="inline-flex items-center gap-1.5 font-ui text-xs text-[#6C635E]">
-              <Music className="w-3.5 h-3.5 text-[#4A5F5C]" />
-              <span>Plays softly on click</span>
-            </span>
-          </motion.div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {displayedSoftTracks.map((track, idx) => {
-              const active = activeSongId === track.id;
-              return (
-                <motion.div
-                  key={track.id}
-                  initial={prefersReduced ? false : { opacity: 0, x: -14, y: 12 }}
-                  whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{
-                    duration: 0.42,
-                    delay: idx * 0.07,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                >
-                  <TactileButton
-                    type="button"
-                    tapScale={0.97}
-                    hoverScale={1.01}
-                    rippleTone="sage"
-                    onClick={() => handlePlayTrack(track)}
-                    className={`w-full h-full p-4 rounded-2xl border text-left flex items-center gap-3.5 transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[#DFE7E0]/85 border-[#4A5F5C]'
-                        : 'bg-[#FFFEFA] border-[#DDD5C7] hover:border-[#A8B9AB] shadow-[0_4px_14px_rgba(48,44,42,0.03)]'
-                    }`}
-                  >
-                    <div
-                      className="w-12 h-12 rounded-xl border border-[#DDD5C7] flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: `${track.accentHex}38` }}
-                    >
-                      <Disc3 className="w-5 h-5 text-[#4A5F5C]" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-ui text-xs font-semibold text-[#302C2A] truncate">
-                        {track.title}
-                      </p>
-                      <p className="font-body text-[11px] text-[#6C635E] truncate mt-0.5">
-                        {track.artist}
-                      </p>
-                      <p className="font-decorative italic text-xs text-[#4A5F5C] truncate mt-0.5">
-                        {track.vibe}
-                      </p>
-                    </div>
-                    <span className="w-8 h-8 rounded-full bg-[#F8F6F0] border border-[#DDD5C7] text-[#4A5F5C] flex items-center justify-center shrink-0">
-                      <Play className="w-3.5 h-3.5 ml-0.5" />
-                    </span>
-                  </TactileButton>
-                </motion.div>
-              );
-            })}
           </div>
         </div>
       </section>

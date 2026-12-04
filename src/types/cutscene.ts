@@ -295,31 +295,3 @@ export interface FrameDraft {
     bgPattern?: FrameBackgroundPattern;
   };
 }
-
-export type MusicMoodStation =
-  | 'All'
-  | 'Felt Piano'
-  | 'Dreamy Rhodes'
-  | 'Ambient & Rain'
-  | 'Music Box';
-
-export interface BackgroundTrack {
-  id: string;
-  title: string;
-  artist: string;
-  vibe: string;
-  moodStation: Exclude<MusicMoodStation, 'All'>;
-  tempoBpm: number;
-  accentHex: string;
-}
-
-export interface MusicPreferences {
-  selectedTrackId: string;
-  volume: number;
-  isMuted: boolean;
-  selectedMood?: MusicMoodStation;
-  isShuffled?: boolean;
-  isRepeating?: boolean;
-  isMinimized?: boolean;
-}
-

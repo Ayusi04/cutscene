@@ -6,7 +6,6 @@ import { SearchOverlay } from './components/SearchOverlay';
 import { FramePreviewModal } from './components/FramePreviewModal';
 import { CaptionMatcherModal } from './components/CaptionMatcherModal';
 import { FabricFrameEditor } from './components/FabricFrameEditor';
-import { BackgroundMusicPlayer } from './components/BackgroundMusicPlayer';
 import { ExplorePage } from './pages/ExplorePage';
 import { CutsceneShowreelPage } from './pages/CutsceneShowreelPage';
 import { CategoriesPage } from './pages/CategoriesPage';
@@ -485,9 +484,6 @@ export default function App() {
           onToggleFrameInCollection={handleToggleFrameInCollection}
           onCreateCollection={handleCreateCollection}
         />
-
-        {/* Persistent Floating Vintage Background Music Player */}
-        <BackgroundMusicPlayer />
       </div>
     </MotionConfig>
   );

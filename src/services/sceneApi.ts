@@ -1,12 +1,10 @@
 import {
-  BackgroundTrack,
   CaptionFeelingTheme,
   DiscoverFrameTemplate,
   FrameCategoryId,
   FrameLayoutType,
   StoryAssistResult,
 } from '../types/cutscene';
-import { SOFT_MUSIC_TRACKS } from '../data/softMusicCatalog';
 import {
   CaptionMatchResult,
   matchCaptionToFrames,
@@ -33,10 +31,6 @@ export async function fetchFrameStoryAssist(params: {
     );
   }
   return payload as StoryAssistResult;
-}
-
-export function getSoftMusicTracks(): BackgroundTrack[] {
-  return SOFT_MUSIC_TRACKS;
 }
 
 export async function analyzeCaptionForFrames(

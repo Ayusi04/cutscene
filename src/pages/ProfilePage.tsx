@@ -2,7 +2,6 @@ import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   Bookmark,
-  Disc3,
   FileEdit,
   FolderHeart,
   Heart,
@@ -19,7 +18,6 @@ import {
   StudioCreation,
 } from '../types/cutscene';
 import { DISCOVER_FRAME_TEMPLATES } from '../data/discoverFrames';
-import { storageService } from '../services/storage';
 import { EditorialPhoto } from '../components/EditorialArtwork';
 import { TACTILE_SPRING, TactileButton } from '../components/InteractiveMotion';
 
@@ -47,7 +45,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   onOpenCaptionMatcher,
 }) => {
   const prefersReduced = useReducedMotion();
-  const musicPrefs = storageService.getMusicPreferences();
 
   const savedFrames = DISCOVER_FRAME_TEMPLATES.filter((t) =>
     favouriteIds.includes(t.id)
@@ -97,7 +94,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             Your Cutscene Studio
           </h1>
           <p className="font-body text-sm sm:text-base text-[#6C635E] mt-2 max-w-xl">
-            Your aesthetic archives, saved frames, unfinished drafts, and curated soundtrack preferences—kept together in one quiet corner.
+            Your aesthetic archives, saved frames, unfinished drafts, and saved captions—kept together in one quiet corner.
           </p>
         </div>
 
@@ -255,7 +252,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           )}
         </motion.div>
 
-        {/* Right Column: Music Vibe & Saved Captions */}
+        {/* Right Column: Collections & Saved Captions */}
         <motion.div
           initial={prefersReduced ? false : { opacity: 0, x: 18 }}
           animate={{ opacity: 1, x: 0 }}
@@ -265,22 +262,24 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           <div className="bg-[#EFE9DC]/55 rounded-3xl border border-[#DDD5C7] p-6 space-y-3">
             <div className="flex items-center justify-between">
               <p className="font-decorative italic text-base text-[#4A5F5C]">
-                Studio Atmosphere
+                Curated Boards
               </p>
-              <Disc3 className="w-4 h-4 text-[#4A5F5C]" />
+              <FolderHeart className="w-4 h-4 text-[#4A5F5C]" />
             </div>
             <h2 className="font-display text-2xl text-[#302C2A]">
-              Soundtrack Preferences
+              Personal Collections ({collections.length})
             </h2>
             <p className="font-body text-xs text-[#6C635E] leading-relaxed">
-              Your floating vinyl player preserves your mood station, volume, and track choice across every page.
+              Organize your favourite frames into custom moodboards for birthdays, travel diaries, and everyday aesthetics.
             </p>
-            <div className="pt-2 flex flex-wrap items-center gap-3 text-xs font-ui text-[#302C2A]/85">
-              <span>Station: {musicPrefs.selectedMood || 'All'}</span>
-              <span aria-hidden="true">·</span>
-              <span>
-                Volume: {musicPrefs.isMuted ? 'Muted' : `${Math.round(musicPrefs.volume * 100)}%`}
-              </span>
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => onNavigate('favourites')}
+                className="font-ui text-xs font-semibold text-[#4A5F5C] hover:underline cursor-pointer"
+              >
+                Manage Collections →
+              </button>
             </div>
           </div>
 

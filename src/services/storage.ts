@@ -1,6 +1,5 @@
 import {
   FrameDraft,
-  MusicPreferences,
   PersonalCollection,
   SavedCaptionItem,
   StudioCreation,
@@ -10,20 +9,9 @@ const STORAGE_KEYS = {
   FAVOURITE_FRAMES: 'cutscene_favourite_frames_v3',
   CREATIONS: 'cutscene_creations_v2',
   RECENT_FRAMES: 'cutscene_recent_frames_v2',
-  MUSIC_PREFS: 'cutscene_music_prefs_v1',
   COLLECTIONS: 'cutscene_personal_collections_v1',
   DRAFTS: 'cutscene_frame_drafts_v1',
   SAVED_CAPTIONS: 'cutscene_saved_captions_v1',
-};
-
-const DEFAULT_MUSIC_PREFS: MusicPreferences = {
-  selectedTrackId: 'soft-afternoon-sunbeam',
-  volume: 0.42,
-  isMuted: false,
-  selectedMood: 'All',
-  isShuffled: false,
-  isRepeating: false,
-  isMinimized: false,
 };
 
 const DEFAULT_FAVOURITES = [
@@ -212,38 +200,5 @@ export const storageService = {
     const updated = [id, ...current.filter((item) => item !== id)].slice(0, 12);
     safeWrite(STORAGE_KEYS.RECENT_FRAMES, updated);
     return updated;
-  },
-
-  getMusicPreferences(): MusicPreferences {
-    const stored = safeRead<Partial<MusicPreferences>>(
-      STORAGE_KEYS.MUSIC_PREFS,
-      DEFAULT_MUSIC_PREFS
-    );
-    const validMoods = new Set([
-      'All',
-      'Felt Piano',
-      'Dreamy Rhodes',
-      'Ambient & Rain',
-      'Music Box',
-    ]);
-    const selectedTrackId =
-      stored.selectedTrackId && stored.selectedTrackId.startsWith('soft-')
-        ? stored.selectedTrackId
-        : DEFAULT_MUSIC_PREFS.selectedTrackId;
-    const selectedMood =
-      stored.selectedMood && validMoods.has(stored.selectedMood)
-        ? stored.selectedMood
-        : DEFAULT_MUSIC_PREFS.selectedMood;
-
-    return {
-      ...DEFAULT_MUSIC_PREFS,
-      ...stored,
-      selectedTrackId,
-      selectedMood,
-    };
-  },
-
-  saveMusicPreferences(prefs: MusicPreferences): void {
-    safeWrite(STORAGE_KEYS.MUSIC_PREFS, prefs);
   },
 };
