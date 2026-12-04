@@ -140,9 +140,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               tapScale={0.96}
               rippleTone="sage"
               onClick={() => onNavigate(st.target)}
-              initial={prefersReduced ? undefined : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.06, duration: 0.35 }}
+              initial={
+                prefersReduced
+                  ? undefined
+                  : { opacity: 0, x: idx % 2 === 0 ? -16 : 16, y: 18 }
+              }
+              whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ delay: idx * 0.06, duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
               whileHover={prefersReduced ? undefined : { y: -3, transition: TACTILE_SPRING }}
               className="bg-[#FFFEFA] rounded-2xl border border-[#DDD5C7] p-5 text-left hover:border-[#A8B9AB] transition-colors cursor-pointer shadow-[0_4px_18px_rgba(48,44,42,0.035)]"
             >
@@ -163,9 +168,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       {/* Two-Column Editorial Summary: Recent Drafts / Creations & Soundtrack + Captions */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-8 items-start">
         <motion.div
-          initial={prefersReduced ? false : { opacity: 0, x: -18 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.45, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          initial={prefersReduced ? false : { opacity: 0, x: -24, y: 14 }}
+          whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.48, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
           className="lg:col-span-7 bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] p-6 space-y-5"
         >
           <div className="flex items-center justify-between">
@@ -254,9 +260,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
         {/* Right Column: Collections & Saved Captions */}
         <motion.div
-          initial={prefersReduced ? false : { opacity: 0, x: 18 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.45, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+          initial={prefersReduced ? false : { opacity: 0, x: 24, y: 14 }}
+          whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.48, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
           className="lg:col-span-5 space-y-6"
         >
           <div className="bg-[#EFE9DC]/55 rounded-3xl border border-[#DDD5C7] p-6 space-y-3">

@@ -253,13 +253,21 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
             />
           ) : (
             <div className="space-y-6">
-              {collections.map((col) => {
+              {collections.map((col, colIdx) => {
                 const items = col.frameIds
                   .map((fid) => DISCOVER_FRAME_TEMPLATES.find((t) => t.id === fid))
                   .filter((t): t is DiscoverFrameTemplate => Boolean(t));
                 return (
-                  <div
+                  <motion.div
                     key={col.id}
+                    initial={
+                      prefersReduced
+                        ? false
+                        : { opacity: 0, x: colIdx % 2 === 0 ? -20 : 20, y: 18 }
+                    }
+                    whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
+                    viewport={{ once: true, amount: 0.12 }}
+                    transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                     className="bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] p-5 sm:p-6 space-y-4"
                   >
                     <div className="flex items-center justify-between gap-3">
@@ -307,7 +315,7 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
                         ))}
                       </div>
                     )}
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
@@ -328,9 +336,21 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
             />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {drafts.map((draft) => (
-                <div
+              {drafts.map((draft, dIdx) => (
+                <motion.div
                   key={draft.id}
+                  initial={
+                    prefersReduced
+                      ? false
+                      : { opacity: 0, x: dIdx % 2 === 0 ? -16 : 16, y: 18 }
+                  }
+                  whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{
+                    duration: 0.42,
+                    delay: Math.min((dIdx % 4) * 0.05, 0.2),
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
                   className="bg-[#FFFEFA] rounded-2xl border border-[#DDD5C7] p-3.5 flex flex-col justify-between gap-3"
                 >
                   <div>
@@ -369,7 +389,7 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
                       <Trash2 className="w-3.5 h-3.5" />
                     </TactileButton>
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           )}
@@ -420,11 +440,23 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              {savedCaptions.map((cap) => {
+              {savedCaptions.map((cap, cIdx) => {
                 const isCopied = copiedId === cap.id;
                 return (
-                  <div
+                  <motion.div
                     key={cap.id}
+                    initial={
+                      prefersReduced
+                        ? false
+                        : { opacity: 0, x: cIdx % 2 === 0 ? -16 : 16, y: 18 }
+                    }
+                    whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
+                    viewport={{ once: true, amount: 0.1 }}
+                    transition={{
+                      duration: 0.42,
+                      delay: Math.min((cIdx % 3) * 0.05, 0.15),
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
                     className="bg-[#FFFEFA] rounded-2xl border border-[#DDD5C7] p-4 flex flex-col justify-between gap-3"
                   >
                     <div>
@@ -470,7 +502,7 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
                         <Trash2 className="w-3.5 h-3.5" />
                       </TactileButton>
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>

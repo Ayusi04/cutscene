@@ -101,14 +101,19 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
 
   return (
     <motion.article
-      initial={prefersReduced ? false : { opacity: 0, y: 12 }}
-      whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.06 }}
+      initial={
+        prefersReduced
+          ? false
+          : { opacity: 0, x: index % 2 === 0 ? -16 : 16, y: 20 }
+      }
+      whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, amount: 0.08 }}
       transition={{
-        duration: 0.34,
-        delay: Math.min((index % 8) * 0.03, 0.24),
+        duration: 0.44,
+        delay: Math.min((index % 8) * 0.035, 0.24),
         ease: [0.16, 1, 0.3, 1],
       }}
+      style={{ willChange: 'transform, opacity' }}
       className={`${
         uniformGrid ? 'h-full flex flex-col' : 'break-inside-avoid mb-4 sm:mb-5'
       } group [perspective:950px] touch-pan-y`}

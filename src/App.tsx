@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { AmbientBackdrop } from './components/AmbientBackdrop';
+import { ScrollProgressRibbon } from './components/InteractiveMotion';
 import { Navbar, NavLinkKey } from './components/Navbar';
 import { SearchOverlay } from './components/SearchOverlay';
 import { FramePreviewModal } from './components/FramePreviewModal';
@@ -225,6 +226,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col bg-[#F8F6F0] text-[#302C2A] relative">
+        <ScrollProgressRibbon />
         <AmbientBackdrop />
 
         <Navbar

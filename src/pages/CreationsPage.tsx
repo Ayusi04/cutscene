@@ -74,12 +74,16 @@ export const CreationsPage: React.FC<CreationsPageProps> = ({
             {creations.map((cr, idx) => (
               <motion.div
                 key={cr.id}
-                initial={prefersReduced ? false : { opacity: 0, y: 18 }}
-                whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
+                initial={
+                  prefersReduced
+                    ? false
+                    : { opacity: 0, x: idx % 2 === 0 ? -18 : 18, y: 22 }
+                }
+                whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
+                viewport={{ once: true, amount: 0.12 }}
                 whileHover={prefersReduced ? undefined : { y: -3 }}
                 transition={{
-                  duration: 0.4,
+                  duration: 0.46,
                   delay: Math.min((idx % 3) * 0.06, 0.18),
                   ease: [0.16, 1, 0.3, 1],
                 }}

@@ -42,6 +42,8 @@ import {
   DraggableHorizontalScroll,
   MagneticButton,
   SLIDE_INDICATOR_SPRING,
+  ScrollSlideReveal,
+  ScrollSlideTrack,
   TACTILE_SPRING,
   TactileButton,
 } from '../components/InteractiveMotion';
@@ -832,53 +834,100 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
         </div>
       </section>
 
+      {/* SCROLL-LINKED HORIZONTAL SLIDING ARCHIVE RIBBON */}
+      <div
+        aria-label="Scroll-reactive frame formats strip"
+        className="border-t border-[#DDD5C7] bg-[#FFFEFA]/70 py-3.5 overflow-hidden select-none"
+      >
+        <ScrollSlideTrack direction="left" travel={180}>
+          <div className="flex items-center gap-3 px-4 whitespace-nowrap">
+            {[
+              { id: 'polaroid', label: 'Polaroid Keepsakes' },
+              { id: 'torn-scrap', label: 'Scrapbook & Torn Paper' },
+              { id: 'film', label: '35mm Film Strips' },
+              { id: 'memory-wall', label: 'Collages & Memory Walls' },
+              { id: 'minimal', label: 'Minimal Gallery Mats' },
+              { id: 'news', label: 'Vintage Broadsheet & Mag' },
+              { id: 'romance', label: 'Love Letter Wax Seals' },
+              { id: 'travel', label: 'Airmail Postcard & Pass' },
+              { id: 'retro-tech', label: 'Retro OS & Viewfinder' },
+              { id: 'music-card', label: 'Soundtrack Cards' },
+            ].map((item) => (
+              <TactileButton
+                key={item.id}
+                type="button"
+                tapScale={0.95}
+                rippleTone="sage"
+                onClick={() => {
+                  onSelectCategory('All');
+                  setSelectedSubMood(null);
+                  setSelectedChipId('all');
+                  setSelectedLayoutFilter(item.id);
+                  setActiveCategoryTitle(item.label);
+                  setFilteredListExpanded(false);
+                  setLibraryExpanded(true);
+                  setTimeout(() => {
+                    fullLibraryRef.current?.scrollIntoView({ behavior: 'smooth' });
+                  }, 80);
+                }}
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] hover:border-[#4A5F5C] text-xs font-ui text-[#302C2A] hover:text-[#4A5F5C] transition-colors cursor-pointer shrink-0"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#A8B9AB]" />
+                <span>{item.label}</span>
+              </TactileButton>
+            ))}
+          </div>
+        </ScrollSlideTrack>
+      </div>
+
       {/* 2. EXPLORE CATEGORIES — Organized Visual Cards (Static Responsive Grid) */}
       <section
         id="discover-section"
         ref={categoriesRef}
-        className="py-14 sm:py-16 border-t border-[#DDD5C7] bg-[#EFE9DC]/35 scroll-mt-16"
+        className="py-14 sm:py-16 border-t border-[#DDD5C7] bg-[#EFE9DC]/35 scroll-mt-16 overflow-x-clip"
       >
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8">
-          <motion.div
-            initial={prefersReduced ? false : { opacity: 0, x: -16, y: 10 }}
-            whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8"
-          >
-            <div>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+            <ScrollSlideReveal direction="left" distance={32}>
               <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#4A5F5C]">
                 Browse by Mood &amp; Occasion
               </p>
               <h2 className="font-display text-3xl sm:text-4xl text-[#302C2A] mt-1 text-balance">
                 Explore Categories
               </h2>
-            </div>
+            </ScrollSlideReveal>
 
-            <TactileButton
-              type="button"
-              tapScale={0.96}
-              rippleTone="sage"
-              onClick={() => onNavigate('categories')}
-              className="self-start sm:self-auto font-ui text-xs font-semibold text-[#4A5F5C] hover:text-[#302C2A] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-            >
-              <span>Browse All {FRAME_CATEGORY_LIST.length} Master Collections</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </TactileButton>
-          </motion.div>
+            <ScrollSlideReveal direction="right" distance={28} delay={0.05}>
+              <TactileButton
+                type="button"
+                tapScale={0.96}
+                rippleTone="sage"
+                onClick={() => onNavigate('categories')}
+                className="self-start sm:self-auto font-ui text-xs font-semibold text-[#4A5F5C] hover:text-[#302C2A] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <span>Browse All {FRAME_CATEGORY_LIST.length} Master Collections</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </TactileButton>
+            </ScrollSlideReveal>
+          </div>
 
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             {HOMEPAGE_CATEGORY_CARDS.map((cat, idx) => (
               <motion.div
                 key={cat.id}
-                initial={prefersReduced ? false : { opacity: 0, y: 20, x: -6 }}
+                initial={
+                  prefersReduced
+                    ? false
+                    : { opacity: 0, y: 22, x: idx % 2 === 0 ? -18 : 18 }
+                }
                 whileInView={prefersReduced ? undefined : { opacity: 1, y: 0, x: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
+                viewport={{ once: true, amount: 0.12 }}
                 transition={{
-                  duration: 0.42,
-                  delay: Math.min((idx % 5) * 0.05, 0.25),
+                  duration: 0.48,
+                  delay: Math.min((idx % 5) * 0.055, 0.25),
                   ease: [0.16, 1, 0.3, 1],
                 }}
+                style={{ willChange: 'transform, opacity' }}
               >
                 <TactileButton
                   type="button"
@@ -917,16 +966,10 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
       <section
         id="trending-frames"
         ref={trendingRef}
-        className="max-w-[1280px] mx-auto px-4 sm:px-8 py-14 sm:py-16 border-t border-[#DDD5C7] scroll-mt-16"
+        className="max-w-[1280px] mx-auto px-4 sm:px-8 py-14 sm:py-16 border-t border-[#DDD5C7] scroll-mt-16 overflow-x-clip"
       >
-        <motion.div
-          initial={prefersReduced ? false : { opacity: 0, x: -16, y: 10 }}
-          whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8"
-        >
-          <div>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <ScrollSlideReveal direction="left" distance={32}>
             <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#5D4F63]">
               Pinterest-Style Gallery
             </p>
@@ -937,19 +980,21 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               A curated selection of Polaroids, scrapbooks, film strips, and
               minimal layouts ready for your photograph.
             </p>
-          </div>
+          </ScrollSlideReveal>
 
-          <TactileButton
-            type="button"
-            tapScale={0.96}
-            rippleTone="sage"
-            onClick={handleViewAllFrames}
-            className="self-start sm:self-auto px-5 py-2.5 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C] font-ui text-xs font-semibold text-[#302C2A] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
-          >
-            <span>View All Frames ({DISCOVER_FRAME_TEMPLATES.length})</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#4A5F5C]" />
-          </TactileButton>
-        </motion.div>
+          <ScrollSlideReveal direction="right" distance={28} delay={0.05}>
+            <TactileButton
+              type="button"
+              tapScale={0.96}
+              rippleTone="sage"
+              onClick={handleViewAllFrames}
+              className="self-start sm:self-auto px-5 py-2.5 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C] font-ui text-xs font-semibold text-[#302C2A] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
+            >
+              <span>View All Frames ({DISCOVER_FRAME_TEMPLATES.length})</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#4A5F5C]" />
+            </TactileButton>
+          </ScrollSlideReveal>
+        </div>
 
         <div className="columns-2 lg:columns-4 gap-4 sm:gap-5">
           {trendingFrames.map((tpl, idx) => (
@@ -1406,16 +1451,10 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
       {/* 4. EDITOR'S PICKS — Large Handpicked Editorial Feature Cards */}
       <section
         id="editors-picks"
-        className="py-14 sm:py-16 border-t border-[#DDD5C7] bg-[#EFE9DC]/30"
+        className="py-14 sm:py-16 border-t border-[#DDD5C7] bg-[#EFE9DC]/30 overflow-x-clip"
       >
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8">
-          <motion.div
-            initial={prefersReduced ? false : { opacity: 0, x: -16, y: 10 }}
-            whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
-            className="max-w-xl mb-8"
-          >
+          <ScrollSlideReveal direction="left" distance={32} className="max-w-xl mb-8">
             <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#4A5F5C]">
               Handpicked Showcase
             </p>
@@ -1426,25 +1465,31 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               Three signature frames chosen for their warmth, tactile paper
               margins, and storytelling balance.
             </p>
-          </motion.div>
+          </ScrollSlideReveal>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {EDITORS_PICKS.map((pick, idx) => {
               const tpl =
                 DISCOVER_FRAME_TEMPLATES.find((t) => t.id === pick.frameId) ||
                 DISCOVER_FRAME_TEMPLATES[0];
+              const slideOffsetX = idx === 0 ? -28 : idx === 2 ? 28 : 0;
               return (
                 <motion.article
                   key={pick.id}
-                  initial={prefersReduced ? false : { opacity: 0, y: 22, x: -8 }}
+                  initial={
+                    prefersReduced
+                      ? false
+                      : { opacity: 0, y: 26, x: slideOffsetX }
+                  }
                   whileInView={prefersReduced ? undefined : { opacity: 1, y: 0, x: 0 }}
-                  viewport={{ once: true, amount: 0.18 }}
+                  viewport={{ once: true, amount: 0.16 }}
                   transition={{
-                    duration: 0.5,
+                    duration: 0.54,
                     delay: idx * 0.09,
                     ease: [0.16, 1, 0.3, 1],
                   }}
                   whileHover={prefersReduced ? undefined : { y: -4 }}
+                  style={{ willChange: 'transform, opacity' }}
                   className="bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] overflow-hidden shadow-[0_6px_24px_rgba(48,44,42,0.045)] hover:shadow-[0_16px_36px_rgba(74,95,92,0.12)] transition-shadow flex flex-col justify-between group"
                 >
                   <div>
@@ -1514,17 +1559,11 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
       {/* 5A. QUICK ACCESS — Separate Clean Section for Caption Suggestions */}
       <section
         id="quick-captions"
-        className="py-14 sm:py-16 border-t border-[#DDD5C7] bg-[#F8F6F0]"
+        className="py-14 sm:py-16 border-t border-[#DDD5C7] bg-[#F8F6F0] overflow-x-clip"
       >
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8">
-          <motion.div
-            initial={prefersReduced ? false : { opacity: 0, x: -16, y: 10 }}
-            whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8"
-          >
-            <div>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <ScrollSlideReveal direction="left" distance={32}>
               <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#5D4F63]">
                 Quick Access · Words
               </p>
@@ -1534,22 +1573,25 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               <p className="font-body text-sm text-[#6C635E] mt-1">
                 Match a frame to your line, or copy a caption that suits the moment.
               </p>
-            </div>
+            </ScrollSlideReveal>
 
-            <TactileButton
-              type="button"
-              tapScale={0.96}
-              rippleTone="lavender"
-              onClick={() =>
-                onOpenCaptionMatcher(captionInput.trim() || undefined)
-              }
-              className="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-[#E7DFE9]/80 hover:bg-[#E7DFE9] border border-[#DDD5C7] text-[#302C2A] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-            >
-              <Wand2 className="w-3.5 h-3.5 text-[#5D4F63]" />
-              <span>Open Full Caption Matcher</span>
-            </TactileButton>
-          </motion.div>
+            <ScrollSlideReveal direction="right" distance={28} delay={0.05}>
+              <TactileButton
+                type="button"
+                tapScale={0.96}
+                rippleTone="lavender"
+                onClick={() =>
+                  onOpenCaptionMatcher(captionInput.trim() || undefined)
+                }
+                className="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-[#E7DFE9]/80 hover:bg-[#E7DFE9] border border-[#DDD5C7] text-[#302C2A] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <Wand2 className="w-3.5 h-3.5 text-[#5D4F63]" />
+                <span>Open Full Caption Matcher</span>
+              </TactileButton>
+            </ScrollSlideReveal>
+          </div>
 
+          <ScrollSlideReveal direction="up" distance={26} delay={0.06}>
           <div className="bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] p-5 sm:p-8 shadow-[0_4px_18px_rgba(48,44,42,0.03)] space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
               <form
@@ -1663,6 +1705,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               </motion.div>
             </AnimatePresence>
           </div>
+          </ScrollSlideReveal>
         </div>
       </section>
     </div>

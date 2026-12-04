@@ -80,14 +80,14 @@ export const CategoryFramesSection: React.FC<CategoryFramesSectionProps> = ({
       className="py-8 sm:py-10 border-t border-[#DDD5C7]/85 first:border-t-0 first:pt-2 scroll-mt-24"
     >
       {/* Animated Category Heading */}
-      <motion.div
-        initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-        whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-        className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5"
-      >
-        <div className="min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5 overflow-x-clip">
+        <motion.div
+          initial={prefersReduced ? false : { opacity: 0, x: -26, y: 8 }}
+          whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.46, ease: [0.16, 1, 0.3, 1] }}
+          className="min-w-0"
+        >
           <div className="flex items-center gap-2.5 flex-wrap">
             <span
               aria-hidden="true"
@@ -104,21 +104,28 @@ export const CategoryFramesSection: React.FC<CategoryFramesSectionProps> = ({
           <p className="font-body text-xs sm:text-sm text-[#6C635E] mt-1 max-w-2xl">
             {categoryMeta.subtitle}
           </p>
-        </div>
+        </motion.div>
 
         {onSelectCategoryHeading && (
-          <TactileButton
-            type="button"
-            tapScale={0.96}
-            rippleTone="sage"
-            onClick={() => onSelectCategoryHeading(categoryMeta.id)}
-            className="self-start sm:self-auto px-3.5 py-1.5 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C] font-ui text-[11px] font-semibold text-[#4A5F5C] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
+          <motion.div
+            initial={prefersReduced ? false : { opacity: 0, x: 22 }}
+            whileInView={prefersReduced ? undefined : { opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.44, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
           >
-            <span>Focus Collection</span>
-            <ArrowRight className="w-3 h-3" />
-          </TactileButton>
+            <TactileButton
+              type="button"
+              tapScale={0.96}
+              rippleTone="sage"
+              onClick={() => onSelectCategoryHeading(categoryMeta.id)}
+              className="self-start sm:self-auto px-3.5 py-1.5 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C] font-ui text-[11px] font-semibold text-[#4A5F5C] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
+            >
+              <span>Focus Collection</span>
+              <ArrowRight className="w-3 h-3" />
+            </TactileButton>
+          </motion.div>
         )}
-      </motion.div>
+      </div>
 
       {/* Responsive Aligned Frame Grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 items-stretch">

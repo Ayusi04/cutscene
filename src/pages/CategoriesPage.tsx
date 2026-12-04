@@ -236,10 +236,18 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                 whileHover={
                   prefersReduced ? undefined : { y: -4, transition: TACTILE_SPRING }
                 }
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.08 }}
-                transition={{ duration: 0.25, delay: Math.min(idx * 0.025, 0.22) }}
+                initial={
+                  prefersReduced
+                    ? false
+                    : { opacity: 0, x: idx % 2 === 0 ? -18 : 18, y: 18 }
+                }
+                whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{
+                  duration: 0.44,
+                  delay: Math.min((idx % 4) * 0.045, 0.22),
+                  ease: [0.16, 1, 0.3, 1],
+                }}
                 style={
                   active
                     ? {

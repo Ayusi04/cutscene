@@ -4,7 +4,9 @@ import {
   motion,
   useMotionValue,
   useReducedMotion,
+  useScroll,
   useSpring,
+  useTransform,
 } from 'motion/react';
 
 export interface TouchRippleItem {
@@ -324,3 +326,122 @@ export const DraggableHorizontalScroll: React.FC<DraggableHorizontalScrollProps>
     </div>
   );
 };
+
+/**
+ * Editorial hairline scroll-progress indicator pinned along the top edge.
+ */
+export const ScrollProgressRibbon: React.FC = () => {
+  const prefersReduced = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  if (prefersReduced) return null;
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      style={{ scaleX, transformOrigin: '0% 50%' }}
+      className="fixed top-0 left-0 right-0 h-[2.5px] z-[60] pointer-events-none bg-gradient-to-r from-[#4A5F5C] via-[#A8B9AB] to-[#5D4F63]"
+    />
+  );
+};
+
+interface ScrollSlideRevealProps {
+  children: React.ReactNode;
+  direction?: 'left' | 'right' | 'up';
+  distance?: number;
+  delay?: number;
+  duration?: number;
+  className?: string;
+}
+
+/**
+ * Smooth GPU-accelerated directional slide entrance triggered on scroll.
+ */
+export const ScrollSlideReveal: React.FC<ScrollSlideRevealProps> = ({
+  children,
+  direction = 'left',
+  distance = 28,
+  delay = 0,
+  duration = 0.52,
+  className = '',
+}) => {
+  const prefersReduced = useReducedMotion();
+
+  const initialOffset =
+    direction === 'left'
+      ? { x: -distance, y: 10 }
+      : direction === 'right'
+      ? { x: distance, y: 10 }
+      : { x: 0, y: distance };
+
+  return (
+    <motion.div
+      initial={prefersReduced ? false : { opacity: 0, ...initialOffset }}
+      whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, amount: 0.14 }}
+      transition={{
+        duration,
+        delay,
+        ease: [0.16, 1, 0.3, 1],
+      }}
+      style={{ willChange: 'transform, opacity' }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+interface ScrollSlideTrackProps {
+  children: React.ReactNode;
+  direction?: 'left' | 'right';
+  travel?: number;
+  className?: string;
+}
+
+/**
+ * Scroll-linked horizontal sliding strip: glides smoothly sideways in direct
+ * response to vertical page scroll (no auto-scroll loop).
+ */
+export const ScrollSlideTrack: React.FC<ScrollSlideTrackProps> = ({
+  children,
+  direction = 'left',
+  travel = 140,
+  className = '',
+}) => {
+  const prefersReduced = useReducedMotion();
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start end', 'end start'],
+  });
+
+  const rawX = useTransform(
+    scrollYProgress,
+    [0, 1],
+    direction === 'left' ? [travel * 0.45, -travel * 0.55] : [-travel * 0.55, travel * 0.45]
+  );
+  const smoothX = useSpring(rawX, { stiffness: 140, damping: 24, mass: 0.45 });
+
+  return (
+    <div ref={containerRef} className={`overflow-hidden ${className}`}>
+      <motion.div
+        style={
+          prefersReduced
+            ? undefined
+            : { x: smoothX, willChange: 'transform' }
+        }
+        className="flex items-center"
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+};
+
