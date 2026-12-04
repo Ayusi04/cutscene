@@ -18,6 +18,7 @@ export const EditorialPhoto: React.FC<EditorialPhotoProps> = ({
   fallbackTitle,
 }) => {
   const [hasError, setHasError] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   if (hasError || !src) {
     return (
@@ -34,15 +35,26 @@ export const EditorialPhoto: React.FC<EditorialPhotoProps> = ({
   }
 
   return (
-    <img
-      src={src}
-      alt={alt}
-      referrerPolicy="no-referrer"
-      onError={() => setHasError(true)}
-      className={className}
-      style={style}
-      loading="lazy"
-    />
+    <span className="relative block w-full h-full overflow-hidden">
+      {!isLoaded && (
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#EFE9DC] via-[#FAF8F4] to-[#EFE9DC] animate-pulse"
+        />
+      )}
+      <img
+        src={src}
+        alt={alt}
+        referrerPolicy="no-referrer"
+        onLoad={() => setIsLoaded(true)}
+        onError={() => setHasError(true)}
+        className={`${className} transition-opacity duration-500 ${
+          isLoaded ? 'opacity-100' : 'opacity-0'
+        }`}
+        style={style}
+        loading="lazy"
+      />
+    </span>
   );
 };
 

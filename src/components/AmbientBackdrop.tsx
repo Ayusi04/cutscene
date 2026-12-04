@@ -3,6 +3,7 @@ import {
   motion,
   useMotionValue,
   useReducedMotion,
+  useScroll,
   useSpring,
   useTransform,
 } from 'motion/react';
@@ -18,6 +19,11 @@ const FLOATING_DUST = [
 
 export const AmbientBackdrop: React.FC = () => {
   const prefersReduced = useReducedMotion();
+  const { scrollY } = useScroll();
+  const parallaxTopY = useTransform(scrollY, [0, 1800], [0, -56]);
+  const parallaxMidY = useTransform(scrollY, [0, 1800], [0, 68]);
+  const parallaxBotY = useTransform(scrollY, [0, 1800], [0, -38]);
+
   const pointerX = useMotionValue(-600);
   const pointerY = useMotionValue(-600);
   const smoothX = useSpring(pointerX, { stiffness: 120, damping: 28, mass: 0.6 });
@@ -41,24 +47,30 @@ export const AmbientBackdrop: React.FC = () => {
       aria-hidden="true"
       className="fixed inset-0 pointer-events-none overflow-hidden z-0"
     >
-      {/* Warm ivory base + delicate champagne & blush ambient washes */}
-      <div
+      {/* Warm ivory base + delicate parallax ambient washes */}
+      <motion.div
         className="ambient-wash absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full opacity-45 blur-3xl"
         style={{
+          y: prefersReduced ? 0 : parallaxTopY,
+          willChange: 'transform',
           background:
             'radial-gradient(circle, rgba(168,185,171,0.48) 0%, rgba(231,223,233,0.24) 42%, rgba(248,246,240,0) 72%)',
         }}
       />
-      <div
+      <motion.div
         className="ambient-wash absolute top-[28%] -right-28 w-[480px] h-[480px] rounded-full opacity-45 blur-3xl"
         style={{
+          y: prefersReduced ? 0 : parallaxMidY,
+          willChange: 'transform',
           background:
             'radial-gradient(circle, rgba(170,187,197,0.48) 0%, rgba(184,170,156,0.22) 46%, rgba(248,246,240,0) 72%)',
         }}
       />
-      <div
+      <motion.div
         className="ambient-wash absolute -bottom-36 left-[24%] w-[560px] h-[560px] rounded-full opacity-30 blur-3xl"
         style={{
+          y: prefersReduced ? 0 : parallaxBotY,
+          willChange: 'transform',
           background:
             'radial-gradient(circle, rgba(231,223,233,0.52) 0%, rgba(168,185,171,0.18) 48%, rgba(248,246,240,0) 72%)',
         }}

@@ -1,12 +1,21 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'motion/react';
 import {
   ArrowRight,
   Check,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Dice5,
   Disc3,
   Film,
+  Loader2,
   Music,
   Play,
   Search,
@@ -32,6 +41,7 @@ import {
   NavPage,
 } from '../types/cutscene';
 import { DiscoverFrameCard } from '../components/DiscoverFrameCard';
+import { CategoryFramesSection } from '../components/CategoryFramesSection';
 import { EditorialPhoto, StickerGraphic } from '../components/EditorialArtwork';
 import {
   DraggableHorizontalScroll,
@@ -357,7 +367,7 @@ const LAYOUT_STYLE_FILTERS: LayoutFilterOption[] = [
   { id: 'music-card', label: 'Music Card', types: ['music-card'] },
 ];
 
-const INITIAL_LIBRARY_BATCH = 16;
+const INITIAL_LIBRARY_BATCH = 8;
 
 export const ExplorePage: React.FC<ExplorePageProps> = ({
   selectedCategory,
@@ -371,9 +381,18 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   onOpenCaptionMatcher,
 }) => {
   const prefersReduced = useReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
   const categoriesRef = useRef<HTMLElement>(null);
   const trendingRef = useRef<HTMLElement>(null);
   const fullLibraryRef = useRef<HTMLElement>(null);
+  const expandTimerRef = useRef<number | null>(null);
+
+  const { scrollYProgress: heroScrollProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroGlowY = useTransform(heroScrollProgress, [0, 1], [0, 54]);
+  const heroCollageY = useTransform(heroScrollProgress, [0, 1], [0, 26]);
 
   const [libraryExpanded, setLibraryExpanded] = useState(
     selectedCategory !== 'All'
@@ -386,7 +405,8 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     null
   );
   const [searchQuery, setSearchQuery] = useState('');
-  const [visibleCount, setVisibleCount] = useState(INITIAL_LIBRARY_BATCH);
+  const [filteredListExpanded, setFilteredListExpanded] = useState(false);
+  const [isExpandingFiltered, setIsExpandingFiltered] = useState(false);
 
   // Quick Access states
   const [captionInput, setCaptionInput] = useState('');
@@ -401,6 +421,17 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
       setLibraryExpanded(true);
     }
   }, [selectedCategory]);
+
+  const categoryShelves = useMemo(
+    () =>
+      FRAME_CATEGORY_LIST.map((meta) => ({
+        meta,
+        frames: DISCOVER_FRAME_TEMPLATES.filter((tpl) =>
+          tpl.categories.includes(meta.id)
+        ),
+      })),
+    []
+  );
 
   // Curated limited Trending selection (8 diverse proportions & archetypes)
   const trendingFrames = useMemo(() => {
@@ -508,8 +539,29 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     searchQuery,
   ]);
 
-  const visibleFrames = filteredFrames.slice(0, visibleCount);
-  const hasMoreFrames = visibleCount < filteredFrames.length;
+  const visibleFrames = filteredListExpanded
+    ? filteredFrames
+    : filteredFrames.slice(0, INITIAL_LIBRARY_BATCH);
+  const hasMoreFrames = filteredFrames.length > INITIAL_LIBRARY_BATCH;
+
+  const handleToggleFilteredExpand = () => {
+    if (filteredListExpanded) {
+      setFilteredListExpanded(false);
+      setIsExpandingFiltered(false);
+      fullLibraryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (prefersReduced) {
+      setFilteredListExpanded(true);
+      return;
+    }
+    setIsExpandingFiltered(true);
+    if (expandTimerRef.current) window.clearTimeout(expandTimerRef.current);
+    expandTimerRef.current = window.setTimeout(() => {
+      setIsExpandingFiltered(false);
+      setFilteredListExpanded(true);
+    }, 150);
+  };
 
   const handleCategoryCardClick = (cat: CategoryCardSpec) => {
     onSelectCategory(cat.category);
@@ -517,7 +569,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     setSelectedChipId('all');
     setSelectedLayoutFilter(cat.layoutFilter || 'all');
     setActiveCategoryTitle(cat.label);
-    setVisibleCount(INITIAL_LIBRARY_BATCH);
+    setFilteredListExpanded(false);
     setLibraryExpanded(true);
     setTimeout(() => {
       fullLibraryRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -525,6 +577,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   };
 
   const handleViewAllFrames = () => {
+    setFilteredListExpanded(false);
     setLibraryExpanded(true);
     setTimeout(() => {
       fullLibraryRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -537,7 +590,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     onSelectCategory('All');
     setSelectedSubMood(null);
     setActiveCategoryTitle(null);
-    setVisibleCount(INITIAL_LIBRARY_BATCH);
+    setFilteredListExpanded(false);
   };
 
   const handleChipClick = (chip: InspirationChip) => {
@@ -545,7 +598,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     setSelectedSubMood(null);
     setActiveCategoryTitle(null);
     setSelectedChipId((prev) => (prev === chip.id ? 'all' : chip.id));
-    setVisibleCount(INITIAL_LIBRARY_BATCH);
+    setFilteredListExpanded(false);
   };
 
   const handleResetFilters = () => {
@@ -555,7 +608,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     setSelectedLayoutFilter('all');
     setActiveCategoryTitle(null);
     setSearchQuery('');
-    setVisibleCount(INITIAL_LIBRARY_BATCH);
+    setFilteredListExpanded(false);
   };
 
   const handleSurpriseMe = () => {
@@ -595,14 +648,25 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   return (
     <div className="relative z-10 pb-8">
       {/* 1. HERO SECTION — Clean Welcome + 4-Frame Curated Collage */}
-      <section className="relative px-4 sm:px-8 pt-10 pb-16 sm:pt-14 sm:pb-20 overflow-hidden">
-        <div
+      <section
+        ref={heroRef}
+        className="relative px-4 sm:px-8 pt-10 pb-16 sm:pt-14 sm:pb-20 overflow-hidden"
+      >
+        <motion.div
           aria-hidden="true"
+          style={
+            prefersReduced
+              ? {
+                  background:
+                    'radial-gradient(circle, rgba(231,223,233,0.55) 0%, rgba(223,231,224,0.35) 50%, transparent 75%)',
+                }
+              : {
+                  y: heroGlowY,
+                  background:
+                    'radial-gradient(circle, rgba(231,223,233,0.55) 0%, rgba(223,231,224,0.35) 50%, transparent 75%)',
+                }
+          }
           className="pointer-events-none absolute -top-24 right-0 w-[460px] h-[460px] rounded-full blur-3xl opacity-45"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(231,223,233,0.55) 0%, rgba(223,231,224,0.35) 50%, transparent 75%)',
-          }}
         />
 
         <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
@@ -661,23 +725,34 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
           </motion.div>
 
           {/* Right Column: Curated 4-Frame Collage */}
-          <div className="lg:col-span-6 relative">
+          <motion.div
+            style={prefersReduced ? undefined : { y: heroCollageY }}
+            className="lg:col-span-6 relative"
+          >
             {/* Subtle Floating Decorative Accents */}
             <motion.div
               aria-hidden="true"
-              animate={prefersReduced ? undefined : { y: [0, -5, 0] }}
+              animate={prefersReduced ? undefined : { y: [0, -6, 0], rotate: [0, 3, 0] }}
               transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
-              className="hidden sm:block pointer-events-none absolute -top-4 left-6 z-20 opacity-70"
+              className="hidden sm:block pointer-events-none absolute -top-4 left-6 z-20 opacity-75"
             >
               <StickerGraphic id="starlight" className="w-6 h-6" />
             </motion.div>
             <motion.div
               aria-hidden="true"
-              animate={prefersReduced ? undefined : { y: [0, 5, 0] }}
+              animate={prefersReduced ? undefined : { y: [0, 5, 0], rotate: [0, -4, 0] }}
               transition={{ duration: 7.5, repeat: Infinity, ease: 'easeInOut' }}
-              className="hidden sm:block pointer-events-none absolute -bottom-3 right-6 z-20 opacity-65"
+              className="hidden sm:block pointer-events-none absolute -bottom-3 right-6 z-20 opacity-70"
             >
               <StickerGraphic id="flower" className="w-7 h-7" />
+            </motion.div>
+            <motion.div
+              aria-hidden="true"
+              animate={prefersReduced ? undefined : { y: [0, -4, 0], x: [0, 3, 0] }}
+              transition={{ duration: 8.2, repeat: Infinity, ease: 'easeInOut' }}
+              className="hidden md:block pointer-events-none absolute top-1/2 -right-3 z-20 opacity-60"
+            >
+              <StickerGraphic id="butterfly" className="w-6 h-6" />
             </motion.div>
 
             <div className="grid grid-cols-2 gap-4 sm:gap-5 max-w-lg mx-auto">
@@ -771,7 +846,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                 );
               })}
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -984,7 +1059,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
-                    setVisibleCount(INITIAL_LIBRARY_BATCH);
+                    setFilteredListExpanded(false);
                   }}
                   placeholder="Search frames, vibes, songs..."
                   aria-label="Search inspiration frames"
@@ -1000,6 +1075,20 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               >
                 <Shuffle className="w-3.5 h-3.5 text-[#5D4F63]" />
                 <span>Surprise Me</span>
+              </TactileButton>
+
+              <TactileButton
+                type="button"
+                tapScale={0.95}
+                rippleTone="sage"
+                onClick={() => {
+                  setLibraryExpanded(false);
+                  trendingRef.current?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="h-10 px-3.5 rounded-xl bg-[#FFFEFA] hover:bg-[#EFE9DC]/60 text-[#6C635E] hover:text-[#302C2A] border border-[#DDD5C7] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <ChevronUp className="w-3.5 h-3.5" />
+                <span>Collapse</span>
               </TactileButton>
             </div>
           </div>
@@ -1100,7 +1189,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                   tapScale={0.95}
                   onClick={() => {
                     setSelectedSubMood(null);
-                    setVisibleCount(INITIAL_LIBRARY_BATCH);
+                    setFilteredListExpanded(false);
                   }}
                   className={`px-2.5 py-1 rounded-lg font-ui text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                     !selectedSubMood
@@ -1119,7 +1208,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                       tapScale={0.95}
                       onClick={() => {
                         setSelectedSubMood(active ? null : sm);
-                        setVisibleCount(INITIAL_LIBRARY_BATCH);
+                        setFilteredListExpanded(false);
                       }}
                       className={`px-2.5 py-1 rounded-lg font-ui text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                         active
@@ -1148,7 +1237,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                     rippleTone="lavender"
                     onClick={() => {
                       setSelectedLayoutFilter(opt.id);
-                      setVisibleCount(INITIAL_LIBRARY_BATCH);
+                      setFilteredListExpanded(false);
                     }}
                     className={`relative px-2.5 py-1.5 rounded-lg font-ui text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       active
@@ -1170,7 +1259,36 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             </DraggableHorizontalScroll>
           </div>
 
-          {filteredFrames.length === 0 ? (
+          {!hasActiveFilter ? (
+            <div className="space-y-2">
+              {categoryShelves.map((shelf) => (
+                <CategoryFramesSection
+                  key={shelf.meta.id}
+                  categoryMeta={shelf.meta}
+                  frames={shelf.frames}
+                  initialCount={8}
+                  favouriteIds={favouriteIds}
+                  selectedFrameId={selectedFrameId}
+                  onPreviewFrame={onPreviewFrame}
+                  onUseFrame={onUseFrame}
+                  onToggleFavourite={onToggleFavourite}
+                  onFindSimilar={(t) => {
+                    onSelectCategory(t.categories[0]);
+                    setSelectedSubMood(null);
+                    setActiveCategoryTitle(null);
+                    setFilteredListExpanded(false);
+                  }}
+                  onSelectCategoryHeading={(catId) => {
+                    onSelectCategory(catId);
+                    setSelectedSubMood(null);
+                    setActiveCategoryTitle(null);
+                    setFilteredListExpanded(false);
+                    fullLibraryRef.current?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                />
+              ))}
+            </div>
+          ) : filteredFrames.length === 0 ? (
             <div className="bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] p-12 text-center">
               <p className="font-display text-2xl text-[#302C2A] mb-2">
                 No frames matched your current filter
@@ -1189,39 +1307,108 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             </div>
           ) : (
             <>
-              <div className="columns-2 md:columns-3 lg:columns-4 gap-4 sm:gap-5">
-                {visibleFrames.map((tpl, idx) => (
-                  <DiscoverFrameCard
-                    key={tpl.id}
-                    template={tpl}
-                    index={idx}
-                    isSaved={favouriteIds.includes(tpl.id)}
-                    isSelected={selectedFrameId === tpl.id}
-                    onPreview={onPreviewFrame}
-                    onUseFrame={onUseFrame}
-                    onToggleSave={onToggleFavourite}
-                    onFindSimilar={(t) => {
-                      onSelectCategory(t.categories[0]);
-                      setSelectedSubMood(null);
-                      setActiveCategoryTitle(null);
-                    }}
-                  />
-                ))}
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 items-stretch">
+                <AnimatePresence initial={false}>
+                  {visibleFrames.map((tpl, idx) => {
+                    const isExtraItem = idx >= INITIAL_LIBRARY_BATCH;
+                    return (
+                      <motion.div
+                        key={tpl.id}
+                        layout={!prefersReduced}
+                        initial={
+                          isExtraItem && !prefersReduced
+                            ? { opacity: 0, y: 16, scale: 0.96 }
+                            : false
+                        }
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={
+                          prefersReduced
+                            ? { opacity: 0 }
+                            : { opacity: 0, y: -10, scale: 0.96 }
+                        }
+                        transition={{
+                          duration: 0.3,
+                          delay: isExtraItem
+                            ? Math.min((idx - INITIAL_LIBRARY_BATCH) * 0.03, 0.28)
+                            : 0,
+                          ease: [0.16, 1, 0.3, 1],
+                        }}
+                        className="h-full"
+                      >
+                        <DiscoverFrameCard
+                          template={tpl}
+                          index={idx}
+                          uniformGrid={true}
+                          isSaved={favouriteIds.includes(tpl.id)}
+                          isSelected={selectedFrameId === tpl.id}
+                          onPreview={onPreviewFrame}
+                          onUseFrame={onUseFrame}
+                          onToggleSave={onToggleFavourite}
+                          onFindSimilar={(t) => {
+                            onSelectCategory(t.categories[0]);
+                            setSelectedSubMood(null);
+                            setActiveCategoryTitle(null);
+                            setFilteredListExpanded(false);
+                          }}
+                        />
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
               </div>
+
+              <AnimatePresence>
+                {isExpandingFiltered && !prefersReduced && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.14 }}
+                    className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 mt-4 sm:mt-5"
+                  >
+                    {Array.from({
+                      length: Math.min(4, filteredFrames.length - INITIAL_LIBRARY_BATCH),
+                    }).map((_, i) => (
+                      <div
+                        key={i}
+                        aria-hidden="true"
+                        className="aspect-[4/5] rounded-2xl border border-[#DDD5C7]/80 bg-gradient-to-br from-[#F3EFE6] via-[#FFFEFA] to-[#EFE9DC] animate-pulse"
+                      />
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {hasMoreFrames && (
                 <div className="pt-8 pb-2 flex flex-col items-center gap-2.5">
                   <TactileButton
                     type="button"
+                    tapScale={0.96}
+                    hoverScale={1.02}
                     rippleTone="sage"
-                    onClick={() =>
-                      setVisibleCount((prev) =>
-                        Math.min(prev + INITIAL_LIBRARY_BATCH, filteredFrames.length)
-                      )
-                    }
-                    className="px-7 py-2.5 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C] font-ui text-xs font-semibold text-[#4A5F5C] cursor-pointer transition-colors shadow-xs"
+                    disabled={isExpandingFiltered}
+                    onClick={handleToggleFilteredExpand}
+                    aria-expanded={filteredListExpanded}
+                    className="px-7 py-2.5 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C] hover:bg-[#EFE9DC]/45 font-ui text-xs font-semibold text-[#4A5F5C] inline-flex items-center gap-2 cursor-pointer transition-colors shadow-xs disabled:opacity-70"
                   >
-                    Show More Frames ({filteredFrames.length - visibleFrames.length} remaining)
+                    {isExpandingFiltered ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Loading Frames...</span>
+                      </>
+                    ) : filteredListExpanded ? (
+                      <>
+                        <ChevronUp className="w-3.5 h-3.5" />
+                        <span>Show Less</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>
+                          View More ({filteredFrames.length - INITIAL_LIBRARY_BATCH} more)
+                        </span>
+                        <ChevronDown className="w-3.5 h-3.5" />
+                      </>
+                    )}
                   </TactileButton>
                   <p className="font-ui text-[11px] text-[#6C635E] tabular-nums">
                     Showing {visibleFrames.length} of {filteredFrames.length} frames
