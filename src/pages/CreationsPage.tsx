@@ -21,7 +21,12 @@ export const CreationsPage: React.FC<CreationsPageProps> = ({
 
   return (
     <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 pt-8 pb-24 md:pb-16">
-      <div className="pb-6 border-b border-[#DDD5C7] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <motion.div
+        initial={prefersReduced ? false : { opacity: 0, x: -18, y: 8 }}
+        animate={{ opacity: 1, x: 0, y: 0 }}
+        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        className="pb-6 border-b border-[#DDD5C7] flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+      >
         <div>
           <p className="font-decorative italic text-lg text-[#4A5F5C] mb-1">
             Your Finished Pictures
@@ -43,7 +48,7 @@ export const CreationsPage: React.FC<CreationsPageProps> = ({
           <Sparkles className="w-3.5 h-3.5" />
           <span>Create Another Frame</span>
         </TactileButton>
-      </div>
+      </motion.div>
 
       <div className="pt-8">
         {creations.length === 0 ? (
@@ -66,11 +71,18 @@ export const CreationsPage: React.FC<CreationsPageProps> = ({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {creations.map((cr) => (
+            {creations.map((cr, idx) => (
               <motion.div
                 key={cr.id}
+                initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+                whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
                 whileHover={prefersReduced ? undefined : { y: -3 }}
-                transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+                transition={{
+                  duration: 0.4,
+                  delay: Math.min((idx % 3) * 0.06, 0.18),
+                  ease: [0.16, 1, 0.3, 1],
+                }}
                 className="bg-[#FFFEFA] rounded-2xl overflow-hidden border border-[#DDD5C7] shadow-[0_6px_22px_rgba(48,44,42,0.045)] hover:shadow-[0_14px_32px_rgba(74,95,92,0.13)] transition-shadow flex flex-col justify-between"
               >
                 <TactileButton

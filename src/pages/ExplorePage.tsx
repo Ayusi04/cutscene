@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
   Check,
@@ -605,12 +605,12 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
           }}
         />
 
-        <div className="max-w-[1220px] mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
+        <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
           {/* Left Column: Clean Editorial Introduction */}
           <motion.div
-            initial={prefersReduced ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            initial={prefersReduced ? false : { opacity: 0, x: -24, y: 8 }}
+            animate={{ opacity: 1, x: 0, y: 0 }}
+            transition={{ duration: 0.62, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 text-center lg:text-left"
           >
             <p className="font-decorative italic text-lg sm:text-xl text-[#5D4F63] mb-3">
@@ -681,17 +681,21 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             </motion.div>
 
             <div className="grid grid-cols-2 gap-4 sm:gap-5 max-w-lg mx-auto">
-              {HERO_COLLAGE_FRAMES.map((card) => {
+              {HERO_COLLAGE_FRAMES.map((card, cardIdx) => {
                 const tpl =
                   DISCOVER_FRAME_TEMPLATES.find((t) => t.id === card.frameId) ||
                   DISCOVER_FRAME_TEMPLATES[0];
                 return (
                   <motion.div
                     key={card.id}
-                    initial={prefersReduced ? false : { opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    initial={
+                      prefersReduced
+                        ? false
+                        : { opacity: 0, x: cardIdx % 2 === 0 ? 18 : 28, y: 20 }
+                    }
+                    animate={{ opacity: 1, x: 0, y: 0 }}
                     transition={{
-                      duration: 0.55,
+                      duration: 0.58,
                       delay: card.delay,
                       ease: [0.16, 1, 0.3, 1],
                     }}
@@ -779,10 +783,10 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
       >
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8">
           <motion.div
-            initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-            whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
+            initial={prefersReduced ? false : { opacity: 0, x: -16, y: 10 }}
+            whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8"
           >
             <div>
@@ -806,16 +810,16 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             </TactileButton>
           </motion.div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             {HOMEPAGE_CATEGORY_CARDS.map((cat, idx) => (
               <motion.div
                 key={cat.id}
-                initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-                whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
+                initial={prefersReduced ? false : { opacity: 0, y: 20, x: -6 }}
+                whileInView={prefersReduced ? undefined : { opacity: 1, y: 0, x: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{
-                  duration: 0.4,
-                  delay: Math.min(idx * 0.04, 0.28),
+                  duration: 0.42,
+                  delay: Math.min((idx % 5) * 0.05, 0.25),
                   ease: [0.16, 1, 0.3, 1],
                 }}
               >
@@ -859,10 +863,10 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
         className="max-w-[1280px] mx-auto px-4 sm:px-8 py-14 sm:py-16 border-t border-[#DDD5C7] scroll-mt-16"
       >
         <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-          whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
+          initial={prefersReduced ? false : { opacity: 0, x: -16, y: 10 }}
+          whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8"
         >
           <div>
@@ -890,7 +894,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
           </TactileButton>
         </motion.div>
 
-        <div className="columns-2 md:columns-3 lg:columns-4 gap-4 sm:gap-5">
+        <div className="columns-2 lg:columns-4 gap-4 sm:gap-5">
           {trendingFrames.map((tpl, idx) => (
             <DiscoverFrameCard
               key={tpl.id}
@@ -932,13 +936,18 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
       </section>
 
       {/* EXPANDABLE FULL FRAME LIBRARY (Only revealed when clicking a category or View All Frames — no auto-scroll) */}
-      {libraryExpanded && (
-        <section
-          id="explore-more-inspiration"
-          ref={fullLibraryRef}
-          className="max-w-[1280px] mx-auto px-4 sm:px-8 py-14 border-t border-[#DDD5C7] scroll-mt-20"
-        >
-          <div id="explore-gallery" className="scroll-mt-20" />
+      <AnimatePresence>
+        {libraryExpanded && (
+          <motion.section
+            id="explore-more-inspiration"
+            ref={fullLibraryRef}
+            initial={prefersReduced ? false : { opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 14 }}
+            transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+            className="max-w-[1280px] mx-auto px-4 sm:px-8 py-14 border-t border-[#DDD5C7] scroll-mt-20"
+          >
+            <div id="explore-gallery" className="scroll-mt-20" />
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
             <div>
@@ -1221,8 +1230,9 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               )}
             </>
           )}
-        </section>
-      )}
+          </motion.section>
+        )}
+      </AnimatePresence>
 
       {/* 4. EDITOR'S PICKS — Large Handpicked Editorial Feature Cards */}
       <section
@@ -1231,10 +1241,10 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
       >
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8">
           <motion.div
-            initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-            whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
+            initial={prefersReduced ? false : { opacity: 0, x: -16, y: 10 }}
+            whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
             className="max-w-xl mb-8"
           >
             <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#4A5F5C]">
@@ -1257,12 +1267,12 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               return (
                 <motion.article
                   key={pick.id}
-                  initial={prefersReduced ? false : { opacity: 0, y: 16 }}
-                  whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
+                  initial={prefersReduced ? false : { opacity: 0, y: 22, x: -8 }}
+                  whileInView={prefersReduced ? undefined : { opacity: 1, y: 0, x: 0 }}
                   viewport={{ once: true, amount: 0.18 }}
                   transition={{
-                    duration: 0.48,
-                    delay: idx * 0.08,
+                    duration: 0.5,
+                    delay: idx * 0.09,
                     ease: [0.16, 1, 0.3, 1],
                   }}
                   whileHover={prefersReduced ? undefined : { y: -4 }}
@@ -1337,13 +1347,13 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
         id="quick-captions"
         className="py-14 sm:py-16 border-t border-[#DDD5C7] bg-[#F8F6F0]"
       >
-        <div className="max-w-[1140px] mx-auto px-4 sm:px-8">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-8">
           <motion.div
-            initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-            whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
+            initial={prefersReduced ? false : { opacity: 0, x: -16, y: 10 }}
+            whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7"
+            transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8"
           >
             <div>
               <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#5D4F63]">
@@ -1419,54 +1429,70 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                       key={group.theme}
                       type="button"
                       onClick={() => setActiveFeelingTheme(group.theme)}
-                      className={`px-3 py-1.5 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                      className={`relative px-3 py-1.5 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                         active
-                          ? 'bg-[#4A5F5C] text-[#FAF8F4]'
+                          ? 'text-[#FAF8F4]'
                           : 'bg-[#F8F6F0] border border-[#DDD5C7] text-[#6C635E] hover:text-[#302C2A]'
                       }`}
                     >
-                      {group.theme}
+                      {active && (
+                        <motion.span
+                          layoutId="quick-caption-feeling-pill"
+                          transition={SLIDE_INDICATOR_SPRING}
+                          className="absolute inset-0 rounded-xl bg-[#4A5F5C]"
+                        />
+                      )}
+                      <span className="relative z-[1]">{group.theme}</span>
                     </button>
                   );
                 })}
               </DraggableHorizontalScroll>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {activeFeelingGroup.sampleCaptions.slice(0, 4).map((line) => {
-                const isCopied = copiedCaption === line;
-                return (
-                  <div
-                    key={line}
-                    className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#F8F6F0] border border-[#DDD5C7]/85"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onOpenCaptionMatcher(line)}
-                      className="text-left font-decorative italic text-lg text-[#302C2A] hover:text-[#4A5F5C] truncate cursor-pointer flex-1"
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeFeelingTheme}
+                initial={prefersReduced ? false : { opacity: 0, x: 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={prefersReduced ? { opacity: 0 } : { opacity: 0, x: -12 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+              >
+                {activeFeelingGroup.sampleCaptions.slice(0, 4).map((line) => {
+                  const isCopied = copiedCaption === line;
+                  return (
+                    <div
+                      key={line}
+                      className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#F8F6F0] border border-[#DDD5C7]/85"
                     >
-                      “{line}”
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard?.writeText(line);
-                        setCopiedCaption(line);
-                        setTimeout(() => setCopiedCaption(null), 1500);
-                      }}
-                      aria-label={`Copy caption ${line}`}
-                      className="p-2 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] text-[#4A5F5C] hover:border-[#4A5F5C] cursor-pointer shrink-0"
-                    >
-                      {isCopied ? (
-                        <Check className="w-3.5 h-3.5" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
+                      <button
+                        type="button"
+                        onClick={() => onOpenCaptionMatcher(line)}
+                        className="text-left font-decorative italic text-lg text-[#302C2A] hover:text-[#4A5F5C] truncate cursor-pointer flex-1"
+                      >
+                        “{line}”
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(line);
+                          setCopiedCaption(line);
+                          setTimeout(() => setCopiedCaption(null), 1500);
+                        }}
+                        aria-label={`Copy caption ${line}`}
+                        className="p-2 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] text-[#4A5F5C] hover:border-[#4A5F5C] cursor-pointer shrink-0"
+                      >
+                        {isCopied ? (
+                          <Check className="w-3.5 h-3.5" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  );
+                })}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </section>
@@ -1476,13 +1502,13 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
         id="quick-songs"
         className="py-14 sm:py-16 border-t border-[#DDD5C7] bg-[#EFE9DC]/40"
       >
-        <div className="max-w-[1140px] mx-auto px-4 sm:px-8">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-8">
           <motion.div
-            initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-            whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
+            initial={prefersReduced ? false : { opacity: 0, x: -16, y: 10 }}
+            whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7"
+            transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8"
           >
             <div>
               <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#4A5F5C]">
@@ -1504,43 +1530,54 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
           </motion.div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {displayedSoftTracks.map((track) => {
+            {displayedSoftTracks.map((track, idx) => {
               const active = activeSongId === track.id;
               return (
-                <TactileButton
+                <motion.div
                   key={track.id}
-                  type="button"
-                  tapScale={0.97}
-                  hoverScale={1.01}
-                  rippleTone="sage"
-                  onClick={() => handlePlayTrack(track)}
-                  className={`p-4 rounded-2xl border text-left flex items-center gap-3.5 transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[#DFE7E0]/85 border-[#4A5F5C]'
-                      : 'bg-[#FFFEFA] border-[#DDD5C7] hover:border-[#A8B9AB] shadow-[0_4px_14px_rgba(48,44,42,0.03)]'
-                  }`}
+                  initial={prefersReduced ? false : { opacity: 0, x: -14, y: 12 }}
+                  whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: 0.42,
+                    delay: idx * 0.07,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
                 >
-                  <div
-                    className="w-12 h-12 rounded-xl border border-[#DDD5C7] flex items-center justify-center shrink-0"
-                    style={{ backgroundColor: `${track.accentHex}38` }}
+                  <TactileButton
+                    type="button"
+                    tapScale={0.97}
+                    hoverScale={1.01}
+                    rippleTone="sage"
+                    onClick={() => handlePlayTrack(track)}
+                    className={`w-full h-full p-4 rounded-2xl border text-left flex items-center gap-3.5 transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#DFE7E0]/85 border-[#4A5F5C]'
+                        : 'bg-[#FFFEFA] border-[#DDD5C7] hover:border-[#A8B9AB] shadow-[0_4px_14px_rgba(48,44,42,0.03)]'
+                    }`}
                   >
-                    <Disc3 className="w-5 h-5 text-[#4A5F5C]" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-ui text-xs font-semibold text-[#302C2A] truncate">
-                      {track.title}
-                    </p>
-                    <p className="font-body text-[11px] text-[#6C635E] truncate mt-0.5">
-                      {track.artist}
-                    </p>
-                    <p className="font-decorative italic text-xs text-[#4A5F5C] truncate mt-0.5">
-                      {track.vibe}
-                    </p>
-                  </div>
-                  <span className="w-8 h-8 rounded-full bg-[#F8F6F0] border border-[#DDD5C7] text-[#4A5F5C] flex items-center justify-center shrink-0">
-                    <Play className="w-3.5 h-3.5 ml-0.5" />
-                  </span>
-                </TactileButton>
+                    <div
+                      className="w-12 h-12 rounded-xl border border-[#DDD5C7] flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: `${track.accentHex}38` }}
+                    >
+                      <Disc3 className="w-5 h-5 text-[#4A5F5C]" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-ui text-xs font-semibold text-[#302C2A] truncate">
+                        {track.title}
+                      </p>
+                      <p className="font-body text-[11px] text-[#6C635E] truncate mt-0.5">
+                        {track.artist}
+                      </p>
+                      <p className="font-decorative italic text-xs text-[#4A5F5C] truncate mt-0.5">
+                        {track.vibe}
+                      </p>
+                    </div>
+                    <span className="w-8 h-8 rounded-full bg-[#F8F6F0] border border-[#DDD5C7] text-[#4A5F5C] flex items-center justify-center shrink-0">
+                      <Play className="w-3.5 h-3.5 ml-0.5" />
+                    </span>
+                  </TactileButton>
+                </motion.div>
               );
             })}
           </div>

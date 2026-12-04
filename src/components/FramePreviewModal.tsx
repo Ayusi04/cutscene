@@ -126,15 +126,15 @@ export const FramePreviewModal: React.FC<FramePreviewModalProps> = ({
                     initial={
                       prefersReduced
                         ? { opacity: 0 }
-                        : { opacity: 0, scale: 0.96, filter: 'blur(6px)' }
+                        : { opacity: 0, x: 20, scale: 0.97 }
                     }
-                    animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
                     exit={
                       prefersReduced
                         ? { opacity: 0 }
-                        : { opacity: 0, scale: 0.97, filter: 'blur(4px)' }
+                        : { opacity: 0, x: -16, scale: 0.97 }
                     }
-                    transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                     className="w-full max-w-[380px] rounded-2xl overflow-hidden shadow-[0_0_30px_rgba(168,185,171,0.22),0_18px_42px_rgba(48,44,42,0.12)] border border-[#DDD5C7]/80"
                   >
                     <FrameTemplateBlueprint

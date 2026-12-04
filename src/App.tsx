@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { AmbientBackdrop } from './components/AmbientBackdrop';
 import { Navbar, NavLinkKey } from './components/Navbar';
@@ -25,8 +25,19 @@ import {
   StudioCreation,
 } from './types/cutscene';
 
+const PAGE_ORDER: Record<NavPage, number> = {
+  explore: 0,
+  cutscene: 1,
+  categories: 2,
+  favourites: 3,
+  creations: 4,
+  profile: 5,
+};
+
 export default function App() {
   const [activePage, setActivePage] = useState<NavPage>('explore');
+  const [navDirection, setNavDirection] = useState<1 | -1>(1);
+  const prevPageRef = useRef<NavPage>('explore');
   const [exploreNavKey, setExploreNavKey] = useState<'home' | 'discover'>('home');
   const [exploreCategory, setExploreCategory] = useState<FrameCategoryId | 'All'>('All');
   const [categoriesFilter, setCategoriesFilter] = useState<FrameCategoryId | null>(null);
@@ -74,6 +85,11 @@ export default function App() {
   }, []);
 
   const navigate = (page: NavPage, sectionTarget?: 'top' | 'discover') => {
+    const prevIdx = PAGE_ORDER[prevPageRef.current] ?? 0;
+    const nextIdx = PAGE_ORDER[page] ?? 0;
+    setNavDirection(nextIdx >= prevIdx ? 1 : -1);
+    prevPageRef.current = page;
+
     setEditorSession(null);
     setActivePage(page);
     if (page === 'explore' && sectionTarget === 'discover') {
@@ -222,17 +238,17 @@ export default function App() {
         />
 
         <main className="flex-1 relative z-10">
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" custom={navDirection}>
             {editorSession ? (
               <motion.div
                 key={`editor-${editorSession.template.id}-${
                   editorSession.initialDraft?.id ||
                   (editorSession.initialPhotoUrl ? 'photo' : 'sample')
                 }`}
-                initial={{ opacity: 0, scale: 0.985, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, scale: 0.985, filter: 'blur(6px)' }}
-                transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ opacity: 0, y: 24, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 16, scale: 0.985 }}
+                transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
                 className="pt-4"
               >
                 <FabricFrameEditor
@@ -258,9 +274,27 @@ export default function App() {
             ) : (
               <motion.div
                 key={`page-${activePage}`}
-                initial={{ opacity: 0, y: 10, scale: 0.99, filter: 'blur(4px)' }}
-                animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, y: -8, scale: 0.99, filter: 'blur(4px)' }}
+                custom={navDirection}
+                variants={{
+                  enter: (dir: number) => ({
+                    opacity: 0,
+                    x: dir * 28,
+                    y: 6,
+                  }),
+                  center: {
+                    opacity: 1,
+                    x: 0,
+                    y: 0,
+                  },
+                  exit: (dir: number) => ({
+                    opacity: 0,
+                    x: -dir * 22,
+                    y: -4,
+                  }),
+                }}
+                initial="enter"
+                animate="center"
+                exit="exit"
                 transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
               >
                 {activePage === 'cutscene' && (

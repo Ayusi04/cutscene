@@ -164,8 +164,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       </section>
 
       {/* Two-Column Editorial Summary: Recent Drafts / Creations & Soundtrack + Captions */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-8">
-        <div className="lg:col-span-7 bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] p-6 space-y-5">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-8 items-start">
+        <motion.div
+          initial={prefersReduced ? false : { opacity: 0, x: -18 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.45, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          className="lg:col-span-7 bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] p-6 space-y-5"
+        >
           <div className="flex items-center justify-between">
             <div>
               <p className="font-decorative italic text-base text-[#4A5F5C]">
@@ -248,10 +253,15 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               </div>
             </div>
           )}
-        </div>
+        </motion.div>
 
         {/* Right Column: Music Vibe & Saved Captions */}
-        <div className="lg:col-span-5 space-y-6">
+        <motion.div
+          initial={prefersReduced ? false : { opacity: 0, x: 18 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.45, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+          className="lg:col-span-5 space-y-6"
+        >
           <div className="bg-[#EFE9DC]/55 rounded-3xl border border-[#DDD5C7] p-6 space-y-3">
             <div className="flex items-center justify-between">
               <p className="font-decorative italic text-base text-[#4A5F5C]">
@@ -314,7 +324,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               </div>
             )}
           </div>
-        </div>
+        </motion.div>
       </section>
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Search, Shuffle, Wand2, X } from 'lucide-react';
 import { DISCOVER_FRAME_TEMPLATES, FRAME_CATEGORY_LIST } from '../data/discoverFrames';
 import { DiscoverFrameTemplate, FrameCategoryId } from '../types/cutscene';
@@ -113,7 +113,12 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
   return (
     <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 pt-8 pb-24 md:pb-16">
       {/* Header */}
-      <div className="pb-6 border-b border-[#DDD5C7] flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <motion.div
+        initial={prefersReduced ? false : { opacity: 0, x: -18, y: 8 }}
+        animate={{ opacity: 1, x: 0, y: 0 }}
+        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        className="pb-6 border-b border-[#DDD5C7] flex flex-col md:flex-row md:items-end justify-between gap-4"
+      >
         <div>
           <p className="font-decorative italic text-lg text-[#4A5F5C] mb-1">
             12 Distinct Creative Worlds · {DISCOVER_FRAME_TEMPLATES.length} Original Frames
@@ -160,7 +165,7 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
             <span>Surprise Me</span>
           </TactileButton>
         </div>
-      </div>
+      </motion.div>
 
       {/* 12 Master Categories Grid */}
       <section className="pt-6 pb-8">
@@ -226,16 +231,24 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
       </section>
 
       {/* Filtered Frames Section */}
-      <section ref={framesSectionRef} className="pt-6 border-t border-[#DDD5C7]">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 className="font-display text-2xl sm:text-3xl text-[#302C2A]">
-              {selectedCategory ? selectedCategory : 'All 12 Master Categories'}
-            </h2>
-            <p className="font-body text-xs sm:text-sm text-[#6C635E] mt-0.5 tabular-nums">
-              {matchingFrames.length} {matchingFrames.length === 1 ? 'frame' : 'frames'} ready for your photography
-            </p>
-          </div>
+      <section ref={framesSectionRef} className="pt-6 border-t border-[#DDD5C7] scroll-mt-20">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedCategory || 'all'}
+              initial={prefersReduced ? false : { opacity: 0, x: 14 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, x: -10 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <h2 className="font-display text-2xl sm:text-3xl text-[#302C2A]">
+                {selectedCategory ? selectedCategory : 'All 12 Master Categories'}
+              </h2>
+              <p className="font-body text-xs sm:text-sm text-[#6C635E] mt-0.5 tabular-nums">
+                {matchingFrames.length} {matchingFrames.length === 1 ? 'frame' : 'frames'} ready for your photography
+              </p>
+            </motion.div>
+          </AnimatePresence>
 
           {selectedCategory && (
             <TactileButton

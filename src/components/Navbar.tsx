@@ -105,7 +105,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       {/* Desktop Minimal Warm Cream Editorial Navigation */}
-      <header className="sticky top-3 z-40 hidden md:block px-6 pointer-events-none">
+      <motion.header
+        initial={{ opacity: 0, y: -14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+        className="sticky top-3 z-40 hidden md:block px-6 pointer-events-none"
+      >
         <div
           className={`max-w-[1280px] mx-auto h-14 px-6 rounded-2xl backdrop-blur-xl flex items-center justify-between gap-6 pointer-events-auto transition-all duration-300 ${
             scrolled
@@ -207,7 +212,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </TactileButton>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       {/* Mobile Compact Top Bar */}
       <div className="md:hidden flex items-center justify-between px-4 py-3 bg-[#FFFEFA]/92 backdrop-blur-md border-b border-[#DDD5C7]">
@@ -252,7 +257,10 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* Mobile Compact Bottom Navigation Bar with Sliding Highlight */}
-      <nav
+      <motion.nav
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         aria-label="Mobile navigation"
         className="md:hidden fixed bottom-2.5 left-3 right-3 z-50 h-14 rounded-2xl bg-[#FFFEFA]/95 backdrop-blur-xl border border-[#DDD5C7] shadow-[0_10px_28px_rgba(48,44,42,0.12)] px-1.5 flex items-center justify-around"
       >
@@ -284,7 +292,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </TactileButton>
           );
         })}
-      </nav>
+      </motion.nav>
     </>
   );
 };

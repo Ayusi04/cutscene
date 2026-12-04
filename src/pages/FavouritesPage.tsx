@@ -12,7 +12,7 @@ import {
   Trash2,
   Wand2,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { DISCOVER_FRAME_TEMPLATES } from '../data/discoverFrames';
 import {
   DiscoverFrameTemplate,
@@ -55,6 +55,14 @@ type LibraryTab =
   | 'recent'
   | 'captions';
 
+const TAB_ORDER: Record<LibraryTab, number> = {
+  favourites: 0,
+  collections: 1,
+  drafts: 2,
+  recent: 3,
+  captions: 4,
+};
+
 export const FavouritesPage: React.FC<FavouritesPageProps> = ({
   favouriteIds,
   selectedFrameId = null,
@@ -74,9 +82,16 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
   onMatchCaption,
   onNavigate,
 }) => {
+  const prefersReduced = useReducedMotion();
   const [activeTab, setActiveTab] = useState<LibraryTab>('favourites');
+  const [tabDirection, setTabDirection] = useState<1 | -1>(1);
   const [newColName, setNewColName] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const handleTabChange = (nextTab: LibraryTab) => {
+    setTabDirection(TAB_ORDER[nextTab] >= TAB_ORDER[activeTab] ? 1 : -1);
+    setActiveTab(nextTab);
+  };
 
   const savedFrames = DISCOVER_FRAME_TEMPLATES.filter((t) =>
     favouriteIds.includes(t.id)
@@ -94,7 +109,12 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
 
   return (
     <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 pt-8 pb-24 md:pb-16">
-      <div className="pb-6 border-b border-[#DDD5C7] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <motion.div
+        initial={prefersReduced ? false : { opacity: 0, x: -18, y: 8 }}
+        animate={{ opacity: 1, x: 0, y: 0 }}
+        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        className="pb-6 border-b border-[#DDD5C7] flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+      >
         <div>
           <p className="font-decorative italic text-lg text-[#4A5F5C] mb-1">
             Personal Studio Library
@@ -110,7 +130,7 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
         <span className="font-ui text-xs text-[#6C635E] tabular-nums">
           {savedFrames.length} saved · {collections.length} collections · {drafts.length} drafts
         </span>
-      </div>
+      </motion.div>
 
       {/* Tabs with Sliding Highlight & Horizontal Swipe/Drag */}
       <DraggableHorizontalScroll className="flex items-center gap-2 pt-5 pb-2">
@@ -129,7 +149,7 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
               type="button"
               tapScale={0.95}
               rippleTone={active ? 'light' : 'sage'}
-              onClick={() => setActiveTab(t.id)}
+              onClick={() => handleTabChange(t.id)}
               className={`relative px-3.5 py-2 rounded-xl font-ui text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 active
                   ? 'text-[#FAF8F4]'
@@ -152,6 +172,22 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
         })}
       </DraggableHorizontalScroll>
 
+      <AnimatePresence mode="wait" custom={tabDirection}>
+        <motion.div
+          key={activeTab}
+          custom={tabDirection}
+          variants={{
+            enter: (dir: number) =>
+              prefersReduced ? { opacity: 0 } : { opacity: 0, x: dir * 22 },
+            center: { opacity: 1, x: 0 },
+            exit: (dir: number) =>
+              prefersReduced ? { opacity: 0 } : { opacity: 0, x: -dir * 16 },
+          }}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+        >
       {/* TAB 1: SAVED FRAMES */}
       {activeTab === 'favourites' && (
         <div className="pt-6">
@@ -441,6 +477,8 @@ export const FavouritesPage: React.FC<FavouritesPageProps> = ({
           )}
         </div>
       )}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 };
