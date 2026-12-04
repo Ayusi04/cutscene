@@ -6,6 +6,7 @@ import {
   FrameLayoutType,
   StoryAssistResult,
 } from '../types/cutscene';
+import { SOFT_MUSIC_TRACKS } from '../data/softMusicCatalog';
 import {
   CaptionMatchResult,
   matchCaptionToFrames,
@@ -34,13 +35,8 @@ export async function fetchFrameStoryAssist(params: {
   return payload as StoryAssistResult;
 }
 
-export async function fetchBackgroundTracks(): Promise<BackgroundTrack[]> {
-  const response = await fetch('/api/background-tracks');
-  const payload = await response.json();
-  if (!response.ok) {
-    throw new Error(payload?.error || 'Unable to load background tracks.');
-  }
-  return (payload?.tracks || []) as BackgroundTrack[];
+export function getSoftMusicTracks(): BackgroundTrack[] {
+  return SOFT_MUSIC_TRACKS;
 }
 
 export async function analyzeCaptionForFrames(

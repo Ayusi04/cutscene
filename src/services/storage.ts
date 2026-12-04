@@ -17,8 +17,8 @@ const STORAGE_KEYS = {
 };
 
 const DEFAULT_MUSIC_PREFS: MusicPreferences = {
-  selectedTrackId: 'track-glue-song',
-  volume: 0.48,
+  selectedTrackId: 'soft-afternoon-sunbeam',
+  volume: 0.42,
   isMuted: false,
   selectedMood: 'All',
   isShuffled: false,
@@ -219,7 +219,28 @@ export const storageService = {
       STORAGE_KEYS.MUSIC_PREFS,
       DEFAULT_MUSIC_PREFS
     );
-    return { ...DEFAULT_MUSIC_PREFS, ...stored };
+    const validMoods = new Set([
+      'All',
+      'Felt Piano',
+      'Dreamy Rhodes',
+      'Ambient & Rain',
+      'Music Box',
+    ]);
+    const selectedTrackId =
+      stored.selectedTrackId && stored.selectedTrackId.startsWith('soft-')
+        ? stored.selectedTrackId
+        : DEFAULT_MUSIC_PREFS.selectedTrackId;
+    const selectedMood =
+      stored.selectedMood && validMoods.has(stored.selectedMood)
+        ? stored.selectedMood
+        : DEFAULT_MUSIC_PREFS.selectedMood;
+
+    return {
+      ...DEFAULT_MUSIC_PREFS,
+      ...stored,
+      selectedTrackId,
+      selectedMood,
+    };
   },
 
   saveMusicPreferences(prefs: MusicPreferences): void {

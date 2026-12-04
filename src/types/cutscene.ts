@@ -298,20 +298,19 @@ export interface FrameDraft {
 
 export type MusicMoodStation =
   | 'All'
-  | 'Bedroom Pop'
-  | 'Ethereal & Nostalgic'
-  | 'Vintage & Romantic'
-  | 'Cozy Indian Indie';
+  | 'Felt Piano'
+  | 'Dreamy Rhodes'
+  | 'Ambient & Rain'
+  | 'Music Box';
 
 export interface BackgroundTrack {
   id: string;
   title: string;
   artist: string;
   vibe: string;
-  moodStation?: Exclude<MusicMoodStation, 'All'>;
-  previewUrl: string;
-  artworkUrl: string;
-  appleMusicUrl: string;
+  moodStation: Exclude<MusicMoodStation, 'All'>;
+  tempoBpm: number;
+  accentHex: string;
 }
 
 export interface MusicPreferences {
