@@ -443,49 +443,22 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 items-stretch">
-              <AnimatePresence initial={false}>
-                {visibleFrames.map((tpl, idx) => {
-                  const isExtraItem = idx >= INITIAL_CATEGORY_COUNT;
-                  return (
-                    <motion.div
-                      key={tpl.id}
-                      layout={!prefersReduced}
-                      initial={
-                        isExtraItem && !prefersReduced
-                          ? { opacity: 0, y: 16, scale: 0.96 }
-                          : false
-                      }
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={
-                        prefersReduced
-                          ? { opacity: 0 }
-                          : { opacity: 0, y: -10, scale: 0.96 }
-                      }
-                      transition={{
-                        duration: 0.3,
-                        delay: isExtraItem
-                          ? Math.min((idx - INITIAL_CATEGORY_COUNT) * 0.03, 0.28)
-                          : 0,
-                        ease: [0.16, 1, 0.3, 1],
-                      }}
-                      className="h-full"
-                    >
-                      <DiscoverFrameCard
-                        template={tpl}
-                        index={idx}
-                        uniformGrid={true}
-                        isSaved={favouriteIds.includes(tpl.id)}
-                        isSelected={selectedFrameId === tpl.id}
-                        onPreview={onPreviewFrame}
-                        onUseFrame={onUseFrame}
-                        onToggleSave={onToggleFavourite}
-                        onFindSimilar={(t) => handleCategoryPick(t.categories[0])}
-                      />
-                    </motion.div>
-                  );
-                })}
-              </AnimatePresence>
+            <div className="columns-2 md:columns-3 lg:columns-4 gap-4 sm:gap-5">
+              {visibleFrames.map((tpl, idx) => (
+                <DiscoverFrameCard
+                  key={tpl.id}
+                  template={tpl}
+                  index={idx}
+                  uniformGrid={false}
+                  isNewlyRevealed={idx >= INITIAL_CATEGORY_COUNT}
+                  isSaved={favouriteIds.includes(tpl.id)}
+                  isSelected={selectedFrameId === tpl.id}
+                  onPreview={onPreviewFrame}
+                  onUseFrame={onUseFrame}
+                  onToggleSave={onToggleFavourite}
+                  onFindSimilar={(t) => handleCategoryPick(t.categories[0])}
+                />
+              ))}
             </div>
 
             <AnimatePresence>

@@ -15,6 +15,7 @@ interface DiscoverFrameCardProps {
   isSaved: boolean;
   isSelected?: boolean;
   uniformGrid?: boolean;
+  isNewlyRevealed?: boolean;
   onPreview: (template: DiscoverFrameTemplate) => void;
   onUseFrame: (template: DiscoverFrameTemplate) => void;
   onToggleSave: (id: string) => void;
@@ -27,6 +28,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
   isSaved,
   isSelected = false,
   uniformGrid = false,
+  isNewlyRevealed = false,
   onPreview,
   onUseFrame,
   onToggleSave,
@@ -104,12 +106,19 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
       initial={
         prefersReduced
           ? false
-          : { opacity: 0, x: index % 2 === 0 ? -16 : 16, y: 20 }
+          : isNewlyRevealed
+          ? { opacity: 0, y: 20, scale: 0.96 }
+          : { opacity: 0, x: index % 2 === 0 ? -14 : 14, y: 18 }
       }
-      whileInView={prefersReduced ? undefined : { opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
+      animate={isNewlyRevealed ? { opacity: 1, y: 0, scale: 1 } : undefined}
+      whileInView={
+        prefersReduced || isNewlyRevealed
+          ? undefined
+          : { opacity: 1, x: 0, y: 0 }
+      }
+      viewport={{ once: true, amount: 0.05 }}
       transition={{
-        duration: 0.44,
+        duration: 0.42,
         delay: Math.min((index % 8) * 0.035, 0.24),
         ease: [0.16, 1, 0.3, 1],
       }}

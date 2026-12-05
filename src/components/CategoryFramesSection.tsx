@@ -127,50 +127,23 @@ export const CategoryFramesSection: React.FC<CategoryFramesSectionProps> = ({
         )}
       </div>
 
-      {/* Responsive Aligned Frame Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 items-stretch">
-        <AnimatePresence initial={false}>
-          {visibleFrames.map((tpl, idx) => {
-            const isExtraItem = idx >= initialCount;
-            return (
-              <motion.div
-                key={tpl.id}
-                layout={!prefersReduced}
-                initial={
-                  isExtraItem && !prefersReduced
-                    ? { opacity: 0, y: 16, scale: 0.96 }
-                    : false
-                }
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={
-                  prefersReduced
-                    ? { opacity: 0 }
-                    : { opacity: 0, y: -10, scale: 0.96 }
-                }
-                transition={{
-                  duration: 0.3,
-                  delay: isExtraItem
-                    ? Math.min((idx - initialCount) * 0.035, 0.28)
-                    : 0,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="h-full"
-              >
-                <DiscoverFrameCard
-                  template={tpl}
-                  index={idx}
-                  uniformGrid={true}
-                  isSaved={favouriteIds.includes(tpl.id)}
-                  isSelected={selectedFrameId === tpl.id}
-                  onPreview={onPreviewFrame}
-                  onUseFrame={onUseFrame}
-                  onToggleSave={onToggleFavourite}
-                  onFindSimilar={onFindSimilar}
-                />
-              </motion.div>
-            );
-          })}
-        </AnimatePresence>
+      {/* Pinterest-Style Masonry Frame Gallery */}
+      <div className="columns-2 md:columns-3 lg:columns-4 gap-4 sm:gap-5">
+        {visibleFrames.map((tpl, idx) => (
+          <DiscoverFrameCard
+            key={tpl.id}
+            template={tpl}
+            index={idx}
+            uniformGrid={false}
+            isNewlyRevealed={idx >= initialCount}
+            isSaved={favouriteIds.includes(tpl.id)}
+            isSelected={selectedFrameId === tpl.id}
+            onPreview={onPreviewFrame}
+            onUseFrame={onUseFrame}
+            onToggleSave={onToggleFavourite}
+            onFindSimilar={onFindSimilar}
+          />
+        ))}
       </div>
 
       {/* Brief Subtle Loading Shimmer While Expanding */}
@@ -181,7 +154,7 @@ export const CategoryFramesSection: React.FC<CategoryFramesSectionProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.14 }}
-            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 mt-4 sm:mt-5"
+            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 mt-3"
           >
             {Array.from({ length: Math.min(4, remainingCount) }).map((_, i) => (
               <div

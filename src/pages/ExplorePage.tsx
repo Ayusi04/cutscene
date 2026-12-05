@@ -37,6 +37,7 @@ import {
 } from '../types/cutscene';
 import { DiscoverFrameCard } from '../components/DiscoverFrameCard';
 import { CategoryFramesSection } from '../components/CategoryFramesSection';
+import { HorizontalCategoryMarquee } from '../components/HorizontalCategoryMarquee';
 import { EditorialPhoto, StickerGraphic } from '../components/EditorialArtwork';
 import {
   DraggableHorizontalScroll,
@@ -135,6 +136,7 @@ interface CategoryCardSpec {
   subtitle: string;
   category: FrameCategoryId | 'All';
   layoutFilter?: string;
+  searchFilter?: string;
   image: string;
   tintBg: string;
 }
@@ -165,6 +167,22 @@ const HOMEPAGE_CATEGORY_CARDS: CategoryCardSpec[] = [
     tintBg: '#EBF0F3',
   },
   {
+    id: 'cat-soft',
+    label: 'Soft Aesthetic',
+    subtitle: 'Lavender mist & silk ribbons',
+    category: 'Soft & Aesthetic',
+    image: SCENE_IMAGES.mirrorCoquette,
+    tintBg: '#EFEAF2',
+  },
+  {
+    id: 'cat-vintage',
+    label: 'Vintage',
+    subtitle: 'Vinyl nostalgia & warm grain',
+    category: 'Vintage & Retro',
+    image: SCENE_IMAGES.vinylTurntable,
+    tintBg: '#EDE6DB',
+  },
+  {
     id: 'cat-minimal',
     label: 'Minimal',
     subtitle: 'Gallery mats & clean geometry',
@@ -174,20 +192,30 @@ const HOMEPAGE_CATEGORY_CARDS: CategoryCardSpec[] = [
     tintBg: '#EFECE6',
   },
   {
-    id: 'cat-soft',
-    label: 'Soft',
-    subtitle: 'Lavender mist & silk ribbons',
-    category: 'Soft & Aesthetic',
-    image: SCENE_IMAGES.mirrorCoquette,
-    tintBg: '#EFEAF2',
+    id: 'cat-film',
+    label: 'Film',
+    subtitle: '35mm strips & contact sheets',
+    category: 'All',
+    layoutFilter: 'film',
+    image: SCENE_IMAGES.beachSunset,
+    tintBg: '#E7E3DC',
   },
   {
-    id: 'cat-vintage',
-    label: 'Vintage',
-    subtitle: '35mm strips & vinyl nostalgia',
-    category: 'Vintage & Retro',
-    image: SCENE_IMAGES.vinylTurntable,
-    tintBg: '#EDE6DB',
+    id: 'cat-college',
+    label: 'College',
+    subtitle: 'Campus Polaroids & grad days',
+    category: 'Friendship & Memories',
+    image: SCENE_IMAGES.specialGraduation,
+    tintBg: '#EAEFE9',
+  },
+  {
+    id: 'cat-party',
+    label: 'Party',
+    subtitle: 'Flash candids & after-hours',
+    category: 'All',
+    searchFilter: 'party',
+    image: SCENE_IMAGES.y2kFlash,
+    tintBg: '#EAE6F0',
   },
   {
     id: 'cat-couple',
@@ -218,8 +246,8 @@ const HOMEPAGE_CATEGORY_CARDS: CategoryCardSpec[] = [
     label: 'Celebration',
     subtitle: 'Journal collages & milestones',
     category: 'Scrapbook & Journal',
-    image: SCENE_IMAGES.specialGraduation,
-    tintBg: '#EAEFE9',
+    image: SCENE_IMAGES.coquetteTea,
+    tintBg: '#F1ECE4',
   },
 ];
 
@@ -383,6 +411,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   const trendingRef = useRef<HTMLElement>(null);
   const fullLibraryRef = useRef<HTMLElement>(null);
   const expandTimerRef = useRef<number | null>(null);
+  const trendingExpandTimerRef = useRef<number | null>(null);
 
   const { scrollYProgress: heroScrollProgress } = useScroll({
     target: heroRef,
@@ -398,12 +427,17 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   const [selectedChipId, setSelectedChipId] = useState<string>('all');
   const [selectedSubMood, setSelectedSubMood] = useState<string | null>(null);
   const [selectedLayoutFilter, setSelectedLayoutFilter] = useState<string>('all');
+  const [selectedMarqueeCategoryId, setSelectedMarqueeCategoryId] = useState<
+    string | null
+  >(null);
   const [activeCategoryTitle, setActiveCategoryTitle] = useState<string | null>(
     null
   );
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredListExpanded, setFilteredListExpanded] = useState(false);
   const [isExpandingFiltered, setIsExpandingFiltered] = useState(false);
+  const [trendingExpanded, setTrendingExpanded] = useState(false);
+  const [isExpandingTrending, setIsExpandingTrending] = useState(false);
 
   // Quick Access states
   const [captionInput, setCaptionInput] = useState('');
@@ -417,6 +451,14 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     }
   }, [selectedCategory]);
 
+  useEffect(() => {
+    return () => {
+      if (expandTimerRef.current) window.clearTimeout(expandTimerRef.current);
+      if (trendingExpandTimerRef.current)
+        window.clearTimeout(trendingExpandTimerRef.current);
+    };
+  }, []);
+
   const categoryShelves = useMemo(
     () =>
       FRAME_CATEGORY_LIST.map((meta) => ({
@@ -428,8 +470,8 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     []
   );
 
-  // Curated limited Trending selection (8 diverse proportions & archetypes)
-  const trendingFrames = useMemo(() => {
+  // Curated Trending pool (8 shown initially + 8 revealed on View More)
+  const trendingPool = useMemo(() => {
     const desiredOrder: FrameLayoutType[] = [
       'polaroid',
       'scrapbook',
@@ -439,6 +481,14 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
       'newspaper',
       'torn-paper',
       'postcard',
+      'love-letter',
+      'editorial',
+      'magazine',
+      'retro-window',
+      'camera-viewfinder',
+      'boarding-pass',
+      'music-card',
+      'memory-wall',
     ];
     const picked: DiscoverFrameTemplate[] = [];
     for (const layout of desiredOrder) {
@@ -454,8 +504,13 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
         );
       if (match) picked.push(match);
     }
-    return picked.slice(0, 8);
+    return picked.slice(0, 16);
   }, []);
+
+  const INITIAL_TRENDING_COUNT = 8;
+  const visibleTrendingFrames = trendingExpanded
+    ? trendingPool
+    : trendingPool.slice(0, INITIAL_TRENDING_COUNT);
 
   const dimensionChips = useMemo(() => {
     if (dimension === 'occasion') return OCCASION_CHIPS;
@@ -558,11 +613,36 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     }, 150);
   };
 
+  const handleToggleTrendingExpand = () => {
+    if (trendingExpanded) {
+      setTrendingExpanded(false);
+      setIsExpandingTrending(false);
+      const top = trendingRef.current?.getBoundingClientRect().top ?? 0;
+      if (top < -60) {
+        trendingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      return;
+    }
+    if (prefersReduced) {
+      setTrendingExpanded(true);
+      return;
+    }
+    setIsExpandingTrending(true);
+    if (trendingExpandTimerRef.current)
+      window.clearTimeout(trendingExpandTimerRef.current);
+    trendingExpandTimerRef.current = window.setTimeout(() => {
+      setIsExpandingTrending(false);
+      setTrendingExpanded(true);
+    }, 150);
+  };
+
   const handleCategoryCardClick = (cat: CategoryCardSpec) => {
+    setSelectedMarqueeCategoryId(cat.id);
     onSelectCategory(cat.category);
     setSelectedSubMood(null);
     setSelectedChipId('all');
     setSelectedLayoutFilter(cat.layoutFilter || 'all');
+    setSearchQuery(cat.searchFilter || '');
     setActiveCategoryTitle(cat.label);
     setFilteredListExpanded(false);
     setLibraryExpanded(true);
@@ -582,6 +662,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   const handleDimensionChange = (nextDim: InspirationDimension) => {
     setDimension(nextDim);
     setSelectedChipId('all');
+    setSelectedMarqueeCategoryId(null);
     onSelectCategory('All');
     setSelectedSubMood(null);
     setActiveCategoryTitle(null);
@@ -589,6 +670,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   };
 
   const handleChipClick = (chip: InspirationChip) => {
+    setSelectedMarqueeCategoryId(null);
     onSelectCategory('All');
     setSelectedSubMood(null);
     setActiveCategoryTitle(null);
@@ -597,6 +679,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   };
 
   const handleResetFilters = () => {
+    setSelectedMarqueeCategoryId(null);
     onSelectCategory('All');
     setSelectedSubMood(null);
     setSelectedChipId('all');
@@ -880,14 +963,14 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
         </ScrollSlideTrack>
       </div>
 
-      {/* 2. EXPLORE CATEGORIES — Organized Visual Cards (Static Responsive Grid) */}
+      {/* 2. EXPLORE CATEGORIES — Continuous Horizontal Auto-Scrolling Gallery with Hover Pause & Swipe */}
       <section
         id="discover-section"
         ref={categoriesRef}
         className="py-14 sm:py-16 border-t border-[#DDD5C7] bg-[#EFE9DC]/35 scroll-mt-16 overflow-x-clip"
       >
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
             <ScrollSlideReveal direction="left" distance={32}>
               <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#4A5F5C]">
                 Browse by Mood &amp; Occasion
@@ -911,58 +994,15 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             </ScrollSlideReveal>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            {HOMEPAGE_CATEGORY_CARDS.map((cat, idx) => (
-              <motion.div
-                key={cat.id}
-                initial={
-                  prefersReduced
-                    ? false
-                    : { opacity: 0, y: 22, x: idx % 2 === 0 ? -18 : 18 }
-                }
-                whileInView={prefersReduced ? undefined : { opacity: 1, y: 0, x: 0 }}
-                viewport={{ once: true, amount: 0.12 }}
-                transition={{
-                  duration: 0.48,
-                  delay: Math.min((idx % 5) * 0.055, 0.25),
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                style={{ willChange: 'transform, opacity' }}
-              >
-                <TactileButton
-                  type="button"
-                  tapScale={0.96}
-                  hoverScale={1.015}
-                  rippleTone="sage"
-                  onClick={() => handleCategoryCardClick(cat)}
-                  className="w-full h-full rounded-2xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#A8B9AB] p-2.5 text-left shadow-[0_4px_16px_rgba(48,44,42,0.04)] hover:shadow-[0_12px_28px_rgba(74,95,92,0.11)] transition-all cursor-pointer group"
-                >
-                  <div
-                    className="aspect-[4/3] rounded-xl overflow-hidden mb-2.5"
-                    style={{ backgroundColor: cat.tintBg }}
-                  >
-                    <EditorialPhoto
-                      src={cat.image}
-                      alt={cat.label}
-                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="px-1 pb-0.5">
-                    <p className="font-display text-base text-[#302C2A] group-hover:text-[#4A5F5C] transition-colors truncate">
-                      {cat.label}
-                    </p>
-                    <p className="font-body text-[11px] text-[#6C635E] truncate mt-0.5">
-                      {cat.subtitle}
-                    </p>
-                  </div>
-                </TactileButton>
-              </motion.div>
-            ))}
-          </div>
+          <HorizontalCategoryMarquee
+            items={HOMEPAGE_CATEGORY_CARDS}
+            selectedId={selectedMarqueeCategoryId}
+            onSelect={handleCategoryCardClick}
+          />
         </div>
       </section>
 
-      {/* 3. TRENDING FRAMES — Limited Pinterest-Style Masonry Grid + View All Frames */}
+      {/* 3. TRENDING FRAMES — Pinterest-Style Masonry Grid + View More + View All Frames */}
       <section
         id="trending-frames"
         ref={trendingRef}
@@ -997,17 +1037,20 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
         </div>
 
         <div className="columns-2 lg:columns-4 gap-4 sm:gap-5">
-          {trendingFrames.map((tpl, idx) => (
+          {visibleTrendingFrames.map((tpl, idx) => (
             <DiscoverFrameCard
               key={tpl.id}
               template={tpl}
               index={idx}
+              uniformGrid={false}
+              isNewlyRevealed={idx >= INITIAL_TRENDING_COUNT}
               isSaved={favouriteIds.includes(tpl.id)}
               isSelected={selectedFrameId === tpl.id}
               onPreview={onPreviewFrame}
               onUseFrame={onUseFrame}
               onToggleSave={onToggleFavourite}
               onFindSimilar={(t) => {
+                setSelectedMarqueeCategoryId(null);
                 onSelectCategory(t.categories[0]);
                 setSelectedSubMood(null);
                 setActiveCategoryTitle(null);
@@ -1020,8 +1063,60 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
           ))}
         </div>
 
-        {!libraryExpanded && (
-          <div className="mt-8 text-center">
+        <AnimatePresence>
+          {isExpandingTrending && !prefersReduced && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.14 }}
+              className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-3"
+            >
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  aria-hidden="true"
+                  className="aspect-[4/5] rounded-2xl border border-[#DDD5C7]/80 bg-gradient-to-br from-[#F3EFE6] via-[#FFFEFA] to-[#EFE9DC] animate-pulse"
+                />
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          {trendingPool.length > INITIAL_TRENDING_COUNT && (
+            <TactileButton
+              type="button"
+              tapScale={0.96}
+              hoverScale={1.02}
+              rippleTone="sage"
+              disabled={isExpandingTrending}
+              onClick={handleToggleTrendingExpand}
+              aria-expanded={trendingExpanded}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C] hover:bg-[#EFE9DC]/45 text-[#4A5F5C] font-ui text-xs sm:text-sm font-semibold shadow-xs cursor-pointer transition-colors disabled:opacity-70"
+            >
+              {isExpandingTrending ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Loading Frames...</span>
+                </>
+              ) : trendingExpanded ? (
+                <>
+                  <ChevronUp className="w-4 h-4" />
+                  <span>Show Less</span>
+                </>
+              ) : (
+                <>
+                  <span>
+                    View More ({trendingPool.length - INITIAL_TRENDING_COUNT} more)
+                  </span>
+                  <ChevronDown className="w-4 h-4" />
+                </>
+              )}
+            </TactileButton>
+          )}
+
+          {!libraryExpanded && (
             <MagneticButton
               type="button"
               rippleTone="light"
@@ -1030,11 +1125,11 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               onClick={handleViewAllFrames}
               className="inline-flex items-center gap-2 px-7 py-3 rounded-2xl bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] font-ui text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition-colors"
             >
-              <span>View All Frames</span>
+              <span>Browse Full Library ({DISCOVER_FRAME_TEMPLATES.length})</span>
               <ArrowRight className="w-4 h-4" />
             </MagneticButton>
-          </div>
-        )}
+          )}
+        </div>
       </section>
 
       {/* EXPANDABLE FULL FRAME LIBRARY (Only revealed when clicking a category or View All Frames — no auto-scroll) */}
@@ -1334,54 +1429,28 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 items-stretch">
-                <AnimatePresence initial={false}>
-                  {visibleFrames.map((tpl, idx) => {
-                    const isExtraItem = idx >= INITIAL_LIBRARY_BATCH;
-                    return (
-                      <motion.div
-                        key={tpl.id}
-                        layout={!prefersReduced}
-                        initial={
-                          isExtraItem && !prefersReduced
-                            ? { opacity: 0, y: 16, scale: 0.96 }
-                            : false
-                        }
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={
-                          prefersReduced
-                            ? { opacity: 0 }
-                            : { opacity: 0, y: -10, scale: 0.96 }
-                        }
-                        transition={{
-                          duration: 0.3,
-                          delay: isExtraItem
-                            ? Math.min((idx - INITIAL_LIBRARY_BATCH) * 0.03, 0.28)
-                            : 0,
-                          ease: [0.16, 1, 0.3, 1],
-                        }}
-                        className="h-full"
-                      >
-                        <DiscoverFrameCard
-                          template={tpl}
-                          index={idx}
-                          uniformGrid={true}
-                          isSaved={favouriteIds.includes(tpl.id)}
-                          isSelected={selectedFrameId === tpl.id}
-                          onPreview={onPreviewFrame}
-                          onUseFrame={onUseFrame}
-                          onToggleSave={onToggleFavourite}
-                          onFindSimilar={(t) => {
-                            onSelectCategory(t.categories[0]);
-                            setSelectedSubMood(null);
-                            setActiveCategoryTitle(null);
-                            setFilteredListExpanded(false);
-                          }}
-                        />
-                      </motion.div>
-                    );
-                  })}
-                </AnimatePresence>
+              <div className="columns-2 md:columns-3 lg:columns-4 gap-4 sm:gap-5">
+                {visibleFrames.map((tpl, idx) => (
+                  <DiscoverFrameCard
+                    key={tpl.id}
+                    template={tpl}
+                    index={idx}
+                    uniformGrid={false}
+                    isNewlyRevealed={idx >= INITIAL_LIBRARY_BATCH}
+                    isSaved={favouriteIds.includes(tpl.id)}
+                    isSelected={selectedFrameId === tpl.id}
+                    onPreview={onPreviewFrame}
+                    onUseFrame={onUseFrame}
+                    onToggleSave={onToggleFavourite}
+                    onFindSimilar={(t) => {
+                      setSelectedMarqueeCategoryId(null);
+                      onSelectCategory(t.categories[0]);
+                      setSelectedSubMood(null);
+                      setActiveCategoryTitle(null);
+                      setFilteredListExpanded(false);
+                    }}
+                  />
+                ))}
               </div>
 
               <AnimatePresence>

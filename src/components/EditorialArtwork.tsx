@@ -53,6 +53,7 @@ export const EditorialPhoto: React.FC<EditorialPhotoProps> = ({
         }`}
         style={style}
         loading="lazy"
+        decoding="async"
       />
     </span>
   );
