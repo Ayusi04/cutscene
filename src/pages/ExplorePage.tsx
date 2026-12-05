@@ -725,15 +725,15 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             prefersReduced
               ? {
                   background:
-                    'radial-gradient(circle, rgba(231,223,233,0.55) 0%, rgba(223,231,224,0.35) 50%, transparent 75%)',
+                    'radial-gradient(circle, rgba(234,224,239,0.62) 0%, rgba(243,200,214,0.34) 50%, transparent 75%)',
                 }
               : {
                   y: heroGlowY,
                   background:
-                    'radial-gradient(circle, rgba(231,223,233,0.55) 0%, rgba(223,231,224,0.35) 50%, transparent 75%)',
+                    'radial-gradient(circle, rgba(234,224,239,0.62) 0%, rgba(243,200,214,0.34) 50%, transparent 75%)',
                 }
           }
-          className="pointer-events-none absolute -top-24 right-0 w-[460px] h-[460px] rounded-full blur-3xl opacity-45"
+          className="pointer-events-none absolute -top-24 right-0 w-[460px] h-[460px] rounded-full blur-3xl opacity-50"
         />
 
         <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
@@ -744,18 +744,18 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             transition={{ duration: 0.62, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 text-center lg:text-left"
           >
-            <p className="font-decorative italic text-lg sm:text-xl text-[#5D4F63] mb-3">
+            <p className="font-decorative italic text-lg sm:text-xl text-[#68436E] mb-3">
               Cutscene · Aesthetic Frame Discovery
             </p>
 
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.55rem] leading-[1.08] tracking-tight text-[#302C2A] text-balance max-w-xl mx-auto lg:mx-0">
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.55rem] leading-[1.08] tracking-tight text-[#2B1D30] text-balance max-w-xl mx-auto lg:mx-0">
               Every picture deserves its own{' '}
-              <span className="font-decorative italic font-normal text-[#4A5F5C]">
+              <span className="font-decorative italic font-normal text-[#4E2D58]">
                 little story.
               </span>
             </h1>
 
-            <p className="font-body text-sm sm:text-base text-[#6C635E] mt-4 max-w-md mx-auto lg:mx-0 leading-relaxed">
+            <p className="font-body text-sm sm:text-base text-[#6C586E] mt-4 max-w-md mx-auto lg:mx-0 leading-relaxed">
               Explore curated photo frames across Polaroids, scrapbooks, and
               film prints—add your photograph and pair it with the right
               caption and soundtrack.
@@ -770,7 +770,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                 onClick={() =>
                   trendingRef.current?.scrollIntoView({ behavior: 'smooth' })
                 }
-                className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] font-ui text-sm font-semibold shadow-[0_10px_24px_rgba(74,95,92,0.2)] transition-colors cursor-pointer"
+                className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-[#4E2D58] hover:bg-[#3B2044] text-[#FAF6F2] font-ui text-sm font-semibold shadow-[0_10px_24px_rgba(78,45,88,0.22)] transition-colors cursor-pointer"
               >
                 <span>Explore Frames</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -779,14 +779,14 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('cutscene')}
-                className="inline-flex items-center gap-1.5 font-ui text-xs font-semibold text-[#6C635E] hover:text-[#4A5F5C] cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 font-ui text-xs font-semibold text-[#6C586E] hover:text-[#4E2D58] cursor-pointer transition-colors"
               >
                 <Film className="w-3.5 h-3.5" />
                 <span>Open 36-Frame Reel</span>
               </button>
             </div>
 
-            <p className="mt-6 font-ui text-xs text-[#6C635E]">
+            <p className="mt-6 font-ui text-xs text-[#6C586E]">
               {DISCOVER_FRAME_TEMPLATES.length} editable frames · 12 aesthetics · captions &amp; songs included
             </p>
           </motion.div>
@@ -859,10 +859,10 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                       }
                       className={`w-full text-left cursor-pointer group transition-shadow duration-300 ${
                         card.look === 'film'
-                          ? 'bg-[#232022] p-2.5 pb-3 rounded-xl border border-[#3C373B] shadow-[0_14px_32px_rgba(32,26,28,0.18)]'
+                          ? 'bg-[#251A2B] p-2.5 pb-3 rounded-xl border border-[#432E4D] shadow-[0_14px_32px_rgba(43,29,48,0.22)]'
                           : card.look === 'arch'
-                          ? 'bg-[#FFFEFA] p-2 pb-3 rounded-t-full rounded-b-xl border border-[#DDD5C7] shadow-[0_14px_34px_rgba(48,44,42,0.08)]'
-                          : 'bg-[#FFFEFA] p-2.5 pb-3.5 rounded-2xl border border-[#DDD5C7] shadow-[0_14px_34px_rgba(48,44,42,0.08)] relative'
+                          ? 'bg-[#FFFDFA] p-2 pb-3 rounded-t-full rounded-b-xl border border-[#E4D7DD] shadow-[0_14px_34px_rgba(43,29,48,0.08)]'
+                          : 'bg-[#FFFDFA] p-2.5 pb-3.5 rounded-2xl border border-[#E4D7DD] shadow-[0_14px_34px_rgba(43,29,48,0.08)] relative'
                       }`}
                     >
                       {card.look === 'scrapbook' && (
@@ -871,12 +871,12 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                           className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 w-14 h-3.5 -rotate-2 opacity-90 z-10 shadow-xs"
                           style={{
                             background:
-                              'repeating-linear-gradient(45deg, rgba(168,185,171,0.82) 0 6px, rgba(231,223,233,0.82) 6px 12px)',
+                              'repeating-linear-gradient(45deg, rgba(184,115,134,0.78) 0 6px, rgba(234,224,239,0.86) 6px 12px)',
                           }}
                         />
                       )}
                       <div
-                        className={`w-full overflow-hidden bg-[#F3EFE6] ${
+                        className={`w-full overflow-hidden bg-[#F5ECE9] ${
                           card.look === 'arch'
                             ? 'rounded-t-full rounded-b-lg'
                             : 'rounded-xl'
@@ -892,8 +892,8 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                         <p
                           className={`font-decorative italic text-xs sm:text-sm truncate ${
                             card.look === 'film'
-                              ? 'text-[#E8D7C9]'
-                              : 'text-[#302C2A]'
+                              ? 'text-[#F3C8D6]'
+                              : 'text-[#2B1D30]'
                           }`}
                         >
                           {card.caption}
@@ -901,8 +901,8 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                         <span
                           className={`font-ui text-[10px] shrink-0 ${
                             card.look === 'film'
-                              ? 'text-[#E2B87A]'
-                              : 'text-[#6C635E]'
+                              ? 'text-[#E8C5D4]'
+                              : 'text-[#6C586E]'
                           }`}
                         >
                           {card.subtitle}
@@ -920,7 +920,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
       {/* SCROLL-LINKED HORIZONTAL SLIDING ARCHIVE RIBBON */}
       <div
         aria-label="Scroll-reactive frame formats strip"
-        className="border-t border-[#DDD5C7] bg-[#FFFEFA]/70 py-3.5 overflow-hidden select-none"
+        className="border-t border-[#E4D7DD] bg-[#FFFDFA]/75 py-3.5 overflow-hidden select-none"
       >
         <ScrollSlideTrack direction="left" travel={180}>
           <div className="flex items-center gap-3 px-4 whitespace-nowrap">
@@ -953,9 +953,9 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                     fullLibraryRef.current?.scrollIntoView({ behavior: 'smooth' });
                   }, 80);
                 }}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] hover:border-[#4A5F5C] text-xs font-ui text-[#302C2A] hover:text-[#4A5F5C] transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#FAF6F2] border border-[#E4D7DD] hover:border-[#4E2D58] text-xs font-ui text-[#2B1D30] hover:text-[#4E2D58] transition-colors cursor-pointer shrink-0"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#A8B9AB]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#B87386]" />
                 <span>{item.label}</span>
               </TactileButton>
             ))}
@@ -967,15 +967,15 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
       <section
         id="discover-section"
         ref={categoriesRef}
-        className="py-14 sm:py-16 border-t border-[#DDD5C7] bg-[#EFE9DC]/35 scroll-mt-16 overflow-x-clip"
+        className="py-14 sm:py-16 border-t border-[#E4D7DD] bg-[#F3EAE8]/40 scroll-mt-16 overflow-x-clip"
       >
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
             <ScrollSlideReveal direction="left" distance={32}>
-              <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#4A5F5C]">
+              <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#4E2D58]">
                 Browse by Mood &amp; Occasion
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl text-[#302C2A] mt-1 text-balance">
+              <h2 className="font-display text-3xl sm:text-4xl text-[#2B1D30] mt-1 text-balance">
                 Explore Categories
               </h2>
             </ScrollSlideReveal>
@@ -986,7 +986,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                 tapScale={0.96}
                 rippleTone="sage"
                 onClick={() => onNavigate('categories')}
-                className="self-start sm:self-auto font-ui text-xs font-semibold text-[#4A5F5C] hover:text-[#302C2A] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="self-start sm:self-auto font-ui text-xs font-semibold text-[#4E2D58] hover:text-[#2B1D30] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <span>Browse All {FRAME_CATEGORY_LIST.length} Master Collections</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -1006,17 +1006,17 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
       <section
         id="trending-frames"
         ref={trendingRef}
-        className="max-w-[1280px] mx-auto px-4 sm:px-8 py-14 sm:py-16 border-t border-[#DDD5C7] scroll-mt-16 overflow-x-clip"
+        className="max-w-[1280px] mx-auto px-4 sm:px-8 py-14 sm:py-16 border-t border-[#E4D7DD] scroll-mt-16 overflow-x-clip"
       >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <ScrollSlideReveal direction="left" distance={32}>
-            <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#5D4F63]">
+            <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#68436E]">
               Pinterest-Style Gallery
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl text-[#302C2A] mt-1 text-balance">
+            <h2 className="font-display text-3xl sm:text-4xl text-[#2B1D30] mt-1 text-balance">
               Trending Frames
             </h2>
-            <p className="font-body text-sm text-[#6C635E] mt-1.5 max-w-xl">
+            <p className="font-body text-sm text-[#6C586E] mt-1.5 max-w-xl">
               A curated selection of Polaroids, scrapbooks, film strips, and
               minimal layouts ready for your photograph.
             </p>
@@ -1028,10 +1028,10 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               tapScale={0.96}
               rippleTone="sage"
               onClick={handleViewAllFrames}
-              className="self-start sm:self-auto px-5 py-2.5 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C] font-ui text-xs font-semibold text-[#302C2A] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
+              className="self-start sm:self-auto px-5 py-2.5 rounded-xl bg-[#FFFDFA] border border-[#E4D7DD] hover:border-[#4E2D58] font-ui text-xs font-semibold text-[#2B1D30] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
             >
               <span>View All Frames ({DISCOVER_FRAME_TEMPLATES.length})</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#4A5F5C]" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#4E2D58]" />
             </TactileButton>
           </ScrollSlideReveal>
         </div>
@@ -1076,7 +1076,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                 <div
                   key={i}
                   aria-hidden="true"
-                  className="aspect-[4/5] rounded-2xl border border-[#DDD5C7]/80 bg-gradient-to-br from-[#F3EFE6] via-[#FFFEFA] to-[#EFE9DC] animate-pulse"
+                  className="aspect-[4/5] rounded-2xl border border-[#E4D7DD]/80 bg-gradient-to-br from-[#F5ECE9] via-[#FFFDFA] to-[#EAE0EF]/60 animate-pulse"
                 />
               ))}
             </motion.div>
@@ -1093,7 +1093,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               disabled={isExpandingTrending}
               onClick={handleToggleTrendingExpand}
               aria-expanded={trendingExpanded}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C] hover:bg-[#EFE9DC]/45 text-[#4A5F5C] font-ui text-xs sm:text-sm font-semibold shadow-xs cursor-pointer transition-colors disabled:opacity-70"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#FFFDFA] border border-[#E4D7DD] hover:border-[#4E2D58] hover:bg-[#EAE0EF]/45 text-[#4E2D58] font-ui text-xs sm:text-sm font-semibold shadow-xs cursor-pointer transition-colors disabled:opacity-70"
             >
               {isExpandingTrending ? (
                 <>
@@ -1123,7 +1123,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               hoverScale={1.02}
               tapScale={0.96}
               onClick={handleViewAllFrames}
-              className="inline-flex items-center gap-2 px-7 py-3 rounded-2xl bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] font-ui text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition-colors"
+              className="inline-flex items-center gap-2 px-7 py-3 rounded-2xl bg-[#4E2D58] hover:bg-[#3B2044] text-[#FAF6F2] font-ui text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition-colors"
             >
               <span>Browse Full Library ({DISCOVER_FRAME_TEMPLATES.length})</span>
               <ArrowRight className="w-4 h-4" />
@@ -1142,17 +1142,17 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 14 }}
             transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-            className="max-w-[1280px] mx-auto px-4 sm:px-8 py-14 border-t border-[#DDD5C7] scroll-mt-20"
+            className="max-w-[1280px] mx-auto px-4 sm:px-8 py-14 border-t border-[#E4D7DD] scroll-mt-20"
           >
             <div id="explore-gallery" className="scroll-mt-20" />
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
             <div>
-              <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#4A5F5C]">
+              <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#4E2D58]">
                 Full Frame Library
               </p>
               <div className="flex flex-wrap items-baseline gap-3 mt-1">
-                <h2 className="font-display text-3xl sm:text-4xl text-[#302C2A] text-balance">
+                <h2 className="font-display text-3xl sm:text-4xl text-[#2B1D30] text-balance">
                   {activeCategoryTitle
                     ? `${activeCategoryTitle} Frames`
                     : activeCategoryMeta
@@ -1161,12 +1161,12 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                     ? activeChip.label
                     : 'All Frame Inspirations'}
                 </h2>
-                <span className="font-ui text-xs text-[#6C635E] tabular-nums">
+                <span className="font-ui text-xs text-[#6C586E] tabular-nums">
                   {filteredFrames.length}{' '}
                   {filteredFrames.length === 1 ? 'frame' : 'frames'}
                 </span>
               </div>
-              <p className="font-body text-sm text-[#6C635E] mt-1">
+              <p className="font-body text-sm text-[#6C586E] mt-1">
                 {activeCategoryMeta
                   ? activeCategoryMeta.subtitle
                   : 'Filter by aesthetic, occasion, mood, or layout architecture.'}
@@ -1175,7 +1175,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
 
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="relative flex-1 sm:flex-initial">
-                <Search className="w-3.5 h-3.5 text-[#4A5F5C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-[#4E2D58] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={searchQuery}
@@ -1185,7 +1185,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                   }}
                   placeholder="Search frames, vibes, songs..."
                   aria-label="Search inspiration frames"
-                  className="h-10 pl-9 pr-3.5 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] text-xs font-body text-[#302C2A] placeholder:text-[#6C635E]/65 focus:outline-none focus:ring-2 focus:ring-[#4A5F5C]/25 w-full sm:w-56"
+                  className="h-10 pl-9 pr-3.5 rounded-xl bg-[#FFFDFA] border border-[#E4D7DD] text-xs font-body text-[#2B1D30] placeholder:text-[#6C586E]/65 focus:outline-none focus:ring-2 focus:ring-[#4E2D58]/25 w-full sm:w-56"
                 />
               </div>
 
@@ -1193,9 +1193,9 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                 type="button"
                 rippleTone="lavender"
                 onClick={handleSurpriseMe}
-                className="h-10 px-4 rounded-xl bg-[#E7DFE9]/80 hover:bg-[#E7DFE9] text-[#302C2A] border border-[#DDD5C7] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="h-10 px-4 rounded-xl bg-[#EAE0EF]/85 hover:bg-[#EAE0EF] text-[#2B1D30] border border-[#E4D7DD] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
-                <Shuffle className="w-3.5 h-3.5 text-[#5D4F63]" />
+                <Shuffle className="w-3.5 h-3.5 text-[#68436E]" />
                 <span>Surprise Me</span>
               </TactileButton>
 
@@ -1207,7 +1207,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                   setLibraryExpanded(false);
                   trendingRef.current?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="h-10 px-3.5 rounded-xl bg-[#FFFEFA] hover:bg-[#EFE9DC]/60 text-[#6C635E] hover:text-[#302C2A] border border-[#DDD5C7] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="h-10 px-3.5 rounded-xl bg-[#FFFDFA] hover:bg-[#F3EAE8]/75 text-[#6C586E] hover:text-[#2B1D30] border border-[#E4D7DD] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <ChevronUp className="w-3.5 h-3.5" />
                 <span>Collapse</span>
@@ -1216,12 +1216,12 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
           </div>
 
           {/* Filter Strip */}
-          <div className="bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] p-4 sm:p-5 mb-7 space-y-3.5 shadow-[0_4px_18px_rgba(48,44,42,0.03)]">
+          <div className="bg-[#FFFDFA] rounded-3xl border border-[#E4D7DD] p-4 sm:p-5 mb-7 space-y-3.5 shadow-[0_4px_18px_rgba(43,29,48,0.03)]">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div
                 role="tablist"
                 aria-label="Organize inspiration by"
-                className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F3EFE6] border border-[#DDD5C7]"
+                className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F5ECE9] border border-[#E4D7DD]"
               >
                 {[
                   { id: 'aesthetic' as const, label: 'By Aesthetic' },
@@ -1240,15 +1240,15 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                       onClick={() => handleDimensionChange(tab.id)}
                       className={`relative px-3.5 py-1.5 rounded-lg font-ui text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                         active
-                          ? 'text-[#FAF8F4]'
-                          : 'text-[#6C635E] hover:text-[#302C2A]'
+                          ? 'text-[#FAF6F2]'
+                          : 'text-[#6C586E] hover:text-[#2B1D30]'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="inspiration-dimension-pill"
                           transition={SLIDE_INDICATOR_SPRING}
-                          className="absolute inset-0 rounded-lg bg-[#4A5F5C]"
+                          className="absolute inset-0 rounded-lg bg-[#4E2D58]"
                         />
                       )}
                       <span className="relative z-[1]">{tab.label}</span>
@@ -1263,7 +1263,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                   tapScale={0.94}
                   rippleTone="lavender"
                   onClick={handleResetFilters}
-                  className="px-3 py-1.5 rounded-xl bg-[#E7DFE9]/80 hover:bg-[#E7DFE9] text-[#5D4F63] font-ui text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-[#EAE0EF]/85 hover:bg-[#EAE0EF] text-[#68436E] font-ui text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                   <span>Reset Filters</span>
@@ -1284,15 +1284,15 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                     onClick={() => handleChipClick(chip)}
                     className={`relative px-3.5 py-2 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       active
-                        ? 'text-[#302C2A]'
-                        : 'bg-[#F8F6F0] border border-[#DDD5C7] text-[#6C635E] hover:text-[#302C2A] hover:border-[#A8B9AB]'
+                        ? 'text-[#2B1D30]'
+                        : 'bg-[#FAF6F2] border border-[#E4D7DD] text-[#6C586E] hover:text-[#2B1D30] hover:border-[#B87386]'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="inspiration-chip-highlight"
                         transition={SLIDE_INDICATOR_SPRING}
-                        className="absolute inset-0 rounded-xl bg-[#DFE7E0] border border-[#A8B9AB]"
+                        className="absolute inset-0 rounded-xl bg-[#F3DFE6] border border-[#B87386]"
                       />
                     )}
                     <span className="relative z-[1]">{chip.label}</span>
@@ -1302,8 +1302,8 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             </DraggableHorizontalScroll>
 
             {activeCategoryMeta && (
-              <DraggableHorizontalScroll className="flex items-center gap-1.5 pt-1 border-t border-[#DDD5C7]/60">
-                <span className="font-ui text-[10px] font-semibold uppercase tracking-wider text-[#4A5F5C] whitespace-nowrap mr-1">
+              <DraggableHorizontalScroll className="flex items-center gap-1.5 pt-1 border-t border-[#E4D7DD]/60">
+                <span className="font-ui text-[10px] font-semibold uppercase tracking-wider text-[#4E2D58] whitespace-nowrap mr-1">
                   {activeCategoryMeta.title}:
                 </span>
                 <TactileButton
@@ -1315,8 +1315,8 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                   }}
                   className={`px-2.5 py-1 rounded-lg font-ui text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                     !selectedSubMood
-                      ? 'bg-[#4A5F5C] text-[#FAF8F4]'
-                      : 'bg-[#F8F6F0] border border-[#DDD5C7] text-[#6C635E]'
+                      ? 'bg-[#4E2D58] text-[#FAF6F2]'
+                      : 'bg-[#FAF6F2] border border-[#E4D7DD] text-[#6C586E]'
                   }`}
                 >
                   All
@@ -1334,8 +1334,8 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                       }}
                       className={`px-2.5 py-1 rounded-lg font-ui text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                         active
-                          ? 'bg-[#E7DFE9] text-[#5D4F63] font-semibold border border-[#C6B8CD]'
-                          : 'bg-[#F8F6F0] border border-[#DDD5C7] text-[#6C635E] hover:text-[#302C2A]'
+                          ? 'bg-[#EAE0EF] text-[#68436E] font-semibold border border-[#CDBAD6]'
+                          : 'bg-[#FAF6F2] border border-[#E4D7DD] text-[#6C586E] hover:text-[#2B1D30]'
                       }`}
                     >
                       {sm}
@@ -1345,8 +1345,8 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               </DraggableHorizontalScroll>
             )}
 
-            <DraggableHorizontalScroll className="flex items-center gap-1.5 pt-2 border-t border-[#DDD5C7]/60">
-              <span className="font-ui text-[10px] font-semibold uppercase tracking-wider text-[#6C635E] whitespace-nowrap mr-1">
+            <DraggableHorizontalScroll className="flex items-center gap-1.5 pt-2 border-t border-[#E4D7DD]/60">
+              <span className="font-ui text-[10px] font-semibold uppercase tracking-wider text-[#6C586E] whitespace-nowrap mr-1">
                 Layout:
               </span>
               {LAYOUT_STYLE_FILTERS.map((opt) => {
@@ -1363,15 +1363,15 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                     }}
                     className={`relative px-2.5 py-1.5 rounded-lg font-ui text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       active
-                        ? 'text-[#5D4F63] font-semibold'
-                        : 'text-[#6C635E] hover:bg-[#F3EFE6] hover:text-[#302C2A]'
+                        ? 'text-[#68436E] font-semibold'
+                        : 'text-[#6C586E] hover:bg-[#F5ECE9] hover:text-[#2B1D30]'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="explore-layout-highlight"
                         transition={SLIDE_INDICATOR_SPRING}
-                        className="absolute inset-0 rounded-lg bg-[#E7DFE9]"
+                        className="absolute inset-0 rounded-lg bg-[#EAE0EF]"
                       />
                     )}
                     <span className="relative z-[1]">{opt.label}</span>
@@ -1411,18 +1411,18 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               ))}
             </div>
           ) : filteredFrames.length === 0 ? (
-            <div className="bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] p-12 text-center">
-              <p className="font-display text-2xl text-[#302C2A] mb-2">
+            <div className="bg-[#FFFDFA] rounded-3xl border border-[#E4D7DD] p-12 text-center">
+              <p className="font-display text-2xl text-[#2B1D30] mb-2">
                 No frames matched your current filter
               </p>
-              <p className="font-body text-sm text-[#6C635E] mb-5">
+              <p className="font-body text-sm text-[#6C586E] mb-5">
                 Clear your filter or try a different aesthetic, occasion, or mood.
               </p>
               <TactileButton
                 type="button"
                 rippleTone="light"
                 onClick={handleResetFilters}
-                className="px-5 py-2.5 rounded-xl bg-[#4A5F5C] text-[#FAF8F4] font-ui text-xs font-semibold cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#4E2D58] text-[#FAF6F2] font-ui text-xs font-semibold cursor-pointer"
               >
                 Show All {DISCOVER_FRAME_TEMPLATES.length} Frames
               </TactileButton>
@@ -1468,7 +1468,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                       <div
                         key={i}
                         aria-hidden="true"
-                        className="aspect-[4/5] rounded-2xl border border-[#DDD5C7]/80 bg-gradient-to-br from-[#F3EFE6] via-[#FFFEFA] to-[#EFE9DC] animate-pulse"
+                        className="aspect-[4/5] rounded-2xl border border-[#E4D7DD]/80 bg-gradient-to-br from-[#F5ECE9] via-[#FFFDFA] to-[#EAE0EF]/60 animate-pulse"
                       />
                     ))}
                   </motion.div>
@@ -1485,7 +1485,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                     disabled={isExpandingFiltered}
                     onClick={handleToggleFilteredExpand}
                     aria-expanded={filteredListExpanded}
-                    className="px-7 py-2.5 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C] hover:bg-[#EFE9DC]/45 font-ui text-xs font-semibold text-[#4A5F5C] inline-flex items-center gap-2 cursor-pointer transition-colors shadow-xs disabled:opacity-70"
+                    className="px-7 py-2.5 rounded-xl bg-[#FFFDFA] border border-[#E4D7DD] hover:border-[#4E2D58] hover:bg-[#EAE0EF]/45 font-ui text-xs font-semibold text-[#4E2D58] inline-flex items-center gap-2 cursor-pointer transition-colors shadow-xs disabled:opacity-70"
                   >
                     {isExpandingFiltered ? (
                       <>
@@ -1506,7 +1506,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                       </>
                     )}
                   </TactileButton>
-                  <p className="font-ui text-[11px] text-[#6C635E] tabular-nums">
+                  <p className="font-ui text-[11px] text-[#6C586E] tabular-nums">
                     Showing {visibleFrames.length} of {filteredFrames.length} frames
                   </p>
                 </div>
@@ -1520,17 +1520,17 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
       {/* 4. EDITOR'S PICKS — Large Handpicked Editorial Feature Cards */}
       <section
         id="editors-picks"
-        className="py-14 sm:py-16 border-t border-[#DDD5C7] bg-[#EFE9DC]/30 overflow-x-clip"
+        className="py-14 sm:py-16 border-t border-[#E4D7DD] bg-[#F3EAE8]/35 overflow-x-clip"
       >
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8">
           <ScrollSlideReveal direction="left" distance={32} className="max-w-xl mb-8">
-            <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#4A5F5C]">
+            <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#4E2D58]">
               Handpicked Showcase
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl text-[#302C2A] mt-1 text-balance">
+            <h2 className="font-display text-3xl sm:text-4xl text-[#2B1D30] mt-1 text-balance">
               Editor’s Picks
             </h2>
-            <p className="font-body text-sm text-[#6C635E] mt-1.5">
+            <p className="font-body text-sm text-[#6C586E] mt-1.5">
               Three signature frames chosen for their warmth, tactile paper
               margins, and storytelling balance.
             </p>
@@ -1559,7 +1559,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                   }}
                   whileHover={prefersReduced ? undefined : { y: -4 }}
                   style={{ willChange: 'transform, opacity' }}
-                  className="bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] overflow-hidden shadow-[0_6px_24px_rgba(48,44,42,0.045)] hover:shadow-[0_16px_36px_rgba(74,95,92,0.12)] transition-shadow flex flex-col justify-between group"
+                  className="bg-[#FFFDFA] rounded-3xl border border-[#E4D7DD] overflow-hidden shadow-[0_6px_24px_rgba(43,29,48,0.045)] hover:shadow-[0_16px_36px_rgba(78,45,88,0.13)] transition-shadow flex flex-col justify-between group"
                 >
                   <div>
                     <div
@@ -1569,7 +1569,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                       <button
                         type="button"
                         onClick={() => onPreviewFrame(tpl)}
-                        className="w-full block rounded-t-2xl overflow-hidden border border-b-0 border-[#DDD5C7] bg-[#FFFEFA] p-2 pb-0 cursor-pointer"
+                        className="w-full block rounded-t-2xl overflow-hidden border border-b-0 border-[#E4D7DD] bg-[#FFFDFA] p-2 pb-0 cursor-pointer"
                       >
                         <div className="aspect-[4/4] rounded-t-xl overflow-hidden">
                           <EditorialPhoto
@@ -1582,16 +1582,16 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                     </div>
 
                     <div className="p-6">
-                      <p className="font-ui text-xs text-[#5D4F63] font-medium">
+                      <p className="font-ui text-xs text-[#68436E] font-medium">
                         {pick.kicker}
                       </p>
-                      <h3 className="font-display text-2xl text-[#302C2A] mt-1">
+                      <h3 className="font-display text-2xl text-[#2B1D30] mt-1">
                         {pick.title}
                       </h3>
-                      <p className="font-decorative italic text-base text-[#4A5F5C] mt-1.5">
+                      <p className="font-decorative italic text-base text-[#4E2D58] mt-1.5">
                         {pick.caption}
                       </p>
-                      <p className="font-body text-sm text-[#6C635E] mt-2.5 leading-relaxed">
+                      <p className="font-body text-sm text-[#6C586E] mt-2.5 leading-relaxed">
                         {pick.description}
                       </p>
                     </div>
@@ -1603,7 +1603,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                       tapScale={0.96}
                       rippleTone="light"
                       onClick={() => onUseFrame(tpl)}
-                      className="px-4 py-2 rounded-xl bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                      className="px-4 py-2 rounded-xl bg-[#4E2D58] hover:bg-[#3B2044] text-[#FAF6F2] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>Use This Frame</span>
@@ -1613,7 +1613,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                       tapScale={0.96}
                       rippleTone="sage"
                       onClick={() => onPreviewFrame(tpl)}
-                      className="px-4 py-2 rounded-xl bg-[#F8F6F0] hover:bg-[#EFE9DC] border border-[#DDD5C7] text-[#302C2A] font-ui text-xs font-semibold cursor-pointer transition-colors"
+                      className="px-4 py-2 rounded-xl bg-[#FAF6F2] hover:bg-[#F3EAE8] border border-[#E4D7DD] text-[#2B1D30] font-ui text-xs font-semibold cursor-pointer transition-colors"
                     >
                       Preview
                     </TactileButton>
@@ -1628,18 +1628,18 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
       {/* 5A. QUICK ACCESS — Separate Clean Section for Caption Suggestions */}
       <section
         id="quick-captions"
-        className="py-14 sm:py-16 border-t border-[#DDD5C7] bg-[#F8F6F0] overflow-x-clip"
+        className="py-14 sm:py-16 border-t border-[#E4D7DD] bg-[#FAF6F2] overflow-x-clip"
       >
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <ScrollSlideReveal direction="left" distance={32}>
-              <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#5D4F63]">
+              <p className="font-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#68436E]">
                 Quick Access · Words
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl text-[#302C2A] mt-1 text-balance">
+              <h2 className="font-display text-3xl sm:text-4xl text-[#2B1D30] mt-1 text-balance">
                 Caption Suggestions
               </h2>
-              <p className="font-body text-sm text-[#6C635E] mt-1">
+              <p className="font-body text-sm text-[#6C586E] mt-1">
                 Match a frame to your line, or copy a caption that suits the moment.
               </p>
             </ScrollSlideReveal>
@@ -1652,16 +1652,16 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                 onClick={() =>
                   onOpenCaptionMatcher(captionInput.trim() || undefined)
                 }
-                className="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-[#E7DFE9]/80 hover:bg-[#E7DFE9] border border-[#DDD5C7] text-[#302C2A] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-[#EAE0EF]/85 hover:bg-[#EAE0EF] border border-[#E4D7DD] text-[#2B1D30] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
-                <Wand2 className="w-3.5 h-3.5 text-[#5D4F63]" />
+                <Wand2 className="w-3.5 h-3.5 text-[#68436E]" />
                 <span>Open Full Caption Matcher</span>
               </TactileButton>
             </ScrollSlideReveal>
           </div>
 
           <ScrollSlideReveal direction="up" distance={26} delay={0.06}>
-          <div className="bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] p-5 sm:p-8 shadow-[0_4px_18px_rgba(48,44,42,0.03)] space-y-6">
+          <div className="bg-[#FFFDFA] rounded-3xl border border-[#E4D7DD] p-5 sm:p-8 shadow-[0_4px_18px_rgba(43,29,48,0.03)] space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
               <form
                 onSubmit={(e) => {
@@ -1678,12 +1678,12 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                   onChange={(e) => setCaptionInput(e.target.value)}
                   placeholder="Type a caption or feeling to match frames..."
                   aria-label="Enter caption to match frames"
-                  className="flex-1 h-11 px-4 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] font-body text-xs sm:text-sm text-[#302C2A] focus:outline-none focus:ring-2 focus:ring-[#4A5F5C]/25"
+                  className="flex-1 h-11 px-4 rounded-xl bg-[#FAF6F2] border border-[#E4D7DD] font-body text-xs sm:text-sm text-[#2B1D30] focus:outline-none focus:ring-2 focus:ring-[#4E2D58]/25"
                 />
                 <TactileButton
                   type="submit"
                   rippleTone="light"
-                  className="h-11 px-4 rounded-xl bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] font-ui text-xs font-semibold cursor-pointer shrink-0"
+                  className="h-11 px-4 rounded-xl bg-[#4E2D58] hover:bg-[#3B2044] text-[#FAF6F2] font-ui text-xs font-semibold cursor-pointer shrink-0"
                 >
                   Match Frame
                 </TactileButton>
@@ -1695,7 +1695,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                     setCaptionInput(rnd.text);
                   }}
                   aria-label="Random caption prompt"
-                  className="h-11 w-11 rounded-xl bg-[#E7DFE9] text-[#5D4F63] flex items-center justify-center cursor-pointer shrink-0"
+                  className="h-11 w-11 rounded-xl bg-[#EAE0EF] text-[#68436E] flex items-center justify-center cursor-pointer shrink-0"
                 >
                   <Dice5 className="w-4 h-4" />
                 </TactileButton>
@@ -1711,15 +1711,15 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                       onClick={() => setActiveFeelingTheme(group.theme)}
                       className={`relative px-3 py-1.5 rounded-xl font-ui text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                         active
-                          ? 'text-[#FAF8F4]'
-                          : 'bg-[#F8F6F0] border border-[#DDD5C7] text-[#6C635E] hover:text-[#302C2A]'
+                          ? 'text-[#FAF6F2]'
+                          : 'bg-[#FAF6F2] border border-[#E4D7DD] text-[#6C586E] hover:text-[#2B1D30]'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="quick-caption-feeling-pill"
                           transition={SLIDE_INDICATOR_SPRING}
-                          className="absolute inset-0 rounded-xl bg-[#4A5F5C]"
+                          className="absolute inset-0 rounded-xl bg-[#4E2D58]"
                         />
                       )}
                       <span className="relative z-[1]">{group.theme}</span>
@@ -1743,12 +1743,12 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                   return (
                     <div
                       key={line}
-                      className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#F8F6F0] border border-[#DDD5C7]/85"
+                      className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#FAF6F2] border border-[#E4D7DD]/85"
                     >
                       <button
                         type="button"
                         onClick={() => onOpenCaptionMatcher(line)}
-                        className="text-left font-decorative italic text-lg text-[#302C2A] hover:text-[#4A5F5C] truncate cursor-pointer flex-1"
+                        className="text-left font-decorative italic text-lg text-[#2B1D30] hover:text-[#4E2D58] truncate cursor-pointer flex-1"
                       >
                         “{line}”
                       </button>
@@ -1760,7 +1760,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
                           setTimeout(() => setCopiedCaption(null), 1500);
                         }}
                         aria-label={`Copy caption ${line}`}
-                        className="p-2 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] text-[#4A5F5C] hover:border-[#4A5F5C] cursor-pointer shrink-0"
+                        className="p-2 rounded-xl bg-[#FFFDFA] border border-[#E4D7DD] text-[#4E2D58] hover:border-[#4E2D58] cursor-pointer shrink-0"
                       >
                         {isCopied ? (
                           <Check className="w-3.5 h-3.5" />

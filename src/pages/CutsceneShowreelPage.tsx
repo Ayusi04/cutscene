@@ -1702,10 +1702,10 @@ export const CutsceneShowreelPage: React.FC<CutsceneShowreelPageProps> = ({
       {/* Top Reel Scroll Progress Bar */}
       <div
         aria-hidden="true"
-        className="fixed top-0 left-0 right-0 h-[3px] z-50 bg-[#DDD5C7]/45 pointer-events-none"
+        className="fixed top-0 left-0 right-0 h-[3px] z-50 bg-[#E4D7DD]/45 pointer-events-none"
       >
         <div
-          className="h-full bg-gradient-to-r from-[#A8B9AB] to-[#4A5F5C] transition-[width] duration-150"
+          className="h-full bg-gradient-to-r from-[#B87386] to-[#4E2D58] transition-[width] duration-150"
           style={{ width: `${scrollProgress}%` }}
         />
       </div>
@@ -1734,15 +1734,15 @@ export const CutsceneShowreelPage: React.FC<CutsceneShowreelPageProps> = ({
       />
 
       {/* Opening Cutscene Title Slate */}
-      <section className="relative px-5 pt-10 pb-12 sm:pt-14 sm:pb-16 text-center bg-[radial-gradient(circle_at_50%_20%,#FFFEFA_0%,#EFE9DC_100%)] border-b border-[#DDD5C7]">
+      <section className="relative px-5 pt-10 pb-12 sm:pt-14 sm:pb-16 text-center bg-[radial-gradient(circle_at_50%_20%,#FFFDFA_0%,#F3EAE8_100%)] border-b border-[#E4D7DD]">
         <div className="max-w-3xl mx-auto">
-          <p className="font-decorative italic text-lg sm:text-xl text-[#5D4F63] mb-2">
+          <p className="font-decorative italic text-lg sm:text-xl text-[#68436E] mb-2">
             36 Distinct Pinterest-Inspired Frames · One Continuous Cutscene
           </p>
-          <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-[#302C2A] text-balance leading-[1.08] mb-4">
+          <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-[#2B1D30] text-balance leading-[1.08] mb-4">
             Every frame has its own mood, entrance, and texture.
           </h1>
-          <p className="font-body text-sm sm:text-base text-[#6C635E] max-w-2xl mx-auto leading-relaxed mb-7">
+          <p className="font-body text-sm sm:text-base text-[#6C586E] max-w-2xl mx-auto leading-relaxed mb-7">
             Scroll naturally or press Auto-Play to watch analog prints, scrapbook
             spreads, gallery frames, shaped cutouts, and digital eras unfold in
             sequence. Click any caption to edit, or drop your own photos onto
@@ -1758,7 +1758,7 @@ export const CutsceneShowreelPage: React.FC<CutsceneShowreelPageProps> = ({
                   scrollToScene(0);
                 }
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] font-ui text-sm font-semibold shadow-sm cursor-pointer transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4E2D58] hover:bg-[#3B2044] text-[#FAF6F2] font-ui text-sm font-semibold shadow-sm cursor-pointer transition-colors"
             >
               {isAutoPlaying ? (
                 <>
@@ -1776,29 +1776,29 @@ export const CutsceneShowreelPage: React.FC<CutsceneShowreelPageProps> = ({
             <button
               type="button"
               onClick={onOpenDiscover}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FFFEFA] hover:bg-[#F8F6F0] text-[#302C2A] border border-[#DDD5C7] font-ui text-sm font-semibold cursor-pointer transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FFFDFA] hover:bg-[#FAF6F2] text-[#2B1D30] border border-[#E4D7DD] font-ui text-sm font-semibold cursor-pointer transition-colors"
             >
-              <Sparkles className="w-4 h-4 text-[#4A5F5C]" />
+              <Sparkles className="w-4 h-4 text-[#4E2D58]" />
               <span>Explore 360+ Studio Frames</span>
             </button>
 
             <button
               type="button"
               onClick={() => batchFileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#EFE9DC] hover:bg-[#E5DEC9] text-[#302C2A] border border-[#DDD5C7] font-ui text-xs font-semibold cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#EAE0EF]/85 hover:bg-[#EAE0EF] text-[#2B1D30] border border-[#E4D7DD] font-ui text-xs font-semibold cursor-pointer transition-colors"
             >
-              <ImagePlus className="w-3.5 h-3.5 text-[#4A5F5C]" />
+              <ImagePlus className="w-3.5 h-3.5 text-[#4E2D58]" />
               <span>Swap Batch Photos</span>
             </button>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs font-ui text-[#6C635E]">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs font-ui text-[#6C586E]">
             <span>Analog · Scrapbook · Gallery · Shaped · Digital</span>
             <span aria-hidden="true">·</span>
             <a
               href="/cutscene-reel.html"
               download="cutscene-reel.html"
-              className="inline-flex items-center gap-1 text-[#4A5F5C] hover:underline font-medium"
+              className="inline-flex items-center gap-1 text-[#4E2D58] hover:underline font-medium"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download Single-File HTML</span>
@@ -1808,7 +1808,7 @@ export const CutsceneShowreelPage: React.FC<CutsceneShowreelPageProps> = ({
               href="/cutscene-reel.html"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[#4A5F5C] hover:underline font-medium"
+              className="inline-flex items-center gap-1 text-[#4E2D58] hover:underline font-medium"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>Open Standalone HTML</span>
@@ -1819,7 +1819,7 @@ export const CutsceneShowreelPage: React.FC<CutsceneShowreelPageProps> = ({
                 <button
                   type="button"
                   onClick={handleResetEdits}
-                  className="inline-flex items-center gap-1 text-[#8A4A42] hover:underline font-medium cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[#9E4257] hover:underline font-medium cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>Reset Swaps</span>
@@ -1832,12 +1832,12 @@ export const CutsceneShowreelPage: React.FC<CutsceneShowreelPageProps> = ({
 
       {/* Compact Sticky Cutscene Director Controls */}
       <div className="sticky top-1.5 md:top-[74px] z-30 px-3 sm:px-6 py-2 pointer-events-none">
-        <div className="relative max-w-[780px] mx-auto rounded-xl bg-[#FFFEFA]/92 backdrop-blur-xl border border-[#DDD5C7] shadow-[0_8px_24px_rgba(48,44,42,0.08)] px-3 py-1.5 flex items-center justify-between gap-2 pointer-events-auto">
+        <div className="relative max-w-[780px] mx-auto rounded-xl bg-[#FFFDFA]/92 backdrop-blur-xl border border-[#E4D7DD] shadow-[0_8px_24px_rgba(43,29,48,0.08)] px-3 py-1.5 flex items-center justify-between gap-2 pointer-events-auto">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setIsAutoPlaying((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] font-ui text-xs font-semibold cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#4E2D58] hover:bg-[#3B2044] text-[#FAF6F2] font-ui text-xs font-semibold cursor-pointer whitespace-nowrap"
             >
               {isAutoPlaying ? (
                 <>
@@ -1859,7 +1859,7 @@ export const CutsceneShowreelPage: React.FC<CutsceneShowreelPageProps> = ({
                 scrollToScene(activeSceneIdx - 1);
               }}
               aria-label="Previous scene"
-              className="p-1.5 rounded-lg bg-[#F8F6F0] hover:bg-[#EFE9DC] border border-[#DDD5C7] text-[#302C2A] cursor-pointer"
+              className="p-1.5 rounded-lg bg-[#FAF6F2] hover:bg-[#F3EAE8] border border-[#E4D7DD] text-[#2B1D30] cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
@@ -1867,7 +1867,7 @@ export const CutsceneShowreelPage: React.FC<CutsceneShowreelPageProps> = ({
             <button
               type="button"
               onClick={() => setJumpOpen((prev) => !prev)}
-              className="px-2 py-1 rounded-lg hover:bg-[#F8F6F0] font-ui text-xs font-semibold tabular-nums text-[#302C2A] cursor-pointer whitespace-nowrap"
+              className="px-2 py-1 rounded-lg hover:bg-[#FAF6F2] font-ui text-xs font-semibold tabular-nums text-[#2B1D30] cursor-pointer whitespace-nowrap"
               title="Jump to any of the 36 frames"
             >
               {String(activeSceneIdx + 1).padStart(2, '0')} /{' '}
@@ -1881,27 +1881,27 @@ export const CutsceneShowreelPage: React.FC<CutsceneShowreelPageProps> = ({
                 scrollToScene(activeSceneIdx + 1);
               }}
               aria-label="Next scene"
-              className="p-1.5 rounded-lg bg-[#F8F6F0] hover:bg-[#EFE9DC] border border-[#DDD5C7] text-[#302C2A] cursor-pointer"
+              className="p-1.5 rounded-lg bg-[#FAF6F2] hover:bg-[#F3EAE8] border border-[#E4D7DD] text-[#2B1D30] cursor-pointer"
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
           <div className="flex items-center gap-2 overflow-hidden">
-            <span className="hidden sm:inline font-decorative italic text-sm text-[#6C635E] truncate max-w-[200px]">
+            <span className="hidden sm:inline font-decorative italic text-sm text-[#6C586E] truncate max-w-[200px]">
               {CUTSCENE_REEL_SCENES[activeSceneIdx]?.title}
             </span>
             <button
               type="button"
               onClick={() => setPaceIndex((i) => (i + 1) % PACE_OPTIONS.length)}
-              className="px-2.5 py-1 rounded-lg bg-[#F8F6F0] hover:bg-[#EFE9DC] border border-[#DDD5C7] font-ui text-[11px] font-semibold text-[#302C2A] whitespace-nowrap cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-[#FAF6F2] hover:bg-[#F3EAE8] border border-[#E4D7DD] font-ui text-[11px] font-semibold text-[#2B1D30] whitespace-nowrap cursor-pointer"
             >
               {PACE_OPTIONS[paceIndex].label}
             </button>
           </div>
 
           {jumpOpen && (
-            <div className="absolute left-0 right-0 top-full mt-2 p-2.5 rounded-xl bg-[#FFFEFA]/98 backdrop-blur-xl border border-[#DDD5C7] shadow-xl max-h-64 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-1.5 z-40">
+            <div className="absolute left-0 right-0 top-full mt-2 p-2.5 rounded-xl bg-[#FFFDFA]/98 backdrop-blur-xl border border-[#E4D7DD] shadow-xl max-h-64 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-1.5 z-40">
               {CUTSCENE_REEL_SCENES.map((s, idx) => (
                 <button
                   key={s.id}
@@ -1913,8 +1913,8 @@ export const CutsceneShowreelPage: React.FC<CutsceneShowreelPageProps> = ({
                   }}
                   className={`text-left px-2.5 py-1.5 rounded-lg font-ui text-[11px] truncate cursor-pointer transition-colors ${
                     idx === activeSceneIdx
-                      ? 'bg-[#4A5F5C] text-[#FAF8F4] font-semibold'
-                      : 'hover:bg-[#EFE9DC] text-[#302C2A]'
+                      ? 'bg-[#4E2D58] text-[#FAF6F2] font-semibold'
+                      : 'hover:bg-[#F3EAE8] text-[#2B1D30]'
                   }`}
                 >
                   <span className="tabular-nums opacity-70 mr-1.5">
@@ -1996,7 +1996,7 @@ export const CutsceneShowreelPage: React.FC<CutsceneShowreelPageProps> = ({
                         )
                       }
                       className={`inline-flex items-center gap-1 font-semibold underline-offset-2 hover:underline cursor-pointer ${
-                        isDark ? 'text-[#D6E6DF]' : 'text-[#4A5F5C]'
+                        isDark ? 'text-[#F3C8D6]' : 'text-[#4E2D58]'
                       }`}
                     >
                       <Wand2 className="w-3 h-3" />

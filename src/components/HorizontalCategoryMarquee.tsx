@@ -187,18 +187,18 @@ export function HorizontalCategoryMarquee<T extends MarqueeCategoryItem>({
       {/* Subtle edge gradients so horizontal slide blends softly */}
       <div
         aria-hidden="true"
-        className="pointer-events-none hidden sm:block absolute inset-y-0 left-0 w-10 z-10 bg-gradient-to-r from-[#F4EFE6] to-transparent"
+        className="pointer-events-none hidden sm:block absolute inset-y-0 left-0 w-10 z-10 bg-gradient-to-r from-[#F6F0EE] to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none hidden sm:block absolute inset-y-0 right-0 w-10 z-10 bg-gradient-to-l from-[#F4EFE6] to-transparent"
+        className="pointer-events-none hidden sm:block absolute inset-y-0 right-0 w-10 z-10 bg-gradient-to-l from-[#F6F0EE] to-transparent"
       />
 
       {/* Manual swipe/scroll controls + subtle hover pause hint */}
       <div className="flex items-center justify-between gap-3 mb-3">
-        <div className="inline-flex items-center gap-2 font-ui text-[11px] text-[#6C635E]">
+        <div className="inline-flex items-center gap-2 font-ui text-[11px] text-[#6C586E]">
           {isPausedVisual && !prefersReduced ? (
-            <span className="inline-flex items-center gap-1 text-[#4A5F5C] font-medium">
+            <span className="inline-flex items-center gap-1 text-[#4E2D58] font-medium">
               <Pause className="w-3 h-3" />
               <span>Paused — swipe or select a category</span>
             </span>
@@ -211,20 +211,20 @@ export function HorizontalCategoryMarquee<T extends MarqueeCategoryItem>({
           <TactileButton
             type="button"
             tapScale={0.9}
-            rippleTone="sage"
+            rippleTone="rose"
             onClick={() => handleManualNudge(-1)}
             aria-label="Scroll categories left"
-            className="w-8 h-8 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C] text-[#4A5F5C] flex items-center justify-center cursor-pointer transition-colors"
+            className="w-8 h-8 rounded-xl bg-[#FFFDFA] border border-[#E4D7DD] hover:border-[#4E2D58] text-[#4E2D58] flex items-center justify-center cursor-pointer transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
           </TactileButton>
           <TactileButton
             type="button"
             tapScale={0.9}
-            rippleTone="sage"
+            rippleTone="rose"
             onClick={() => handleManualNudge(1)}
             aria-label="Scroll categories right"
-            className="w-8 h-8 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C] text-[#4A5F5C] flex items-center justify-center cursor-pointer transition-colors"
+            className="w-8 h-8 rounded-xl bg-[#FFFDFA] border border-[#E4D7DD] hover:border-[#4E2D58] text-[#4E2D58] flex items-center justify-center cursor-pointer transition-colors"
           >
             <ChevronRight className="w-4 h-4" />
           </TactileButton>
@@ -266,12 +266,12 @@ export function HorizontalCategoryMarquee<T extends MarqueeCategoryItem>({
                 type="button"
                 tabIndex={isDuplicate ? -1 : 0}
                 tapScale={0.96}
-                rippleTone="sage"
+                rippleTone="lavender"
                 onClick={() => onSelect(cat)}
                 className={`w-full h-full rounded-2xl p-2.5 text-left transition-all duration-300 cursor-pointer group border ${
                   isSelected
-                    ? 'bg-[#FFFEFA] border-[#4A5F5C] ring-2 ring-[#A8B9AB]/55 shadow-[0_12px_30px_rgba(74,95,92,0.16)]'
-                    : 'bg-[#FFFEFA] border-[#DDD5C7] hover:border-[#A8B9AB] shadow-[0_4px_16px_rgba(48,44,42,0.045)] hover:shadow-[0_14px_30px_rgba(74,95,92,0.12)]'
+                    ? 'bg-[#FFFDFA] border-[#4E2D58] ring-2 ring-[#B87386]/45 shadow-[0_12px_30px_rgba(78,45,88,0.18)]'
+                    : 'bg-[#FFFDFA] border-[#E4D7DD] hover:border-[#B87386] shadow-[0_4px_16px_rgba(43,29,48,0.045)] hover:shadow-[0_14px_30px_rgba(78,45,88,0.13)]'
                 }`}
               >
                 <div
@@ -286,17 +286,17 @@ export function HorizontalCategoryMarquee<T extends MarqueeCategoryItem>({
                   {isSelected && (
                     <motion.span
                       layoutId="marquee-selected-dot"
-                      className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-[#4A5F5C]/92 text-[#FAF8F4] font-ui text-[9px] font-semibold tracking-wider uppercase"
+                      className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-[#4E2D58]/94 text-[#FAF6F2] font-ui text-[9px] font-semibold tracking-wider uppercase"
                     >
                       Active
                     </motion.span>
                   )}
                 </div>
                 <div className="px-1 pb-0.5">
-                  <p className="font-display text-base text-[#302C2A] group-hover:text-[#4A5F5C] transition-colors truncate">
+                  <p className="font-display text-base text-[#2B1D30] group-hover:text-[#4E2D58] transition-colors truncate">
                     {cat.label}
                   </p>
-                  <p className="font-body text-[11px] text-[#6C635E] truncate mt-0.5">
+                  <p className="font-body text-[11px] text-[#6C586E] truncate mt-0.5">
                     {cat.subtitle}
                   </p>
                 </div>

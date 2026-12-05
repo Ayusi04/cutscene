@@ -77,7 +77,7 @@ export const CategoryFramesSection: React.FC<CategoryFramesSectionProps> = ({
     <section
       ref={sectionRef}
       aria-label={`${categoryMeta.title} frames`}
-      className="py-8 sm:py-10 border-t border-[#DDD5C7]/85 first:border-t-0 first:pt-2 scroll-mt-24"
+      className="py-8 sm:py-10 border-t border-[#E4D7DD]/85 first:border-t-0 first:pt-2 scroll-mt-24"
     >
       {/* Animated Category Heading */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5 overflow-x-clip">
@@ -91,17 +91,17 @@ export const CategoryFramesSection: React.FC<CategoryFramesSectionProps> = ({
           <div className="flex items-center gap-2.5 flex-wrap">
             <span
               aria-hidden="true"
-              className="w-3 h-3 rounded-full border border-[#302C2A]/20 shrink-0"
+              className="w-3 h-3 rounded-full border border-[#2B1D30]/20 shrink-0"
               style={{ backgroundColor: categoryMeta.surfaceHex }}
             />
-            <h3 className="font-display text-2xl sm:text-[1.75rem] text-[#302C2A] leading-tight">
+            <h3 className="font-display text-2xl sm:text-[1.75rem] text-[#2B1D30] leading-tight">
               {categoryMeta.title}
             </h3>
-            <span className="px-2.5 py-0.5 rounded-lg bg-[#EFE9DC]/85 border border-[#DDD5C7] font-ui text-[11px] font-medium text-[#6C635E] tabular-nums">
+            <span className="px-2.5 py-0.5 rounded-lg bg-[#F3EAE8]/85 border border-[#E4D7DD] font-ui text-[11px] font-medium text-[#6C586E] tabular-nums">
               {frames.length} {frames.length === 1 ? 'frame' : 'frames'}
             </span>
           </div>
-          <p className="font-body text-xs sm:text-sm text-[#6C635E] mt-1 max-w-2xl">
+          <p className="font-body text-xs sm:text-sm text-[#6C586E] mt-1 max-w-2xl">
             {categoryMeta.subtitle}
           </p>
         </motion.div>
@@ -116,9 +116,9 @@ export const CategoryFramesSection: React.FC<CategoryFramesSectionProps> = ({
             <TactileButton
               type="button"
               tapScale={0.96}
-              rippleTone="sage"
+              rippleTone="rose"
               onClick={() => onSelectCategoryHeading(categoryMeta.id)}
-              className="self-start sm:self-auto px-3.5 py-1.5 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C] font-ui text-[11px] font-semibold text-[#4A5F5C] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
+              className="self-start sm:self-auto px-3.5 py-1.5 rounded-xl bg-[#FFFDFA] border border-[#E4D7DD] hover:border-[#4E2D58] font-ui text-[11px] font-semibold text-[#4E2D58] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
             >
               <span>Focus Collection</span>
               <ArrowRight className="w-3 h-3" />
@@ -160,7 +160,7 @@ export const CategoryFramesSection: React.FC<CategoryFramesSectionProps> = ({
               <div
                 key={i}
                 aria-hidden="true"
-                className="aspect-[4/5] rounded-2xl border border-[#DDD5C7]/80 bg-gradient-to-br from-[#F3EFE6] via-[#FFFEFA] to-[#EFE9DC] animate-pulse"
+                className="aspect-[4/5] rounded-2xl border border-[#E4D7DD]/80 bg-gradient-to-br from-[#F5ECE9] via-[#FFFDFA] to-[#EAE0EF]/50 animate-pulse"
               />
             ))}
           </motion.div>
@@ -174,11 +174,11 @@ export const CategoryFramesSection: React.FC<CategoryFramesSectionProps> = ({
             type="button"
             tapScale={0.96}
             hoverScale={1.02}
-            rippleTone="sage"
+            rippleTone="rose"
             disabled={isExpanding}
             onClick={handleToggleExpand}
             aria-expanded={expanded}
-            className="px-6 py-2.5 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C] hover:bg-[#EFE9DC]/45 font-ui text-xs font-semibold text-[#4A5F5C] inline-flex items-center gap-2 cursor-pointer transition-colors shadow-[0_3px_12px_rgba(48,44,42,0.04)] disabled:opacity-70"
+            className="px-6 py-2.5 rounded-xl bg-[#FFFDFA] border border-[#E4D7DD] hover:border-[#4E2D58] hover:bg-[#F3EAE8]/55 font-ui text-xs font-semibold text-[#4E2D58] inline-flex items-center gap-2 cursor-pointer transition-colors shadow-[0_3px_12px_rgba(43,29,48,0.04)] disabled:opacity-70"
           >
             {isExpanding ? (
               <>
@@ -198,7 +198,7 @@ export const CategoryFramesSection: React.FC<CategoryFramesSectionProps> = ({
             )}
           </TactileButton>
 
-          <p className="font-ui text-[11px] text-[#6C635E] tabular-nums">
+          <p className="font-ui text-[11px] text-[#6C586E] tabular-nums">
             Showing {visibleFrames.length} of {frames.length} frames
           </p>
         </div>

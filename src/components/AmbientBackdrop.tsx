@@ -47,14 +47,14 @@ export const AmbientBackdrop: React.FC = () => {
       aria-hidden="true"
       className="fixed inset-0 pointer-events-none overflow-hidden z-0"
     >
-      {/* Warm ivory base + delicate parallax ambient washes */}
+      {/* Warm cream base + dreamy lavender, dusty rose, and pastel pink ambient washes */}
       <motion.div
-        className="ambient-wash absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full opacity-45 blur-3xl"
+        className="ambient-wash absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full opacity-50 blur-3xl"
         style={{
           y: prefersReduced ? 0 : parallaxTopY,
           willChange: 'transform',
           background:
-            'radial-gradient(circle, rgba(168,185,171,0.48) 0%, rgba(231,223,233,0.24) 42%, rgba(248,246,240,0) 72%)',
+            'radial-gradient(circle, rgba(234,224,239,0.62) 0%, rgba(246,220,228,0.3) 44%, rgba(250,246,242,0) 72%)',
         }}
       />
       <motion.div
@@ -63,20 +63,20 @@ export const AmbientBackdrop: React.FC = () => {
           y: prefersReduced ? 0 : parallaxMidY,
           willChange: 'transform',
           background:
-            'radial-gradient(circle, rgba(170,187,197,0.48) 0%, rgba(184,170,156,0.22) 46%, rgba(248,246,240,0) 72%)',
+            'radial-gradient(circle, rgba(243,200,214,0.38) 0%, rgba(184,115,134,0.16) 46%, rgba(250,246,242,0) 72%)',
         }}
       />
       <motion.div
-        className="ambient-wash absolute -bottom-36 left-[24%] w-[560px] h-[560px] rounded-full opacity-30 blur-3xl"
+        className="ambient-wash absolute -bottom-36 left-[24%] w-[560px] h-[560px] rounded-full opacity-35 blur-3xl"
         style={{
           y: prefersReduced ? 0 : parallaxBotY,
           willChange: 'transform',
           background:
-            'radial-gradient(circle, rgba(231,223,233,0.52) 0%, rgba(168,185,171,0.18) 48%, rgba(248,246,240,0) 72%)',
+            'radial-gradient(circle, rgba(234,224,239,0.58) 0%, rgba(246,220,228,0.22) 48%, rgba(250,246,242,0) 72%)',
         }}
       />
 
-      {/* Subtle desktop cursor-follow studio warmth */}
+      {/* Subtle desktop cursor-follow twilight warmth */}
       {!prefersReduced && (
         <motion.div
           className="hidden md:block fixed top-0 left-0 w-[420px] h-[420px] rounded-full pointer-events-none opacity-45"
@@ -85,7 +85,7 @@ export const AmbientBackdrop: React.FC = () => {
             y: glowY,
             willChange: 'transform',
             background:
-              'radial-gradient(circle, rgba(231,223,233,0.42) 0%, rgba(168,185,171,0.18) 42%, rgba(248,246,240,0) 72%)',
+              'radial-gradient(circle, rgba(234,224,239,0.48) 0%, rgba(243,200,214,0.22) 42%, rgba(250,246,242,0) 72%)',
           }}
         />
       )}
@@ -98,7 +98,7 @@ export const AmbientBackdrop: React.FC = () => {
         FLOATING_DUST.map((particle) => (
           <motion.span
             key={particle.id}
-            className="absolute hidden sm:block size-[2px] rounded-full bg-[#B8AA9C]/55 shadow-[0_0_8px_rgba(184,170,156,0.28)]"
+            className="absolute hidden sm:block size-[2px] rounded-full bg-[#B87386]/45 shadow-[0_0_8px_rgba(184,115,134,0.28)]"
             style={{ left: particle.left, top: particle.top }}
             animate={{ x: [0, 3, 0], y: [0, -5, 0], opacity: [0.16, 0.4, 0.16] }}
             transition={{

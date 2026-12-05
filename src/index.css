@@ -2,33 +2,36 @@
 
 @layer base {
   :root {
-    --color-ivory: #F8F6F0;
-    --color-blush: #E7DFE9;
-    --color-dusty-rose: #A8B9AB;
-    --color-burgundy: #4E6360;
-    --color-champagne: #DED8CC;
-    --color-espresso: #302C2A;
-    --color-white: #FFFEFA;
-    --color-sage: #A8B9AB;
-    --color-dusty-blue: #AABBC5;
-    --color-taupe: #B8AA9C;
-    --color-lavender: #E7DFE9;
-    --color-background: #F8F6F0;
-    --color-foreground: #302C2A;
-    --color-muted: #6E655F;
-    --color-surface: #FFFEFA;
+    --color-ivory: #FAF6F2;
+    --color-blush: #EAE0EF;
+    --color-dusty-rose: #B87386;
+    --color-burgundy: #4E2D58;
+    --color-champagne: #E4D7DD;
+    --color-espresso: #2B1D30;
+    --color-white: #FFFDFA;
+    --color-sage: #B87386;
+    --color-dusty-blue: #9A7BA6;
+    --color-taupe: #C9B2BD;
+    --color-lavender: #EAE0EF;
+    --color-pastel-pink: #F6DCE4;
+    --color-background: #FAF6F2;
+    --color-foreground: #2B1D30;
+    --color-muted: #6C586E;
+    --color-surface: #FFFDFA;
 
-    /* Semantic editorial tokens */
-    --cs-cream: #F8F6F0;
-    --cs-paper: #FFFEFA;
-    --cs-beige: #EAE4D8;
-    --cs-border: #DDD5C7;
-    --cs-lavender: #E7DFE9;
-    --cs-lavender-deep: #5D4F63;
-    --cs-sage: #DFE7E0;
-    --cs-sage-deep: #4A5F5C;
-    --cs-ink: #302C2A;
-    --cs-ink-muted: #6C635E;
+    /* Semantic editorial tokens inspired by Cutscene logo */
+    --cs-cream: #FAF6F2;
+    --cs-paper: #FFFDFA;
+    --cs-beige: #F3EAE8;
+    --cs-border: #E4D7DD;
+    --cs-lavender: #EAE0EF;
+    --cs-lavender-deep: #68436E;
+    --cs-sage: #F3DFE6;
+    --cs-sage-deep: #4E2D58;
+    --cs-dusty-rose: #B87386;
+    --cs-pastel-pink: #F6DCE4;
+    --cs-ink: #2B1D30;
+    --cs-ink-muted: #6C586E;
   }
 
   html {

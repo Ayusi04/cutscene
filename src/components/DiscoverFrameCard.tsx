@@ -141,12 +141,12 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
         whileHover={prefersReduced ? undefined : { y: -5 }}
         transition={{ type: 'spring', stiffness: 320, damping: 24, mass: 0.7 }}
         style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
-        className={`relative bg-[#FFFEFA] rounded-2xl overflow-hidden border transition-all duration-300 ${
+        className={`relative bg-[#FFFDFA] rounded-2xl overflow-hidden border transition-all duration-300 ${
           uniformGrid ? 'flex-1 flex flex-col justify-between' : ''
         } ${
           isSelected
-            ? 'border-[#4A5F5C]/75 ring-2 ring-[#E7DFE9] shadow-[0_0_26px_rgba(168,185,171,0.42),0_12px_30px_rgba(48,44,42,0.12)]'
-            : 'border-[#DDD5C7] hover:border-[#A8B9AB] shadow-[0_4px_16px_rgba(48,44,42,0.045)] hover:shadow-[0_16px_38px_rgba(74,95,92,0.15)]'
+            ? 'border-[#4E2D58]/80 ring-2 ring-[#EAE0EF] shadow-[0_0_26px_rgba(184,115,134,0.36),0_12px_30px_rgba(43,29,48,0.12)]'
+            : 'border-[#E4D7DD] hover:border-[#B87386] shadow-[0_4px_16px_rgba(43,29,48,0.045)] hover:shadow-[0_16px_38px_rgba(78,45,88,0.14)]'
         }`}
       >
         {/* Subtle depth sheen reacting to touch/cursor */}
@@ -156,7 +156,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
             className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-200"
             style={{
               opacity: isTilted ? 0.42 : 0,
-              background: `radial-gradient(circle at ${tilt.glintX}% ${tilt.glintY}%, rgba(255,255,255,0.45) 0%, rgba(231,223,233,0.18) 38%, transparent 72%)`,
+              background: `radial-gradient(circle at ${tilt.glintX}% ${tilt.glintY}%, rgba(255,255,255,0.45) 0%, rgba(243,200,214,0.2) 38%, transparent 72%)`,
             }}
           />
         )}
@@ -168,13 +168,13 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: [0.35, 0.7, 0.35] }}
             transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-            className="pointer-events-none absolute inset-0 z-10 rounded-2xl ring-1 ring-inset ring-[#A8B9AB]/65"
+            className="pointer-events-none absolute inset-0 z-10 rounded-2xl ring-1 ring-inset ring-[#B87386]/65"
           />
         )}
 
         {/* Interactive Frame Preview Canvas */}
         <div
-          className={`relative p-2.5 sm:p-3 bg-[#F3EFE6]/75 ${
+          className={`relative p-2.5 sm:p-3 bg-[#F5ECE9]/75 ${
             uniformGrid ? 'flex-1 flex items-center justify-center' : ''
           }`}
         >
@@ -183,8 +183,8 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
             whileTap={prefersReduced ? undefined : { scale: 0.97, transition: TACTILE_SPRING }}
             onPointerDown={triggerPreviewRipple}
             onClick={() => onPreview(template)}
-            className={`relative w-full block rounded-xl overflow-hidden cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A5F5C]/50 ${
-              uniformGrid ? 'aspect-[4/5] flex items-center justify-center bg-[#EFE9DC]/65 p-1.5' : ''
+            className={`relative w-full block rounded-xl overflow-hidden cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4E2D58]/50 ${
+              uniformGrid ? 'aspect-[4/5] flex items-center justify-center bg-[#F3EAE8]/65 p-1.5' : ''
             }`}
           >
             <div className="w-full transition-transform duration-500 ease-out group-hover:scale-[1.04]">
@@ -198,20 +198,20 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
             <RippleLayer
               ripples={previewRipples}
               onComplete={removePreviewRipple}
-              tone="sage"
+              tone="rose"
             />
 
-            {/* Subtle hover title + Use This Frame indicator */}
-            <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#302C2A]/86 via-[#302C2A]/45 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-left pointer-events-none flex items-end justify-between gap-2">
+            {/* Subtle hover title + Preview indicator */}
+            <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#2B1D30]/88 via-[#2B1D30]/46 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-left pointer-events-none flex items-end justify-between gap-2">
               <div className="min-w-0">
-                <p className="font-ui text-[10px] tracking-wider uppercase text-[#E7DFE9] truncate">
+                <p className="font-ui text-[10px] tracking-wider uppercase text-[#F6DCE4] truncate">
                   {template.subMood}
                 </p>
-                <p className="font-display text-sm text-[#FAF8F4] leading-snug line-clamp-1">
+                <p className="font-display text-sm text-[#FAF6F2] leading-snug line-clamp-1">
                   {template.name}
                 </p>
               </div>
-              <span className="font-ui text-[10px] font-semibold text-[#FAF8F4] bg-[#4A5F5C]/95 px-2 py-1 rounded-md shrink-0">
+              <span className="font-ui text-[10px] font-semibold text-[#FAF6F2] bg-[#4E2D58]/95 px-2 py-1 rounded-md shrink-0">
                 Preview
               </span>
             </div>
@@ -235,8 +235,8 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
             }
             className={`absolute top-4 right-4 z-20 h-8 px-2.5 rounded-xl inline-flex items-center gap-1.5 font-ui text-[11px] font-semibold backdrop-blur-md shadow-xs transition-colors cursor-pointer ${
               isSaved
-                ? 'bg-[#E7DFE9] text-[#5D4F63]'
-                : 'bg-[#FFFEFA]/92 text-[#302C2A] hover:bg-[#FFFEFA]'
+                ? 'bg-[#EAE0EF] text-[#68436E]'
+                : 'bg-[#FFFDFA]/92 text-[#2B1D30] hover:bg-[#FFFDFA]'
             }`}
           >
             <motion.span
@@ -246,7 +246,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
             >
               <Heart
                 className={`w-3.5 h-3.5 ${
-                  isSaved ? 'fill-[#6D4C5D] text-[#6D4C5D]' : 'text-[#4A5F5C]'
+                  isSaved ? 'fill-[#B87386] text-[#B87386]' : 'text-[#4E2D58]'
                 }`}
               />
             </motion.span>
@@ -258,7 +258,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
         <div className="p-3 sm:p-3.5 relative z-20">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="font-ui text-[11px] text-[#6C635E] truncate">
+              <p className="font-ui text-[11px] text-[#6C586E] truncate">
                 {template.categories[0]} · {template.subMood}
               </p>
               <motion.button
@@ -267,12 +267,12 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
                 onClick={() => onPreview(template)}
                 className="text-left w-full cursor-pointer touch-manipulation"
               >
-                <h3 className="font-display text-sm sm:text-base leading-snug text-[#302C2A] group-hover:text-[#4A5F5C] transition-colors mt-0.5 line-clamp-2">
+                <h3 className="font-display text-sm sm:text-base leading-snug text-[#2B1D30] group-hover:text-[#4E2D58] transition-colors mt-0.5 line-clamp-2">
                   {template.name}
                 </h3>
               </motion.button>
               {template.featuredCaption && (
-                <p className="font-decorative italic text-xs text-[#6C635E] truncate mt-0.5">
+                <p className="font-decorative italic text-xs text-[#6C586E] truncate mt-0.5">
                   “{template.featuredCaption}”
                 </p>
               )}
@@ -287,7 +287,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={() => setMenuOpen((o) => !o)}
                 aria-label={`More actions for ${template.name}`}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#6C635E] hover:bg-[#F3EFE6] hover:text-[#302C2A] cursor-pointer"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#6C586E] hover:bg-[#F3EAE8] hover:text-[#2B1D30] cursor-pointer"
               >
                 <MoreVertical className="w-4 h-4" />
               </TactileButton>
@@ -299,7 +299,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.95 }}
                     transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                    className="absolute right-0 bottom-9 z-30 w-44 bg-[#FFFEFA] rounded-xl border border-[#DDD5C7] shadow-xl py-1.5 text-xs font-ui text-[#302C2A]"
+                    className="absolute right-0 bottom-9 z-30 w-44 bg-[#FFFDFA] rounded-xl border border-[#E4D7DD] shadow-xl py-1.5 text-xs font-ui text-[#2B1D30]"
                   >
                     <TactileButton
                       type="button"
@@ -309,9 +309,9 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
                         setMenuOpen(false);
                         onPreview(template);
                       }}
-                      className="w-full text-left px-3.5 py-2 hover:bg-[#F3EFE6] flex items-center justify-start gap-2 cursor-pointer"
+                      className="w-full text-left px-3.5 py-2 hover:bg-[#F3EAE8] flex items-center justify-start gap-2 cursor-pointer"
                     >
-                      <Eye className="w-3.5 h-3.5 text-[#4A5F5C]" />
+                      <Eye className="w-3.5 h-3.5 text-[#4E2D58]" />
                       <span>Preview Frame</span>
                     </TactileButton>
                     <TactileButton
@@ -322,7 +322,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
                         setMenuOpen(false);
                         onUseFrame(template);
                       }}
-                      className="w-full text-left px-3.5 py-2 hover:bg-[#F3EFE6] flex items-center justify-start gap-2 font-semibold text-[#4A5F5C] cursor-pointer"
+                      className="w-full text-left px-3.5 py-2 hover:bg-[#F3EAE8] flex items-center justify-start gap-2 font-semibold text-[#4E2D58] cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>Use This Frame</span>
@@ -335,9 +335,9 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
                         setMenuOpen(false);
                         onToggleSave(template.id);
                       }}
-                      className="w-full text-left px-3.5 py-2 hover:bg-[#F3EFE6] flex items-center justify-start gap-2 cursor-pointer"
+                      className="w-full text-left px-3.5 py-2 hover:bg-[#F3EAE8] flex items-center justify-start gap-2 cursor-pointer"
                     >
-                      <Heart className="w-3.5 h-3.5 text-[#6D4C5D]" />
+                      <Heart className="w-3.5 h-3.5 text-[#B87386]" />
                       <span>{isSaved ? 'Remove Saved' : 'Save Frame'}</span>
                     </TactileButton>
                     <TactileButton
@@ -348,7 +348,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
                         setMenuOpen(false);
                         onFindSimilar(template);
                       }}
-                      className="w-full text-left px-3.5 py-2 hover:bg-[#F3EFE6] flex items-center justify-start cursor-pointer"
+                      className="w-full text-left px-3.5 py-2 hover:bg-[#F3EAE8] flex items-center justify-start cursor-pointer"
                     >
                       More Like This
                     </TactileButton>
@@ -358,8 +358,8 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
             </div>
           </div>
 
-          <div className="mt-2.5 pt-2.5 border-t border-[#DDD5C7]/75 flex items-center justify-between gap-2">
-            <span className="font-ui text-[11px] text-[#6C635E] tabular-nums whitespace-nowrap">
+          <div className="mt-2.5 pt-2.5 border-t border-[#E4D7DD]/75 flex items-center justify-between gap-2">
+            <span className="font-ui text-[11px] text-[#6C586E] tabular-nums whitespace-nowrap">
               {template.photoSlotsCount} {template.photoSlotsCount === 1 ? 'photo' : 'photos'}
             </span>
             <TactileButton
@@ -369,7 +369,7 @@ export const DiscoverFrameCard: React.FC<DiscoverFrameCardProps> = ({
               rippleTone="light"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => onUseFrame(template)}
-              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] font-ui text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#4E2D58] hover:bg-[#3B2044] text-[#FAF6F2] font-ui text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <Sparkles className="w-3 h-3" />
               <span>Use This Frame</span>

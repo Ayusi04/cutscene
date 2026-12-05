@@ -158,7 +158,7 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
         initial={prefersReduced ? false : { opacity: 0, x: -18, y: 8 }}
         animate={{ opacity: 1, x: 0, y: 0 }}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="relative pb-6 border-b border-[#DDD5C7] flex flex-col md:flex-row md:items-end justify-between gap-4"
+        className="relative pb-6 border-b border-[#E4D7DD] flex flex-col md:flex-row md:items-end justify-between gap-4"
       >
         <motion.div
           aria-hidden="true"
@@ -170,20 +170,20 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
         </motion.div>
 
         <div>
-          <p className="font-decorative italic text-lg text-[#4A5F5C] mb-1">
+          <p className="font-decorative italic text-lg text-[#4E2D58] mb-1">
             12 Distinct Creative Worlds · {DISCOVER_FRAME_TEMPLATES.length} Original Frames
           </p>
-          <h1 className="font-display text-3xl sm:text-5xl text-[#302C2A] text-balance">
+          <h1 className="font-display text-3xl sm:text-5xl text-[#2B1D30] text-balance">
             Browse by Aesthetic &amp; World
           </h1>
-          <p className="font-body text-sm sm:text-base text-[#6C635E] mt-2 max-w-2xl">
+          <p className="font-body text-sm sm:text-base text-[#6C586E] mt-2 max-w-2xl">
             From soft vanilla diaries to marigold saree heirlooms, broadsheet newspapers, and darkroom grain—pick a world or expand any category below.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-[#4A5F5C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[#4E2D58] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={searchQuery}
@@ -193,14 +193,14 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
               }}
               placeholder="Search across all 12 worlds..."
               aria-label="Search frames in categories"
-              className="h-10 pl-9 pr-3 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] text-xs font-body text-[#302C2A] placeholder:text-[#6C635E]/60 focus:outline-none focus:ring-2 focus:ring-[#4A5F5C]/25 w-52 sm:w-60"
+              className="h-10 pl-9 pr-3 rounded-xl bg-[#FFFDFA] border border-[#E4D7DD] text-xs font-body text-[#2B1D30] placeholder:text-[#6C586E]/60 focus:outline-none focus:ring-2 focus:ring-[#4E2D58]/25 w-52 sm:w-60"
             />
           </div>
           <TactileButton
             type="button"
             rippleTone="light"
             onClick={() => onOpenCaptionMatcher()}
-            className="h-10 px-3.5 rounded-xl bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-10 px-3.5 rounded-xl bg-[#4E2D58] hover:bg-[#3B2044] text-[#FAF6F2] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Wand2 className="w-3.5 h-3.5" />
             <span>Match by Caption</span>
@@ -209,7 +209,7 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
             type="button"
             rippleTone="lavender"
             onClick={handleSurpriseCategory}
-            className="h-10 px-3.5 rounded-xl bg-[#E7DFE9]/80 hover:bg-[#E7DFE9] text-[#5D4F63] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-10 px-3.5 rounded-xl bg-[#EAE0EF]/85 hover:bg-[#EAE0EF] text-[#68436E] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Shuffle className="w-3.5 h-3.5" />
             <span>Surprise Me</span>
@@ -251,15 +251,15 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                 style={
                   active
                     ? {
-                        borderColor: '#4A5F5C',
-                        boxShadow: '0 14px 34px rgba(74,95,92,0.22)',
+                        borderColor: '#4E2D58',
+                        boxShadow: '0 14px 34px rgba(78,45,88,0.22)',
                       }
                     : undefined
                 }
                 className={`group relative rounded-2xl overflow-hidden text-left aspect-[16/11] border transition-shadow cursor-pointer ${
                   active
-                    ? 'ring-2 ring-[#4A5F5C] ring-offset-2 ring-offset-[#F8F6F0]'
-                    : 'border-[#DDD5C7] hover:shadow-[0_12px_28px_rgba(48,44,42,0.1)]'
+                    ? 'ring-2 ring-[#4E2D58] ring-offset-2 ring-offset-[#FAF6F2]'
+                    : 'border-[#E4D7DD] hover:shadow-[0_12px_28px_rgba(43,29,48,0.12)]'
                 }`}
               >
                 <EditorialPhoto
@@ -267,13 +267,13 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                   alt={cat.title}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#24201F]/92 via-[#24201F]/38 to-transparent p-4 flex flex-col justify-between text-[#FAF8F4]">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#2B1D30]/92 via-[#2B1D30]/38 to-transparent p-4 flex flex-col justify-between text-[#FAF6F2]">
                   <div className="flex items-center justify-between">
-                    <span className="font-ui text-[10px] font-semibold tracking-[0.16em] uppercase text-[#FAF8F4]/90 tabular-nums">
+                    <span className="font-ui text-[10px] font-semibold tracking-[0.16em] uppercase text-[#FAF6F2]/90 tabular-nums">
                       {count} frames
                     </span>
                     <span
-                      className="w-2.5 h-2.5 rounded-full border border-[#FAF8F4]/60"
+                      className="w-2.5 h-2.5 rounded-full border border-[#FAF6F2]/60"
                       style={{ backgroundColor: cat.surfaceHex }}
                     />
                   </div>
@@ -281,7 +281,7 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                     <h2 className="font-display text-lg sm:text-xl leading-snug">
                       {cat.title}
                     </h2>
-                    <p className="font-body text-[11px] text-[#FAF8F4]/80 line-clamp-2 mt-0.5">
+                    <p className="font-body text-[11px] text-[#FAF6F2]/80 line-clamp-2 mt-0.5">
                       {cat.subtitle}
                     </p>
                   </div>
@@ -295,7 +295,7 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
       {/* Filtered Frames or Organized Category Shelves */}
       <section
         ref={framesSectionRef}
-        className="pt-6 border-t border-[#DDD5C7] scroll-mt-20"
+        className="pt-6 border-t border-[#E4D7DD] scroll-mt-20"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <AnimatePresence mode="wait">
@@ -306,14 +306,14 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
               exit={prefersReduced ? { opacity: 0 } : { opacity: 0, x: -10 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             >
-              <h2 className="font-display text-2xl sm:text-3xl text-[#302C2A]">
+              <h2 className="font-display text-2xl sm:text-3xl text-[#2B1D30]">
                 {selectedCategory
                   ? selectedCategory
                   : searchQuery.trim()
                   ? `Search: “${searchQuery.trim()}”`
                   : 'All 12 Master Categories'}
               </h2>
-              <p className="font-body text-xs sm:text-sm text-[#6C635E] mt-0.5 tabular-nums">
+              <p className="font-body text-xs sm:text-sm text-[#6C586E] mt-0.5 tabular-nums">
                 {isFilteredView
                   ? `${matchingFrames.length} ${
                       matchingFrames.length === 1 ? 'frame' : 'frames'
@@ -333,7 +333,7 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                 setSelectedSubMood(null);
                 setIsExpanded(false);
               }}
-              className="px-3.5 py-2 rounded-xl bg-[#E7DFE9] text-[#5D4F63] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-[#EAE0EF] text-[#68436E] font-ui text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <span>{selectedCategory}</span>
               <X className="w-3.5 h-3.5" />
@@ -354,15 +354,15 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
               }}
               className={`relative px-3 py-1.5 rounded-lg font-ui text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                 !selectedSubMood
-                  ? 'text-[#FAF8F4]'
-                  : 'bg-[#FFFEFA] border border-[#DDD5C7] text-[#6C635E]'
+                  ? 'text-[#FAF6F2]'
+                  : 'bg-[#FFFDFA] border border-[#E4D7DD] text-[#6C586E]'
               }`}
             >
               {!selectedSubMood && (
                 <motion.span
                   layoutId="categories-submood-highlight"
                   transition={SLIDE_INDICATOR_SPRING}
-                  className="absolute inset-0 rounded-lg bg-[#4A5F5C]"
+                  className="absolute inset-0 rounded-lg bg-[#4E2D58]"
                 />
               )}
               <span className="relative z-[1]">
@@ -383,15 +383,15 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                   }}
                   className={`relative px-3 py-1.5 rounded-lg font-ui text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'text-[#5D4F63] font-semibold'
-                      : 'bg-[#FFFEFA] border border-[#DDD5C7] text-[#6C635E] hover:border-[#A8B9AB]'
+                      ? 'text-[#68436E] font-semibold'
+                      : 'bg-[#FFFDFA] border border-[#E4D7DD] text-[#6C586E] hover:border-[#B87386]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="categories-submood-highlight"
                       transition={SLIDE_INDICATOR_SPRING}
-                      className="absolute inset-0 rounded-lg bg-[#E7DFE9]"
+                      className="absolute inset-0 rounded-lg bg-[#EAE0EF]"
                     />
                   )}
                   <span className="relative z-[1]">{sm}</span>
@@ -420,11 +420,11 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
             ))}
           </div>
         ) : matchingFrames.length === 0 ? (
-          <div className="bg-[#FFFEFA] rounded-3xl border border-[#DDD5C7] p-12 text-center">
-            <p className="font-display text-2xl text-[#302C2A] mb-2">
+          <div className="bg-[#FFFDFA] rounded-3xl border border-[#E4D7DD] p-12 text-center">
+            <p className="font-display text-2xl text-[#2B1D30] mb-2">
               No frames matched your search
             </p>
-            <p className="font-body text-sm text-[#6C635E] mb-5">
+            <p className="font-body text-sm text-[#6C586E] mb-5">
               Try a different aesthetic keyword or reset your category filter.
             </p>
             <TactileButton
@@ -436,7 +436,7 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                 setSelectedSubMood(null);
                 setIsExpanded(false);
               }}
-              className="px-5 py-2.5 rounded-xl bg-[#4A5F5C] text-[#FAF8F4] font-ui text-xs font-semibold cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#4E2D58] text-[#FAF6F2] font-ui text-xs font-semibold cursor-pointer"
             >
               View All Categories
             </TactileButton>
@@ -479,7 +479,7 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                     <div
                       key={i}
                       aria-hidden="true"
-                      className="aspect-[4/5] rounded-2xl border border-[#DDD5C7]/80 bg-gradient-to-br from-[#F3EFE6] via-[#FFFEFA] to-[#EFE9DC] animate-pulse"
+                      className="aspect-[4/5] rounded-2xl border border-[#E4D7DD]/80 bg-gradient-to-br from-[#F5ECE9] via-[#FFFDFA] to-[#EAE0EF]/60 animate-pulse"
                     />
                   ))}
                 </motion.div>
@@ -496,7 +496,7 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                   disabled={isExpanding}
                   onClick={handleToggleFilteredExpand}
                   aria-expanded={isExpanded}
-                  className="px-7 py-2.5 rounded-xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C] hover:bg-[#EFE9DC]/45 font-ui text-xs font-semibold text-[#4A5F5C] inline-flex items-center gap-2 cursor-pointer transition-colors shadow-xs disabled:opacity-70"
+                  className="px-7 py-2.5 rounded-xl bg-[#FFFDFA] border border-[#E4D7DD] hover:border-[#4E2D58] hover:bg-[#EAE0EF]/45 font-ui text-xs font-semibold text-[#4E2D58] inline-flex items-center gap-2 cursor-pointer transition-colors shadow-xs disabled:opacity-70"
                 >
                   {isExpanding ? (
                     <>
@@ -517,7 +517,7 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
                     </>
                   )}
                 </TactileButton>
-                <span className="font-ui text-[11px] text-[#6C635E] tabular-nums">
+                <span className="font-ui text-[11px] text-[#6C586E] tabular-nums">
                   Showing {visibleFrames.length} of {matchingFrames.length} frames
                 </span>
               </div>

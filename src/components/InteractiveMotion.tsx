@@ -89,14 +89,14 @@ export const RippleLayer: React.FC<RippleLayerProps> = ({
 
   const color =
     tone === 'light'
-      ? 'rgba(250, 248, 244, 0.36)'
+      ? 'rgba(250, 246, 242, 0.38)'
       : tone === 'dark'
-      ? 'rgba(74, 95, 92, 0.2)'
+      ? 'rgba(78, 45, 88, 0.22)'
       : tone === 'lavender'
-      ? 'rgba(198, 184, 205, 0.42)'
+      ? 'rgba(205, 186, 214, 0.44)'
       : tone === 'sage'
-      ? 'rgba(168, 185, 171, 0.36)'
-      : 'rgba(197, 141, 152, 0.36)';
+      ? 'rgba(184, 115, 134, 0.34)'
+      : 'rgba(243, 200, 214, 0.42)';
 
   return (
     <span
@@ -345,7 +345,7 @@ export const ScrollProgressRibbon: React.FC = () => {
     <motion.div
       aria-hidden="true"
       style={{ scaleX, transformOrigin: '0% 50%' }}
-      className="fixed top-0 left-0 right-0 h-[2.5px] z-[60] pointer-events-none bg-gradient-to-r from-[#4A5F5C] via-[#A8B9AB] to-[#5D4F63]"
+      className="fixed top-0 left-0 right-0 h-[2.5px] z-[60] pointer-events-none bg-gradient-to-r from-[#4E2D58] via-[#B87386] to-[#F3C8D6]"
     />
   );
 };

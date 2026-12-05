@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { AmbientBackdrop } from './components/AmbientBackdrop';
+import { BrandLogo } from './components/BrandLogo';
 import { ScrollProgressRibbon } from './components/InteractiveMotion';
 import { Navbar, NavLinkKey } from './components/Navbar';
 import { SearchOverlay } from './components/SearchOverlay';
@@ -225,7 +226,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#F8F6F0] text-[#302C2A] relative">
+      <div className="min-h-screen flex flex-col bg-[#FAF6F2] text-[#2B1D30] relative">
         <ScrollProgressRibbon />
         <AmbientBackdrop />
 
@@ -387,16 +388,13 @@ export default function App() {
         </main>
 
         {/* Simple, Organized Minimal Editorial Footer */}
-        <footer className="relative z-10 border-t border-[#DDD5C7] bg-[#EFE9DC]/55 py-7 pb-24 md:pb-7 mt-auto">
-          <div className="max-w-[1280px] mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-ui text-[#6C635E]">
-            <div className="space-y-0.5">
-              <p className="font-display text-base text-[#302C2A] tracking-wide">
-                CUTSCENE
-              </p>
-              <p className="font-decorative italic text-sm text-[#6C635E]">
-                Discover pretty frames. Add your photo. Find your caption &amp; song.
-              </p>
-            </div>
+        <footer className="relative z-10 border-t border-[#E4D7DD] bg-[#F3EAE8]/60 py-7 pb-24 md:pb-7 mt-auto">
+          <div className="max-w-[1280px] mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-ui text-[#6C586E]">
+            <BrandLogo
+              size="lg"
+              subtitle="Discover pretty frames. Add your photo. Find your caption & song."
+              onClick={() => navigate('explore', 'top')}
+            />
             <nav
               aria-label="Footer navigation"
               className="flex flex-wrap items-center gap-x-5 gap-y-2"
@@ -404,49 +402,49 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => navigate('explore', 'top')}
-                className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
+                className="hover:text-[#4E2D58] cursor-pointer transition-colors"
               >
                 Home
               </button>
               <button
                 type="button"
                 onClick={() => navigate('explore', 'discover')}
-                className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
+                className="hover:text-[#4E2D58] cursor-pointer transition-colors"
               >
                 Discover
               </button>
               <button
                 type="button"
                 onClick={() => navigate('cutscene')}
-                className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
+                className="hover:text-[#4E2D58] cursor-pointer transition-colors"
               >
                 Cutscene
               </button>
               <button
                 type="button"
                 onClick={() => navigate('categories')}
-                className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
+                className="hover:text-[#4E2D58] cursor-pointer transition-colors"
               >
                 Categories
               </button>
               <button
                 type="button"
                 onClick={() => navigate('favourites')}
-                className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
+                className="hover:text-[#4E2D58] cursor-pointer transition-colors"
               >
                 Saved &amp; Drafts
               </button>
               <button
                 type="button"
                 onClick={() => navigate('creations')}
-                className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
+                className="hover:text-[#4E2D58] cursor-pointer transition-colors"
               >
                 My Creations
               </button>
               <button
                 type="button"
                 onClick={() => navigate('profile')}
-                className="hover:text-[#4A5F5C] cursor-pointer transition-colors"
+                className="hover:text-[#4E2D58] cursor-pointer transition-colors"
               >
                 Profile
               </button>

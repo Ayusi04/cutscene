@@ -23,10 +23,10 @@ export const EditorialPhoto: React.FC<EditorialPhotoProps> = ({
   if (hasError || !src) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#F8F6F0] via-[#E7DFE9]/45 to-[#DED8CC]/60 text-[#302C2A] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#FAF6F2] via-[#EAE0EF]/50 to-[#E4D7DD]/65 text-[#2B1D30] p-6 text-center ${className}`}
         style={style}
       >
-        <Camera className="w-6 h-6 mb-2 text-[#4A5F5C]/70" strokeWidth={1.5} />
+        <Camera className="w-6 h-6 mb-2 text-[#4E2D58]/70" strokeWidth={1.5} />
         <p className="font-display text-sm italic opacity-80">
           {fallbackTitle || alt}
         </p>
@@ -39,7 +39,7 @@ export const EditorialPhoto: React.FC<EditorialPhotoProps> = ({
       {!isLoaded && (
         <span
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#EFE9DC] via-[#FAF8F4] to-[#EFE9DC] animate-pulse"
+          className="absolute inset-0 bg-gradient-to-r from-[#F3EAE8] via-[#FFFDFA] to-[#F3EAE8] animate-pulse"
         />
       )}
       <img

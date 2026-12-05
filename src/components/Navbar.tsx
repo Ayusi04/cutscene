@@ -10,6 +10,7 @@ import {
   User,
 } from 'lucide-react';
 import { NavPage } from '../types/cutscene';
+import { BrandLogo } from './BrandLogo';
 import {
   SLIDE_INDICATOR_SPRING,
   TACTILE_SPRING,
@@ -104,7 +105,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      {/* Desktop Minimal Warm Cream Editorial Navigation */}
+      {/* Desktop Minimal Warm Cream & Deep Plum Editorial Navigation */}
       <motion.header
         initial={{ opacity: 0, y: -14 }}
         animate={{ opacity: 1, y: 0 }}
@@ -112,22 +113,17 @@ export const Navbar: React.FC<NavbarProps> = ({
         className="sticky top-3 z-40 hidden md:block px-6 pointer-events-none"
       >
         <div
-          className={`max-w-[1280px] mx-auto h-14 px-6 rounded-2xl backdrop-blur-xl flex items-center justify-between gap-6 pointer-events-auto transition-all duration-300 ${
+          className={`max-w-[1280px] mx-auto h-[62px] px-5 lg:px-6 rounded-2xl backdrop-blur-xl flex items-center justify-between gap-6 pointer-events-auto transition-all duration-300 ${
             scrolled
-              ? 'bg-[#FFFEFA]/94 border border-[#DDD5C7] shadow-[0_10px_30px_rgba(48,44,42,0.07)]'
-              : 'bg-[#FFFEFA]/78 border border-[#DDD5C7]/75 shadow-[0_6px_20px_rgba(48,44,42,0.035)]'
+              ? 'bg-[#FFFDFA]/95 border border-[#E4D7DD] shadow-[0_10px_30px_rgba(78,45,88,0.08)]'
+              : 'bg-[#FFFDFA]/82 border border-[#E4D7DD]/80 shadow-[0_6px_20px_rgba(78,45,88,0.04)]'
           }`}
         >
-          {/* Zone 1: Brand Wordmark */}
-          <TactileButton
-            type="button"
-            tapScale={0.95}
-            rippleTone="lavender"
+          {/* Zone 1: Official Cutscene Logo (Top-Left, Clickable to Home) */}
+          <BrandLogo
+            size="md"
             onClick={() => handleNavClick('home', 'explore')}
-            className="font-display text-2xl font-semibold tracking-[0.06em] text-[#302C2A] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A5F5C]/40 rounded px-1.5 py-0.5"
-          >
-            CUTSCENE
-          </TactileButton>
+          />
 
           {/* Zone 2: Clean Center Links */}
           <nav
@@ -144,15 +140,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                   type="button"
                   whileTap={{ scale: 0.94, transition: TACTILE_SPRING }}
                   onClick={() => handleNavClick(link.key, link.page)}
-                  className={`relative font-ui text-[13px] tracking-wide whitespace-nowrap shrink-0 py-1.5 transition-colors duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A5F5C]/35 rounded inline-flex items-center gap-1 ${
+                  className={`relative font-ui text-[13px] tracking-wide whitespace-nowrap shrink-0 py-1.5 transition-colors duration-150 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4E2D58]/35 rounded inline-flex items-center gap-1 ${
                     isActive
-                      ? 'text-[#4A5F5C] font-semibold'
-                      : 'text-[#302C2A]/72 hover:text-[#302C2A] font-medium'
+                      ? 'text-[#4E2D58] font-semibold'
+                      : 'text-[#2B1D30]/72 hover:text-[#4E2D58] font-medium'
                   }`}
                 >
                   <span>{link.label}</span>
                   {badgeCount > 0 && (
-                    <span className="text-[11px] opacity-65 tabular-nums">
+                    <span className="text-[11px] opacity-70 tabular-nums">
                       ({badgeCount})
                     </span>
                   )}
@@ -160,7 +156,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <motion.span
                       layoutId="nav-active-underline"
                       transition={SLIDE_INDICATOR_SPRING}
-                      className="absolute left-0 right-0 -bottom-[2px] h-[2px] bg-[#4A5F5C] rounded-full"
+                      className="absolute left-0 right-0 -bottom-[2px] h-[2px] bg-gradient-to-r from-[#4E2D58] via-[#B87386] to-[#4E2D58] rounded-full"
                     />
                   )}
                 </motion.button>
@@ -174,12 +170,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               tapScale={0.94}
               hoverScale={1.02}
-              rippleTone="sage"
+              rippleTone="rose"
               onClick={onOpenSearch}
               aria-label="Search frames"
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 h-9 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] text-[#302C2A]/85 hover:text-[#302C2A] hover:border-[#A8B9AB] font-ui text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 h-9 rounded-xl bg-[#FAF6F2] border border-[#E4D7DD] text-[#2B1D30]/85 hover:text-[#4E2D58] hover:border-[#B87386] font-ui text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
-              <Search className="w-3.5 h-3.5 text-[#4A5F5C]" />
+              <Search className="w-3.5 h-3.5 text-[#4E2D58]" />
               <span>Search</span>
             </TactileButton>
 
@@ -192,8 +188,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-label="Open studio profile"
               className={`inline-flex items-center gap-1.5 px-3 h-9 rounded-xl border font-ui text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 resolvedActiveKey === 'profile' || resolvedActiveKey === 'favourites'
-                  ? 'bg-[#4A5F5C] border-[#4A5F5C] text-[#FAF8F4]'
-                  : 'bg-[#FFFEFA] border-[#DDD5C7] text-[#302C2A] hover:border-[#A8B9AB] hover:bg-[#F8F6F0]'
+                  ? 'bg-[#4E2D58] border-[#4E2D58] text-[#FAF6F2]'
+                  : 'bg-[#FFFDFA] border-[#E4D7DD] text-[#2B1D30] hover:border-[#B87386] hover:bg-[#FAF6F2]'
               }`}
             >
               <User className="w-3.5 h-3.5" />
@@ -202,8 +198,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span
                   className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded-md ${
                     resolvedActiveKey === 'profile' || resolvedActiveKey === 'favourites'
-                      ? 'bg-[#FAF8F4]/18 text-[#FAF8F4]'
-                      : 'bg-[#E7DFE9] text-[#5D4F63]'
+                      ? 'bg-[#FAF6F2]/18 text-[#FAF6F2]'
+                      : 'bg-[#EAE0EF] text-[#68436E]'
                   }`}
                 >
                   {favouritesCount}
@@ -215,27 +211,22 @@ export const Navbar: React.FC<NavbarProps> = ({
       </motion.header>
 
       {/* Mobile Compact Top Bar */}
-      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-[#FFFEFA]/92 backdrop-blur-md border-b border-[#DDD5C7]">
-        <TactileButton
-          type="button"
-          tapScale={0.95}
-          rippleTone="lavender"
+      <div className="md:hidden flex items-center justify-between px-4 py-2.5 bg-[#FFFDFA]/94 backdrop-blur-md border-b border-[#E4D7DD]">
+        <BrandLogo
+          size="sm"
           onClick={() => handleNavClick('home', 'explore')}
-          className="font-display text-xl font-semibold tracking-[0.06em] text-[#302C2A] whitespace-nowrap rounded px-1"
-        >
-          CUTSCENE
-        </TactileButton>
+        />
 
         <div className="flex items-center gap-2">
           <TactileButton
             type="button"
             tapScale={0.93}
-            rippleTone="sage"
+            rippleTone="rose"
             onClick={onOpenSearch}
             aria-label="Search frames"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8F6F0] border border-[#DDD5C7] text-[#302C2A] font-ui text-xs font-medium cursor-pointer min-h-[36px]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF6F2] border border-[#E4D7DD] text-[#2B1D30] font-ui text-xs font-medium cursor-pointer min-h-[36px]"
           >
-            <Search className="w-3.5 h-3.5 text-[#4A5F5C]" />
+            <Search className="w-3.5 h-3.5 text-[#4E2D58]" />
             <span>Search</span>
           </TactileButton>
 
@@ -247,8 +238,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label="Open studio profile"
             className={`w-9 h-9 rounded-xl border flex items-center justify-center cursor-pointer transition-colors ${
               resolvedActiveKey === 'profile'
-                ? 'bg-[#4A5F5C] border-[#4A5F5C] text-[#FAF8F4]'
-                : 'bg-[#FFFEFA] border-[#DDD5C7] text-[#4A5F5C]'
+                ? 'bg-[#4E2D58] border-[#4E2D58] text-[#FAF6F2]'
+                : 'bg-[#FFFDFA] border-[#E4D7DD] text-[#4E2D58]'
             }`}
           >
             <User className="w-4 h-4" />
@@ -262,7 +253,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-2.5 left-3 right-3 z-50 h-14 rounded-2xl bg-[#FFFEFA]/95 backdrop-blur-xl border border-[#DDD5C7] shadow-[0_10px_28px_rgba(48,44,42,0.12)] px-1.5 flex items-center justify-around"
+        className="md:hidden fixed bottom-2.5 left-3 right-3 z-50 h-14 rounded-2xl bg-[#FFFDFA]/95 backdrop-blur-xl border border-[#E4D7DD] shadow-[0_10px_28px_rgba(78,45,88,0.14)] px-1.5 flex items-center justify-around"
       >
         {MOBILE_LINKS.map((item) => {
           const Icon = item.icon;
@@ -272,17 +263,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               key={item.key}
               type="button"
               tapScale={0.9}
-              rippleTone="sage"
+              rippleTone="lavender"
               onClick={() => handleNavClick(item.key, item.page)}
               className={`relative flex flex-col items-center justify-center min-w-[52px] min-h-[44px] px-2.5 rounded-xl transition-colors ${
-                isActive ? 'text-[#4A5F5C]' : 'text-[#302C2A]/55'
+                isActive ? 'text-[#4E2D58]' : 'text-[#2B1D30]/55'
               }`}
             >
               {isActive && (
                 <motion.span
                   layoutId="mobile-nav-active-pill"
                   transition={SLIDE_INDICATOR_SPRING}
-                  className="absolute inset-0 rounded-xl bg-[#E7DFE9]/70"
+                  className="absolute inset-0 rounded-xl bg-[#EAE0EF]/80 border border-[#F3C8D6]/50"
                 />
               )}
               <Icon className="relative z-[1] w-4 h-4 mb-0.5" />

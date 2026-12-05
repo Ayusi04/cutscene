@@ -102,7 +102,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-[#302C2A]/55 backdrop-blur-md flex items-start justify-center pt-10 sm:pt-16 px-4 pb-8 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-[#2B1D30]/58 backdrop-blur-md flex items-start justify-center pt-10 sm:pt-16 px-4 pb-8 overflow-y-auto"
         >
           <motion.div
             initial={
@@ -118,11 +118,11 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
             }
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl bg-[#F8F6F0] text-[#302C2A] rounded-3xl border border-[#DDD5C7] shadow-[0_24px_64px_rgba(48,44,42,0.22)] overflow-hidden"
+            className="w-full max-w-3xl bg-[#FAF6F2] text-[#2B1D30] rounded-3xl border border-[#E4D7DD] shadow-[0_24px_64px_rgba(43,29,48,0.24)] overflow-hidden"
           >
             {/* Search Input Header */}
-            <div className="p-4 sm:p-5 bg-[#FFFEFA] border-b border-[#DDD5C7] flex items-center gap-3">
-              <Search className="w-4 h-4 text-[#4A5F5C] shrink-0" />
+            <div className="p-4 sm:p-5 bg-[#FFFDFA] border-b border-[#E4D7DD] flex items-center gap-3">
+              <Search className="w-4 h-4 text-[#4E2D58] shrink-0" />
               <input
                 ref={inputRef}
                 type="search"
@@ -130,7 +130,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search 360+ frames: newspaper, retro OS, saree, memory wall, coquette..."
                 aria-label="Search Cutscene frames"
-                className="flex-1 bg-transparent font-body text-sm sm:text-base text-[#302C2A] placeholder:text-[#6C635E]/60 focus:outline-none"
+                className="flex-1 bg-transparent font-body text-sm sm:text-base text-[#2B1D30] placeholder:text-[#6C586E]/60 focus:outline-none"
               />
               {query && (
                 <TactileButton
@@ -138,7 +138,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                   tapScale={0.92}
                   rippleTone="dark"
                   onClick={() => setQuery('')}
-                  className="font-ui text-[11px] font-semibold text-[#4A5F5C] hover:underline cursor-pointer px-1.5 py-0.5 rounded"
+                  className="font-ui text-[11px] font-semibold text-[#4E2D58] hover:underline cursor-pointer px-1.5 py-0.5 rounded"
                 >
                   Clear
                 </TactileButton>
@@ -149,16 +149,16 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                 rippleTone="dark"
                 onClick={onClose}
                 aria-label="Close search"
-                className="w-8 h-8 rounded-full bg-[#F8F6F0] border border-[#DDD5C7] flex items-center justify-center text-[#302C2A] hover:bg-[#EFE9DC] cursor-pointer"
+                className="w-8 h-8 rounded-full bg-[#FAF6F2] border border-[#E4D7DD] flex items-center justify-center text-[#2B1D30] hover:bg-[#F3EAE8] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </TactileButton>
             </div>
 
             {/* Quick Prompt Suggestions + Caption Search Trigger */}
-            <div className="px-5 py-3 border-b border-[#DDD5C7]/80 flex items-center justify-between gap-3">
+            <div className="px-5 py-3 border-b border-[#E4D7DD]/80 flex items-center justify-between gap-3">
               <DraggableHorizontalScroll className="flex items-center gap-2 py-0.5">
-                <span className="font-ui text-[11px] text-[#6C635E] whitespace-nowrap">
+                <span className="font-ui text-[11px] text-[#6C586E] whitespace-nowrap">
                   Popular:
                 </span>
                 {QUICK_SEARCH_TERMS.map((term) => (
@@ -166,9 +166,9 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                     key={term}
                     type="button"
                     tapScale={0.94}
-                    rippleTone="sage"
+                    rippleTone="rose"
                     onClick={() => setQuery(term)}
-                    className="px-2.5 py-1 rounded-lg bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C]/50 hover:bg-[#DFE7E0]/45 font-ui text-[11px] text-[#302C2A] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                    className="px-2.5 py-1 rounded-lg bg-[#FFFDFA] border border-[#E4D7DD] hover:border-[#4E2D58]/50 hover:bg-[#F3DFE6]/55 font-ui text-[11px] text-[#2B1D30] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                   >
                     {term}
                   </TactileButton>
@@ -183,7 +183,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                     onClose();
                     onOpenCaptionMatcher(query);
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-[#4A5F5C] hover:bg-[#3A4D4A] text-[#FAF8F4] font-ui text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-[#4E2D58] hover:bg-[#3B2044] text-[#FAF6F2] font-ui text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Wand2 className="w-3 h-3" />
                   <span>Match Caption</span>
@@ -195,7 +195,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
             <div className="p-5 sm:p-6 max-h-[66vh] overflow-y-auto space-y-6">
               {matchingCategories.length > 0 && (
                 <div>
-                  <p className="font-ui text-[11px] font-semibold tracking-wider uppercase text-[#5D4F63] mb-3">
+                  <p className="font-ui text-[11px] font-semibold tracking-wider uppercase text-[#68436E] mb-3">
                     Master Categories
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -204,12 +204,12 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                         key={cat.id}
                         type="button"
                         tapScale={0.97}
-                        rippleTone="sage"
+                        rippleTone="rose"
                         onClick={() => {
                           onSelectCategory(cat.id);
                           onClose();
                         }}
-                        className="flex items-center gap-3 p-2.5 rounded-2xl bg-[#FFFEFA] border border-[#DDD5C7] hover:border-[#4A5F5C]/45 text-left group cursor-pointer transition-colors"
+                        className="flex items-center gap-3 p-2.5 rounded-2xl bg-[#FFFDFA] border border-[#E4D7DD] hover:border-[#B87386] text-left group cursor-pointer transition-colors"
                       >
                         <EditorialPhoto
                           src={cat.coverImage}
@@ -217,14 +217,14 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                           className="w-11 h-11 rounded-xl object-cover shrink-0"
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="font-display text-sm text-[#302C2A] truncate">
+                          <p className="font-display text-sm text-[#2B1D30] truncate">
                             {cat.title}
                           </p>
-                          <p className="font-body text-[11px] text-[#6C635E] truncate">
+                          <p className="font-body text-[11px] text-[#6C586E] truncate">
                             {cat.subtitle}
                           </p>
                         </div>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#4A5F5C] opacity-70 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                        <ArrowRight className="w-3.5 h-3.5 text-[#4E2D58] opacity-70 group-hover:translate-x-0.5 transition-transform shrink-0" />
                       </TactileButton>
                     ))}
                   </div>
@@ -233,10 +233,10 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
 
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <p className="font-ui text-[11px] font-semibold tracking-wider uppercase text-[#5D4F63]">
+                  <p className="font-ui text-[11px] font-semibold tracking-wider uppercase text-[#68436E]">
                     {trimmed ? 'Matching Frames' : 'Featured Frames'}
                   </p>
-                  <span className="font-ui text-[11px] text-[#6C635E] tabular-nums">
+                  <span className="font-ui text-[11px] text-[#6C586E] tabular-nums">
                     {trimmed
                       ? `${allMatchingFrames.length} matches${
                           allMatchingFrames.length > 12 ? ' (top 12 shown)' : ''
@@ -246,12 +246,12 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                 </div>
 
                 {matchingFrames.length === 0 ? (
-                  <div className="rounded-2xl bg-[#FFFEFA] border border-[#DDD5C7] p-8 text-center">
-                    <Camera className="w-5 h-5 text-[#4A5F5C] mx-auto mb-2" />
-                    <p className="font-display text-lg text-[#302C2A]">
+                  <div className="rounded-2xl bg-[#FFFDFA] border border-[#E4D7DD] p-8 text-center">
+                    <Camera className="w-5 h-5 text-[#4E2D58] mx-auto mb-2" />
+                    <p className="font-display text-lg text-[#2B1D30]">
                       No frames matched “{query}”
                     </p>
-                    <p className="font-body text-xs text-[#6C635E] mt-1 mb-4">
+                    <p className="font-body text-xs text-[#6C586E] mt-1 mb-4">
                       Try “Newspaper”, “Retro OS”, “Saree”, “Memory Wall”, or match by feeling caption.
                     </p>
                     {onOpenCaptionMatcher && (
@@ -262,7 +262,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                           onClose();
                           onOpenCaptionMatcher(query);
                         }}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4A5F5C] text-[#FAF8F4] font-ui text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4E2D58] text-[#FAF6F2] font-ui text-xs font-semibold cursor-pointer"
                       >
                         <Wand2 className="w-3.5 h-3.5" />
                         <span>Find a frame for “{query}”</span>
@@ -276,12 +276,12 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                         key={tpl.id}
                         type="button"
                         tapScale={0.96}
-                        rippleTone="sage"
+                        rippleTone="rose"
                         onClick={() => {
                           onSelectFrame(tpl);
                           onClose();
                         }}
-                        className="group text-left bg-[#FFFEFA] rounded-2xl border border-[#DDD5C7] hover:border-[#4A5F5C]/50 p-2.5 transition-all hover:-translate-y-0.5 cursor-pointer"
+                        className="group text-left bg-[#FFFDFA] rounded-2xl border border-[#E4D7DD] hover:border-[#B87386] p-2.5 transition-all hover:-translate-y-0.5 cursor-pointer"
                       >
                         <div className="rounded-xl overflow-hidden mb-2">
                           <FrameTemplateBlueprint
@@ -290,10 +290,10 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                             showSlotHints={false}
                           />
                         </div>
-                        <p className="font-ui text-[10px] text-[#5D4F63] truncate">
+                        <p className="font-ui text-[10px] text-[#68436E] truncate">
                           {tpl.categories[0]} · {tpl.subMood}
                         </p>
-                        <p className="font-display text-sm text-[#302C2A] truncate mt-0.5">
+                        <p className="font-display text-sm text-[#2B1D30] truncate mt-0.5">
                           {tpl.name}
                         </p>
                       </TactileButton>
