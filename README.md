@@ -1,170 +1,81 @@
-<div align="center">
+\<div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:171717,50:7664A8,100:D8BCEB&height=220&section=header&text=CUTSCENE&fontSize=75&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Your%20Moments.%20Your%20Aesthetic.&descAlignY=58&descSize=18" width="100%" />
+\<img src="[https://capsule-render.vercel.app/api?type=venom&height=220&text=CUTSCENE&fontSize=75&fontColor=8B718B&stroke=CAAFCB&strokeWidth=1&animation=fadeIn&color=0\:FDF4EC,50\:F2EAF7,100\:E5F0E5](https://capsule-render.vercel.app/api?type=venom\&height=220\&text=CUTSCENE\&fontSize=75\&fontColor=8B718B\&stroke=CAAFCB\&strokeWidth=1\&animation=fadeIn\&color=0\:FDF4EC,50\:F2EAF7,100\:E5F0E5)" width="100%"/>
 
-<br/>
+### 🌸 Your moments, beautifully framed. 🌸
 
-### ✦ Discover. Create. Express. ✦
+*✿ A little creativity, a little nostalgia, and a whole lot of aesthetics. ✿*
 
-A dreamy, Pinterest-inspired frame discovery and photo editing experience.
+\<img src="[https://readme-typing-svg.herokuapp.com?font=Georgia&size=18&pause=1000&color=B18BB5&center=true&vCenter=true&width=500&lines=Discover+pretty+frames+%E2%9C%BF;Give+your+photos+a+little+magic+%E2%9C%A8;Find+captions+and+songs+for+your+stories+%F0%9F%8C%B7](https://readme-typing-svg.herokuapp.com?font=Georgia\&size=18\&pause=1000\&color=B18BB5\&center=true\&vCenter=true\&width=500\&lines=Discover+pretty+frames+%E2%9C%BF;Give+your+photos+a+little+magic+%E2%9C%A8;Find+captions+and+songs+for+your+stories+%F0%9F%8C%B7)" />
 
-<br/>
+\<br/>
 
-![Status](https://img.shields.io/badge/STATUS-CREATIVE%20PROJECT-9B85C5?style=for-the-badge)
-![Responsive](https://img.shields.io/badge/DESIGN-RESPONSIVE-D8BCEB?style=for-the-badge)
-![Made with Love](https://img.shields.io/badge/MADE%20WITH-CREATIVITY-F2B8C6?style=for-the-badge)
+🌷 ✧ 🦋 ✧ 🌼 ✧ 🪻 ✧ 🌷
 
-<br/>
+\</div>
 
-<a href="YOUR_LIVE_WEBSITE_URL">✧ EXPLORE CUTSCENE ✧</a>
+## 🌼 01. About Cutscene
 
-</div>
+**Cutscene** is a Pinterest-inspired photo-frame discovery and editing platform designed to make your everyday pictures feel special.
 
----
+Discover beautiful frames, add your favourite photographs, and find captions and songs that match your mood.
 
-## 🎞️ A Little About Cutscene
+Because every picture deserves its own little story. ♡
 
-> Not just a photo editor. A place where moments find their aesthetic.
+## 🦋 02. Explore Your Aesthetic
 
-Cutscene is a creative platform designed for people who love beautiful photographs, dreamy aesthetics, and meaningful memories.
+| 🌷 Category         | ✨ Vibe                        |
+| ------------------- | ----------------------------- |
+| Birthday Vibes      | Celebrations & happy memories |
+| Ethnic Elegance     | Traditional & graceful        |
+| Soft & Dreamy       | Pastel & delicate             |
+| Travel Diaries      | Adventures & memories         |
+| Pinterest Aesthetic | Creative & trendy             |
+| Caption Inspired    | Frames for every mood         |
 
-Explore endless inspiration, discover your favourite frames, add your photographs, find the perfect captions, and match your moments with music.
+## 🎀 03. Features
 
-**Because every picture deserves its own story.**
+- 🌸 **Frame Discovery** – Explore a collection of aesthetic photo frames.
+- 📸 **Photo Editing** – Add your own photographs to selected frames.
+- 🦋 **Aesthetic Categories** – Discover frames based on different moods and occasions.
+- ✨ **AI Caption Suggestions** – Find captions for your pictures.
+- 🎧 **Song Recommendations** – Discover songs for your social media stories.
 
----
+## 🌿 04. Tech Stack
 
-## ✨ Explore the Experience
+\<!-- Replace with your actual technologies -->
 
-<table>
-<tr>
-<td width="50%">
+Add your project's actual technologies here using badges.
 
-### 🖼️ Frame Discovery
-Explore a beautiful collection of creative, Pinterest-inspired frames.
+## 📸 05. Preview
 
-</td>
-<td width="50%">
+\<div align="center">
 
-### 🎀 Aesthetic Categories
-Birthday, Travel, Ethnic, Vintage, Minimal, Dreamy and more.
+\<!-- Add your project screenshots here -->
 
-</td>
-</tr>
-<tr>
-<td width="50%">
+*Coming soon – a little gallery of creativity!*
 
-### 📸 Personalize Your Photos
-Choose your favourite frame and make it yours.
+\</div>
 
-</td>
-<td width="50%">
+## 🌷 06. The Philosophy
 
-### 💌 Caption Inspiration
-Find words that perfectly capture your moment.
+> "Some moments are too pretty to stay inside your camera roll."
 
-</td>
-</tr>
-<tr>
-<td width="50%">
+Cutscene is built around one simple idea: making photo editing feel creative, effortless and fun.
 
-### 🎧 Music & Mood
-Discover songs that complement your photographs.
+## 💌 07. Explore Cutscene
 
-</td>
-<td width="50%">
+\<div align="center">
 
-### ✨ Smooth Interactions
-Enjoy elegant transitions, animations and interactive elements.
+\<!-- Replace with your actual project links -->
 
-</td>
-</tr>
-</table>
+\<a href="YOUR_LIVE_PROJECT_LINK"> \<img src="[https://img.shields.io/badge/✿\_EXPLORE_CUTSCENE-BFA4C8?style=for-the-badge&labelColor=F8F0F5](https://img.shields.io/badge/✿_EXPLORE_CUTSCENE-BFA4C8?style=for-the-badge\&labelColor=F8F0F5)" /> \</a>
 
----
+\<br/>\<br/>
 
-## 🌷 Find Your Aesthetic
+🌼 Made with creativity, curiosity & a little bit of magic. 🌼
 
-<div align="center">
+\<img src="[https://capsule-render.vercel.app/api?type=waving&color=0\:FDF4EC,50\:EDE3F4,100\:E2EEE3&height=120&section=footer](https://capsule-render.vercel.app/api?type=waving\&color=0\:FDF4EC,50\:EDE3F4,100\:E2EEE3\&height=120\&section=footer)" width="100%"/>
 
-| ✦ Category | ✦ Vibe |
-|:---:|:---|
-| 🎂 Birthday | Playful & Celebratory |
-| 🌸 Ethnic | Traditional & Elegant |
-| 🏝️ Travel | Dreamy & Adventurous |
-| 🕯️ Vintage | Nostalgic & Timeless |
-| ☁️ Soft Aesthetic | Calm & Minimal |
-| 🎀 Pinterest Inspired | Creative & Expressive |
+\</div>
 
-</div>
-
----
-
-## 🎨 The Visual Identity
-
-Cutscene is built around a simple philosophy:
-
-**Beautiful experiences don't need complicated interfaces.**
-
-- Dreamy visual layouts
-- Pinterest-inspired discovery
-- Soft and elegant typography
-- Interactive frame collections
-- Fluid animations and transitions
-- Mobile-friendly experience
-- Minimal and distraction-free design
-
----
-
-## ⚡ Built With
-
-<div align="center">
-
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
-
-</div>
-
----
-
-## 🚀 Run It Locally
-
-```bash
-# Clone the repository
-git clone YOUR_REPOSITORY_URL
-
-# Enter the project folder
-cd cutscene
-
-# Install dependencies
-npm install
-
-# Start the development server
-npm run dev
-```
-
----
-
-## 💭 The Idea Behind It
-
-Sometimes, you don't need complicated editing tools.
-
-You just need the right frame, the right caption, and the right song.
-
-Cutscene brings these little creative elements together to make photo editing feel effortless and enjoyable.
-
----
-
-<div align="center">
-
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0:171717,100:7664A8&height=2" width="80%"/>
-
-### ✧ YOUR MOMENTS. YOUR AESTHETIC. YOUR CUTSCENE. ✧
-
-*Made with creativity and a little imagination.*
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:171717,50:7664A8,100:D8BCEB&height=100&section=footer" width="100%"/>
-
-</div>
