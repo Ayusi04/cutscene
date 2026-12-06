@@ -78,4 +78,3 @@ Cutscene is built around one simple idea: making photo editing feel creative, ef
 \<img src="[https://capsule-render.vercel.app/api?type=waving&color=0\:FDF4EC,50\:EDE3F4,100\:E2EEE3&height=120&section=footer](https://capsule-render.vercel.app/api?type=waving\&color=0\:FDF4EC,50\:EDE3F4,100\:E2EEE3\&height=120\&section=footer)" width="100%"/>
 
 \</div>
-
