@@ -1,82 +1,95 @@
-<div align="center">
+\<div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20,24,27&height=200&section=header&text=CUTSCENE&fontSize=75&fontColor=ffffff&animation=fadeIn&fontAlignY=38" width="100%"/>
+\<img src="[https://readme-typing-svg.demolab.com?font=Playfair+Display&size=38&duration=3000&pause=1000&color=C58CA5&center=true&vCenter=true&width=600&lines=welcome+to+cutscene+%E2%9C%BF;your+memories%2C+beautifully+framed;little+moments%2C+big+feelings+%E2%99%A1](https://readme-typing-svg.demolab.com?font=Playfair+Display\&size=38\&duration=3000\&pause=1000\&color=C58CA5\&center=true\&vCenter=true\&width=600\&lines=welcome+to+cutscene+%E2%9C%BF;your+memories%2C+beautifully+framed;little+moments%2C+big+feelings+%E2%99%A1)" />
 
-<img src="https://readme-typing-svg.demolab.com?font=Georgia&size=22&duration=3000&pause=1000&color=B18BB5&center=true&vCenter=true&width=600&lines=Your+moments%2C+beautifully+framed+%E2%9C%BF;A+little+magic+for+your+camera+roll+%F0%9F%A6%8B;Discover.+Create.+Capture.+%E2%9C%A8" />
+\<img src="[https://capsule-render.vercel.app/api?type=soft&color=F8E8EF,FAF0E6,E8E5F5&height=150&section=header&text=CUTSCENE&fontSize=65&fontColor=9B7189&animation=fadeIn&fontAlignY=55](https://capsule-render.vercel.app/api?type=soft\&color=F8E8EF,FAF0E6,E8E5F5\&height=150\&section=header\&text=CUTSCENE\&fontSize=65\&fontColor=9B7189\&animation=fadeIn\&fontAlignY=55)" width="100%" />
 
-<br/>
+**୨୧ a little corner for your favourite memories ୨୧**
 
-<img src="https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif" width="100"/>
+*turn your ordinary pictures into Pinterest-worthy moments.*
 
-**✿ A dreamy little corner for your favourite memories ✿**
+\<img src="[https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif](https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif)" width="150"/>
 
-🌷 ─────── ⋆｡°✩ ─────── 🌷
 
-</div>
+\
 
-## 🌸 ABOUT CUTSCENE
 
-Cutscene is a Pinterest-inspired photo-frame discovery and editing platform.
+\</div>
 
-Discover pretty frames, add your photographs, and find captions and songs that perfectly match your aesthetic.
+---
 
-**Your pictures. Your mood. Your story.**
+## ˚ ༘♡ what is cutscene?
 
-## 🦋 EXPLORE THE WORLD OF CUTSCENE
+Cutscene is a creative photo-frame editor designed to make your everyday pictures feel a little more special.
 
-<div align="center">
+Choose a frame, add your favourite photo, discover aesthetic captions and find songs that match your mood.
 
-| 🌷 Category | ✨ Discover |
-|:---:|:---:|
-| Birthday Vibes | Happy little celebrations |
-| Ethnic Elegance | Traditional Pinterest aesthetics |
-| Soft & Dreamy | Delicate, dreamy frames |
-| Travel Diaries | Memories from everywhere |
-| Pinterest Aesthetic | Creative inspiration |
-| Caption Inspired | Frames for every mood |
+Because every picture deserves its own little story. ♡
 
-</div>
+## 🎀 a little peek inside
 
-## 🎀 FEATURES
+| Feature                 | What it does                              |
+| ----------------------- | ----------------------------------------- |
+| 🖼️ Frame Gallery       | Discover Pinterest-inspired photo frames  |
+| 🌷 Aesthetic Categories | Birthday, travel, ethnic, soft & more     |
+| 📸 Photo Editor         | Place your pictures into beautiful frames |
+| ✍️ Caption Suggestions  | Find words that match your moments        |
+| 🎧 Song Suggestions     | Discover music for your stories           |
+| ✨ Creative Styles       | Give every memory its own personality     |
 
-- 🌼 Discover aesthetic photo frames.
-- 📸 Add your own pictures to frames.
-- 🦋 Explore different frame categories.
-- ✨ Get AI-powered caption suggestions.
-- 🎧 Discover songs for your stories.
+## ୨୧ explore the aesthetic world
 
-## 🌿 TECH STACK
+\<div align="center">
 
-<!-- Add your actual technology badges here -->
+`🌸 Soft & Dreamy`　`🎂 Birthday Diaries`
 
-## 📷 PROJECT PREVIEW
+`🪷 Ethnic Pinteresty`　`✈️ Travel Memories`
 
-<div align="center">
+`🦋 Vintage Mood`　`☁️ Minimal Moments`
 
-<!-- Add screenshots of Cutscene here -->
+`💌 Caption Inspired`　`🎞️ Scrapbook Stories`
 
-*Every frame tells a different story.*
+\</div>
 
-</div>
+## ✿ the little journey
 
-## 💌 A LITTLE NOTE
+\<div align="center">
 
-> "Life is made of little moments. Make yours beautiful."
+\<img src="[https://readme-typing-svg.demolab.com?font=Georgia&size=20&duration=2500&pause=700&color=C58CA5&center=true&vCenter=true&width=500&lines=01.+Choose+your+favourite+frame+%E2%9C%BF;02.+Add+your+precious+picture+%E2%99%A1;03.+Find+your+perfect+caption+%E2%9C%A8;04.+Match+it+with+a+song+%F0%9F%8E%A7;05.+Save+your+little+masterpiece+%F0%9F%8C%B7](https://readme-typing-svg.demolab.com?font=Georgia\&size=20\&duration=2500\&pause=700\&color=C58CA5\&center=true\&vCenter=true\&width=500\&lines=01.+Choose+your+favourite+frame+%E2%9C%BF;02.+Add+your+precious+picture+%E2%99%A1;03.+Find+your+perfect+caption+%E2%9C%A8;04.+Match+it+with+a+song+%F0%9F%8E%A7;05.+Save+your+little+masterpiece+%F0%9F%8C%B7)" />
 
-<div align="center">
+\</div>
 
-<img src="https://media.giphy.com/media/l0HlQ7LRalQqdWfao/giphy.gif" width="120"/>
+## 🧁 made with creativity
 
-### ✿ THANK YOU FOR VISITING ✿
+- Frontend: React
+- Styling: CSS / Tailwind CSS
+- Development: Google AI Studio
+- Creative direction: Pinterest-inspired design
 
-<a href="YOUR_DEPLOYED_LINK">
-<img src="https://img.shields.io/badge/EXPLORE_CUTSCENE-DBC4E8?style=for-the-badge&logoColor=white"/>
-</a>
+## 🌼 project philosophy
 
-<br/><br/>
+> Not every picture needs a filter. Sometimes, it just needs the perfect frame.
 
-🌷 🦋 🌼 🪻 🌸
+Cutscene is built around creativity, self-expression and the little details that make memories unforgettable.
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20,24,27&height=120&section=footer" width="100%"/>
+## 💌 find me around the internet
 
-</div>
+\<div align="center">
+
+\<a href="[https://github.com/Ayusi04](https://github.com/Ayusi04)"> \<img src="[https://img.shields.io/badge/GitHub-Ayusi04-d9a0b5?style=for-the-badge&logo=github&logoColor=white](https://img.shields.io/badge/GitHub-Ayusi04-d9a0b5?style=for-the-badge\&logo=github\&logoColor=white)"/> \</a>
+
+\</div>
+
+---
+
+\<div align="center">
+
+\<img src="[https://capsule-render.vercel.app/api?type=waving&color=F3DCE8&height=120&section=footer](https://capsule-render.vercel.app/api?type=waving\&color=F3DCE8\&height=120\&section=footer)"/>
+
+**made with ♡ and a little bit of magic**
+
+*cutscene — where every picture gets its own story.*
+
+`୨୧ thank you for visiting ୨୧`
+
+\</div>
