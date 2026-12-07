@@ -1,95 +1,115 @@
-\<div align="center">
+![Typing Animation](https://readme-typing-svg.demolab.com?font=Georgia&size=32&duration=2500&pause=900&color=D49BB5&center=true&vCenter=true&width=800&height=65&lines=Welcome+to+Cutscene+%E2%99%A1;Little+moments%2C+beautifully+framed;Your+memories%2C+your+story+%E2%9C%BF)
 
-\<img src="[https://readme-typing-svg.demolab.com?font=Playfair+Display&size=38&duration=3000&pause=1000&color=C58CA5&center=true&vCenter=true&width=600&lines=welcome+to+cutscene+%E2%9C%BF;your+memories%2C+beautifully+framed;little+moments%2C+big+feelings+%E2%99%A1](https://readme-typing-svg.demolab.com?font=Playfair+Display\&size=38\&duration=3000\&pause=1000\&color=C58CA5\&center=true\&vCenter=true\&width=600\&lines=welcome+to+cutscene+%E2%9C%BF;your+memories%2C+beautifully+framed;little+moments%2C+big+feelings+%E2%99%A1)" />
+![Cutscene Header](https://capsule-render.vercel.app/api?type=waving&height=200&color=F3DCE8&text=CUTSCENE&fontSize=65&fontColor=ffffff&animation=fadeIn&desc=your%20little%20creative%20universe&descSize=17&descAlignY=70)
 
-\<img src="[https://capsule-render.vercel.app/api?type=soft&color=F8E8EF,FAF0E6,E8E5F5&height=150&section=header&text=CUTSCENE&fontSize=65&fontColor=9B7189&animation=fadeIn&fontAlignY=55](https://capsule-render.vercel.app/api?type=soft\&color=F8E8EF,FAF0E6,E8E5F5\&height=150\&section=header\&text=CUTSCENE\&fontSize=65\&fontColor=9B7189\&animation=fadeIn\&fontAlignY=55)" width="100%" />
+<p align="center">
 
-**୨୧ a little corner for your favourite memories ୨୧**
+୨୧ ─────────────── ୨୧
 
-*turn your ordinary pictures into Pinterest-worthy moments.*
+**a little scrapbook for your favourite memories.**
 
-\<img src="[https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif](https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif)" width="150"/>
+*frame it • caption it • soundtrack it • save it*
 
+🌷 🦋 🎞️ 💌
 
-\
+୨୧ ─────────────── ୨୧
 
-
-\</div>
-
----
-
-## ˚ ༘♡ what is cutscene?
-
-Cutscene is a creative photo-frame editor designed to make your everyday pictures feel a little more special.
-
-Choose a frame, add your favourite photo, discover aesthetic captions and find songs that match your mood.
-
-Because every picture deserves its own little story. ♡
-
-## 🎀 a little peek inside
-
-| Feature                 | What it does                              |
-| ----------------------- | ----------------------------------------- |
-| 🖼️ Frame Gallery       | Discover Pinterest-inspired photo frames  |
-| 🌷 Aesthetic Categories | Birthday, travel, ethnic, soft & more     |
-| 📸 Photo Editor         | Place your pictures into beautiful frames |
-| ✍️ Caption Suggestions  | Find words that match your moments        |
-| 🎧 Song Suggestions     | Discover music for your stories           |
-| ✨ Creative Styles       | Give every memory its own personality     |
-
-## ୨୧ explore the aesthetic world
-
-\<div align="center">
-
-`🌸 Soft & Dreamy`　`🎂 Birthday Diaries`
-
-`🪷 Ethnic Pinteresty`　`✈️ Travel Memories`
-
-`🦋 Vintage Mood`　`☁️ Minimal Moments`
-
-`💌 Caption Inspired`　`🎞️ Scrapbook Stories`
-
-\</div>
-
-## ✿ the little journey
-
-\<div align="center">
-
-\<img src="[https://readme-typing-svg.demolab.com?font=Georgia&size=20&duration=2500&pause=700&color=C58CA5&center=true&vCenter=true&width=500&lines=01.+Choose+your+favourite+frame+%E2%9C%BF;02.+Add+your+precious+picture+%E2%99%A1;03.+Find+your+perfect+caption+%E2%9C%A8;04.+Match+it+with+a+song+%F0%9F%8E%A7;05.+Save+your+little+masterpiece+%F0%9F%8C%B7](https://readme-typing-svg.demolab.com?font=Georgia\&size=20\&duration=2500\&pause=700\&color=C58CA5\&center=true\&vCenter=true\&width=500\&lines=01.+Choose+your+favourite+frame+%E2%9C%BF;02.+Add+your+precious+picture+%E2%99%A1;03.+Find+your+perfect+caption+%E2%9C%A8;04.+Match+it+with+a+song+%F0%9F%8E%A7;05.+Save+your+little+masterpiece+%F0%9F%8C%B7)" />
-
-\</div>
-
-## 🧁 made with creativity
-
-- Frontend: React
-- Styling: CSS / Tailwind CSS
-- Development: Google AI Studio
-- Creative direction: Pinterest-inspired design
-
-## 🌼 project philosophy
-
-> Not every picture needs a filter. Sometimes, it just needs the perfect frame.
-
-Cutscene is built around creativity, self-expression and the little details that make memories unforgettable.
-
-## 💌 find me around the internet
-
-\<div align="center">
-
-\<a href="[https://github.com/Ayusi04](https://github.com/Ayusi04)"> \<img src="[https://img.shields.io/badge/GitHub-Ayusi04-d9a0b5?style=for-the-badge&logo=github&logoColor=white](https://img.shields.io/badge/GitHub-Ayusi04-d9a0b5?style=for-the-badge\&logo=github\&logoColor=white)"/> \</a>
-
-\</div>
+</p>
 
 ---
 
-\<div align="center">
+## 🌷 01. a little introduction
 
-\<img src="[https://capsule-render.vercel.app/api?type=waving&color=F3DCE8&height=120&section=footer](https://capsule-render.vercel.app/api?type=waving\&color=F3DCE8\&height=120\&section=footer)"/>
+Welcome to **Cutscene**!
 
-**made with ♡ and a little bit of magic**
+A creative photo-frame editor that turns ordinary pictures into Pinterest-inspired memories.
 
-*cutscene — where every picture gets its own story.*
+Choose your favourite frame, add your picture, discover captions and find songs that match your mood.
 
-`୨୧ thank you for visiting ୨୧`
+Because every picture deserves a little personality. ♡
 
-\</div>
+---
+
+## 🎀 02. inside cutscene
+
+| ✨ Feature | 🌸 Experience |
+|---|---|
+| 🖼️ Frame Gallery | Discover creative frames |
+| 📸 Photo Editor | Personalize your pictures |
+| 🌷 Categories | Explore different aesthetics |
+| ✍️ Caption Corner | Find captions for your memories |
+| 🎧 Music Match | Discover songs for your stories |
+| 💌 Save Creation | Keep your favourite designs |
+
+---
+
+## 🦋 03. choose your aesthetic
+
+| Category | Mood |
+|---|---|
+| 🌸 Soft & Dreamy | Pastel memories |
+| 🎂 Birthday Diaries | Celebration |
+| 🪷 Ethnic Pinteresty | Traditional elegance |
+| ✈️ Travel Stories | Little adventures |
+| 🎞️ Vintage Frames | Nostalgia |
+| ☁️ Minimal Mood | Simple and pretty |
+| 💌 Caption Inspired | Words and memories |
+| 🌼 Scrapbook Style | Creative collages |
+
+---
+
+## 🎞️ 04. how it works
+
+**01.** Choose your favourite frame.
+
+↓
+
+**02.** Add your picture.
+
+↓
+
+**03.** Discover a matching caption.
+
+↓
+
+**04.** Find your soundtrack.
+
+↓
+
+**05.** Save your creation!
+
+---
+
+## 🧁 05. the creative ingredients
+
+![Tech Stack](https://skillicons.dev/icons?i=react,js,ts,html,css,tailwind,firebase,git,github)
+
+---
+
+## 💌 06. a little project philosophy
+
+> Some moments are too pretty to stay in your camera roll.
+
+Cutscene is about creativity, memories, self-expression and making everyday pictures feel special.
+
+---
+
+## 🌷 07. made with creativity
+
+**Created by Ayusi Sharma**
+
+[![GitHub](https://img.shields.io/badge/GitHub-Ayusi04-D49BB5?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Ayusi04)
+
+---
+
+![Footer](https://capsule-render.vercel.app/api?type=waving&color=F3DCE8&height=130&section=footer)
+
+<p align="center">
+
+**୨୧ CUTSCENE ୨୧**
+
+*every picture has a story.*
+
+made with ♡ and a little daydreaming.
+
+</p>
